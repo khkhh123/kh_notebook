@@ -13,7 +13,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Text styles:** bold (Ctrl+B), 7 colors and 6 sizes. A− / A+ (Ctrl+[ / Ctrl+]) make only the selected text one step smaller or larger, or the word under the cursor when nothing is selected.
 - **Screen text size:** the size picker at the top (13 to 24 px) changes the whole page.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
-- **Language:** the `EN` / `한국어` button at the top switches the screen language.
+- **Language:** the app opens in English. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).
 
 ## Equations
