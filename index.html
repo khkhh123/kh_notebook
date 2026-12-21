@@ -225,7 +225,7 @@ summary{cursor:pointer;font-size:14px}
 <script>
 {
 const $=s=>document.querySelector(s);
-let IND=36;const KEY='gaejo-memo-v1',ARM=16,GAP=4,PAD=10,MID=13;
+let IND=36;const BASE=24,KEY='gaejo-memo-v1',ARM=16,GAP=4,PAD=10,MID=13;
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- language ---------- */
@@ -394,12 +394,12 @@ function render(focus){
 function lineEl(ln,g,i){
   const el=document.createElement('div');el.className='ln k-'+ln.kind;el.dataset.id=ln.id;
   if(ln.depth)el.style.setProperty('--k',DK(ln.depth).toFixed(3));
-  const gut=document.createElement('div');gut.className='gut';gut.style.width=(ln.depth+1)*IND+'px';
-  const cx=k=>k*IND+IND/2+'px';
+  const gut=document.createElement('div');gut.className='gut';gut.style.width=BASE+ln.depth*IND+'px';
+  const cx=k=>(k?BASE+12+(k-1)*IND:BASE/2)+'px';
   g.pass.forEach(k=>gut.appendChild(gi('v',{left:cx(k),top:0,bottom:0})));
   const d=ln.depth;
-  if(ln.kind==='pipe'){gut.appendChild(gi('v',{left:cx(d),top:0,height:'var(--mid)'}));gut.appendChild(gi('h',{left:cx(d),top:'var(--mid)',width:IND/2-1+'px'}));if(!g.last)gut.appendChild(gi('v',{left:cx(d),top:'var(--mid)',bottom:0}))}
-  else if(ln.kind==='bullet')gut.appendChild(gi('d d'+(d%3),{left:d*IND+IND/2-3+'px'}));
+  if(ln.kind==='pipe'){gut.appendChild(gi('v',{left:cx(d),top:0,height:'var(--mid)'}));gut.appendChild(gi('h',{left:cx(d),top:'var(--mid)',width:(d?IND-13:BASE/2-1)+'px'}));if(!g.last)gut.appendChild(gi('v',{left:cx(d),top:'var(--mid)',bottom:0}))}
+  else if(ln.kind==='bullet')gut.appendChild(gi('d d'+(d%3),{left:BASE/2-3+d*IND+'px'}));
   const body=document.createElement('div');body.className='body';
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');
   const tx=document.createElement('div');tx.className='tx';
