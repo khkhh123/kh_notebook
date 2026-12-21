@@ -11,7 +11,10 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Word memos:** put the cursor on a word and press Ctrl+M (or Alt+M, or Alt+click). An L-shaped arrow runs from under the word to the memo. Several memos on one line stack without overlapping, and each memo follows its word when the text changes.
 - **Multi-line selection:** select several lines to bold, color or resize them, indent them, switch their kind, delete, copy or cut them.
 - **Text styles:** bold (Ctrl+B), 7 colors and 6 sizes. A− / A+ (Ctrl+[ / Ctrl+]) make only the selected text one step smaller or larger, or the word under the cursor when nothing is selected.
-- **Screen text size:** the size picker at the top (13 to 24 px) changes the whole page.
+- **Screen text size:** type a size (8 to 60 px) in the box at the top to change the whole page. The size under the cursor is shown at the bottom right of the page.
+- **Indent and sub-item text:** pick the indent width (24 to 60 px) and how much deeper items shrink (none, slight, more) at the top.
+- **Pages instead of scrolling:** the note is shown as a fixed-size page. Turn pages with PageUp / PageDown, the mouse wheel or the ◀ ▶ buttons. Drag the left or right edge of the page to change its width (double-click to reset).
+- **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Paste image`, `Image file` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
 - **Language:** the app opens in English. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).

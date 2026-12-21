@@ -24,16 +24,29 @@ header b{font-weight:700;margin-right:6px}
 header .sp{flex:1}
 select{min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 8px;max-width:340px;font-size:16px}
 #wrap{flex:1;display:flex;min-height:0}
-main{flex:1;overflow:auto;padding:18px max(16px,2vw) 40px}
-#title{display:block;color:inherit;font-family:inherit;width:100%;border:0;background:none;resize:none;overflow:hidden;font-size:clamp(26px,3.2vw,36px);line-height:1.15;font-weight:700;padding:2px 0 6px;outline:none}
+main{flex:1;overflow:hidden;padding:14px max(16px,2vw) 10px;display:flex;flex-direction:column;min-height:0}
+main>*{flex:none}
+#pg{flex:1 1 auto;min-height:0;width:100%;max-width:880px;margin:0 auto;border:1px solid var(--rule);border-radius:6px;padding:20px 30px 10px;display:flex;flex-direction:column;box-shadow:0 1px 10px #0000000f;position:relative}
+#pg #ed{flex:none}
+.pgh{position:absolute;top:0;bottom:0;width:12px;cursor:ew-resize;touch-action:none;z-index:6}
+.pgh::after{content:"";position:absolute;left:4px;top:calc(50% - 24px);width:4px;height:48px;border-radius:2px;background:var(--rule)}
+.pgh:hover::after,.pgh.on::after{background:var(--memo)}
+#pgbar{flex:none;display:flex;align-items:center;gap:10px;padding-top:8px;font-size:14px;color:var(--mute)}
+#pgbar .sp{flex:1}
+#pgbar button{min-height:32px}
+#pgbar button:disabled{opacity:.35;cursor:default}
+#pgNo{min-width:56px;text-align:center;color:var(--ink)}
+#title{display:block;color:inherit;font-family:inherit;width:100%;border:0;background:none;resize:none;overflow:hidden;font-size:clamp(20px,2.2vw,26px);line-height:1.25;font-weight:700;padding:2px 0 6px;outline:none}
 #title::placeholder{color:var(--mute)}
 #samp{font-size:13px;color:var(--mute);margin:0 0 10px}
-#tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px;position:sticky;top:-18px;background:var(--bg);padding:6px 0;z-index:5}
+#tools{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;position:relative;background:var(--bg);padding:4px 0;z-index:5}
 #tools button{font-size:14px}
-#ed{position:relative;padding-bottom:30vh;--fs:16px;--mid:calc(var(--fs) * .8125);font-size:var(--fs)}
-.ln{display:flex;position:relative;--lf:calc(var(--fs) * var(--k,1));--mid:calc(var(--lf) * var(--lh,1.625) / 2);font-size:var(--lf)}
+#ed{position:relative;--fs:16px;--mid:calc(var(--fs) * .8125);font-size:var(--fs);column-count:1;column-gap:48px;column-fill:auto;overflow:hidden;height:70vh}
+.ln{break-inside:avoid;display:flex;position:relative;--lf:calc(var(--fs) * var(--k,1));--mid:calc(var(--lf) * var(--lh,1.625) / 2);font-size:var(--lf)}
 #ed,#title{font-family:var(--ff)}
-#ffz,#lhz{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+#ffz,#lhz,#inz,#dsz{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+#inz select,#dsz select{min-height:34px;font-size:14px;max-width:190px}
+#fsz input{width:70px;min-height:34px;font-size:14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 6px}
 #ffz select,#lhz select{min-height:34px;font-size:14px;max-width:190px}
 .gut{position:relative;flex:none;align-self:stretch}
 .gut i{position:absolute;display:block}
@@ -109,6 +122,23 @@ aside p{margin:0;font-size:14px}
 #nchoice[hidden]{display:none}
 pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;margin:6px 0 0;tab-size:3;max-height:300px;overflow:auto}
 summary{cursor:pointer;font-size:14px}
+.att{position:relative;z-index:1;margin:4px 0 6px;max-width:100%;user-select:text;-webkit-user-select:text}
+.imgw{position:relative;display:inline-block;max-width:100%;outline:none;vertical-align:top}
+.imgw img{display:block;max-width:100%;height:auto;max-height:calc(var(--ph,520px) * .85);object-fit:contain;border:1px solid var(--rule);border-radius:4px;background:#fff}
+.imgw:focus-visible img{outline:2px solid var(--memo);outline-offset:2px}
+.rz{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;background:var(--hi);border:1px solid #141413;border-radius:3px;cursor:nwse-resize;display:none;touch-action:none}
+.att:hover .rz,.att:focus-within .rz{display:block}
+.ac{display:none;gap:4px;flex-wrap:wrap;margin-top:6px}
+.att:hover .ac,.att:focus-within .ac{display:flex}
+.ac button{min-height:28px;padding:0 8px;font-size:13px}
+.tw{overflow-x:auto;max-width:100%;padding-bottom:2px;outline:none}
+.att table{border-collapse:collapse;font-size:.92em}
+.att td{border:1px solid var(--guide);padding:3px 8px;min-width:56px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;line-height:1.45}
+.att[data-al=c]{text-align:center}
+.att[data-al=c] table{margin:0 auto}
+.att td.h{background:var(--panel);font-weight:700}
+.att td:focus{background:light-dark(#fff7b3,#3a3510)}
+.att td.sel{background:light-dark(#cfe0ff,#26365f)}
 @media(max-width:900px){aside{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);z-index:20;box-shadow:-6px 0 24px #0003}}
 </style>
 </head>
@@ -123,7 +153,9 @@ summary{cursor:pointer;font-size:14px}
   <span class="sp"></span>
   <label id="ffz">글꼴 <select id="ffSel" aria-label="본문 글꼴"></select></label>
   <label id="lhz">줄 간격 <select id="lhSel" aria-label="줄 간격"></select></label>
-  <label id="fsz">화면 글자 <select id="fsSel" aria-label="화면 전체 글자 크기"></select></label>
+  <label id="inz">들여쓰기 <select id="inSel" aria-label="들여쓰기 간격"></select></label>
+  <label id="dsz">하위 글자 <select id="dsSel" aria-label="하위 목록 글자 줄이기"></select></label>
+  <label id="fsz">화면 글자 <input type="number" id="fsSel" min="8" max="60" step="0.5" aria-label="화면 전체 글자 크기"> px</label>
   <button id="lang" class="sm" title="Language / 언어">EN</button>
   <button id="openN" class="pri">노션으로 보내기</button>
 </header>
@@ -139,6 +171,9 @@ summary{cursor:pointer;font-size:14px}
     <button data-a="in" title="Tab">들여쓰기 →</button>
     <button data-a="memo" title="Ctrl+M 또는 Alt+클릭">ㄴ 어절 메모</button>
     <button data-a="math" title="Alt+=">∑ 수식</button>
+    <button data-a="imgclip" title="복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.">▣ 그림 붙이기</button>
+    <button data-a="imgfile" title="그림 파일을 골라 넣습니다.">▣ 그림 파일</button><input type="file" id="imgFile" accept="image/*" hidden>
+    <button data-a="tbl" title="빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.">▦ 표</button>
     <button data-a="align" title="여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.">: 맞춤</button>
     <span class="sep"></span>
     <button data-a="bold" title="Ctrl+B"><b>B</b> 굵게</button>
@@ -149,7 +184,8 @@ summary{cursor:pointer;font-size:14px}
     <span class="sep"></span>
     <button data-a="undo" title="Ctrl+Z">되돌리기</button>
   </div>
-  <div id="ed"></div>
+  <div id="pg"><div id="ed"></div>
+    <div id="pgbar"><button id="pgPrev" class="sm" aria-label="prev" title="PageUp">◀</button><span id="pgNo">1 / 1</span><button id="pgNext" class="sm" aria-label="next" title="PageDown">▶</button><span class="sp"></span><span id="szNow"></span></div></div>
 </main>
 <div id="mx" hidden role="dialog" aria-label="수식 입력">
   <div class="row" style="justify-content:space-between;align-items:center"><b>수식</b><label><input type="checkbox" id="mxRaw"> LaTeX 그대로</label></div>
@@ -184,19 +220,19 @@ summary{cursor:pointer;font-size:14px}
 <div id="keysKo" hidden>
   <span><kbd>Enter</kbd> 새 항목</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> 들여쓰기</span>
   <span><kbd>Ctrl+.</kbd> 불렛·수도관·글 바꾸기</span><span>줄 앞에 <kbd>- </kbd> 불렛, <kbd>| </kbd> 수도관</span>
-  <span>어절 메모: 커서 두고 <kbd>Ctrl+M</kbd> 또는 <kbd>Alt</kbd>+클릭</span><span>메모에서 <kbd>Enter</kbd> 본문으로</span><span><kbd>Ctrl+B</kbd> 굵게, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> 글자 작게·크게 (고른 글자가 없으면 그 어절)</span><span>여러 줄을 잡아 <kbd>Tab</kbd>·꾸미기·지우기·복사</span><span><kbd>Alt+=</kbd> 수식 (본문에 $...$ 로 써도 됨)</span><span><kbd>Ctrl+Z</kbd> 되돌리기</span><span style="opacity:.6">버전 12-17n</span>
+  <span>어절 메모: 커서 두고 <kbd>Ctrl+M</kbd> 또는 <kbd>Alt</kbd>+클릭</span><span>메모에서 <kbd>Enter</kbd> 본문으로</span><span><kbd>Ctrl+B</kbd> 굵게, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> 글자 작게·크게 (고른 글자가 없으면 그 어절)</span><span>여러 줄을 잡아 <kbd>Tab</kbd>·꾸미기·지우기·복사</span><span><kbd>Alt+=</kbd> 수식 (본문에 $...$ 로 써도 됨)</span><span>그림·표: 본문에서 <kbd>Ctrl+V</kbd> (캡처 그림, 엑셀·웹의 표). 표 안에서 <kbd>Tab</kbd> 다음 칸, <kbd>Enter</kbd> 아래 칸</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> 또는 마우스 휠: 쪽 넘기기</span><span><kbd>Ctrl+Z</kbd> 되돌리기</span><span style="opacity:.6">버전 12-21</span>
 </div>
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='gaejo-memo-v1',IND=24,ARM=16,GAP=4,PAD=10,MID=13;
+let IND=36;const KEY='gaejo-memo-v1',ARM=16,GAP=4,PAD=10,MID=13;
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- language ---------- */
-const EN={"정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "글자 크기 ▾": "Size ▾", "고른 글자 한 단계 작게 (Ctrl+[)": "Make the selection one step smaller (Ctrl+[)", "고른 글자 작게": "Smaller selection", "고른 글자 한 단계 크게 (Ctrl+])": "Make the selection one step larger (Ctrl+])", "고른 글자 크게": "Larger selection", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
+const EN={"들여쓰기": "Indent", "하위 글자": "Sub-item text", "줄이지 않음": "No shrink", "조금": "Slight", "많이": "More", "가운데 정렬": "Center", "▣ 그림 붙이기": "▣ Paste image", "▣ 그림 파일": "▣ Image file", "▦ 표": "▦ Table", "복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.": "Insert the image you copied. Ctrl+V in the text works too.", "그림 파일을 골라 넣습니다.": "Pick an image file to insert.", "빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.": "Insert an empty table. Tables copied from Excel or the web become tables with Ctrl+V.", "원래 크기": "Original size", "행+": "Row +", "열+": "Col +", "행−": "Row −", "열−": "Col −", "머리행": "Header row", "(그림을 찾을 수 없습니다)": "(Image not found)", "그림을 읽지 못했습니다.": "Couldn't read the image.", "저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.": "Storage is full. Save a backup, then shrink or remove some images.", "클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.": "No image on the clipboard. Copy one and press again, or press Ctrl+V in the text.", "클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.": "Couldn't read the clipboard. Click in the text and press Ctrl+V, or use the image file button.", " 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.": " Images can't go in as Notion text, so they were left out. Send as app view.", " 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.": " Images are not copied. Send as app view instead.", "정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "글자 크기 ▾": "Size ▾", "고른 글자 한 단계 작게 (Ctrl+[)": "Make the selection one step smaller (Ctrl+[)", "고른 글자 작게": "Smaller selection", "고른 글자 한 단계 크게 (Ctrl+])": "Make the selection one step larger (Ctrl+])", "고른 글자 크게": "Larger selection", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
 let LANG=(()=>{try{const st=JSON.parse(localStorage.getItem('gaejo-memo-v1')||'null');if(st&&(st.lang==='en'||st.lang==='ko'))return st.lang;if(st&&Array.isArray(st.docs)&&st.docs.length)return /^ko/i.test(navigator.language||'')?'ko':'en'}catch(e){}return 'en'})();
 const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
-const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> smaller / larger (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-17i</span>";
+const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> smaller / larger (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span>Image / table: <kbd>Ctrl+V</kbd> in the text (screenshots, Excel and web tables). In a table <kbd>Tab</kbd> next cell, <kbd>Enter</kbd> cell below</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> or mouse wheel: turn the page</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-21</span>";
 const I18N_SKIP='#lhSel,#ffSel,#ed,#nprev,#nlist,#docs,#nstat,#dbname,#dbchg,#nsel,#samp,#del,#keys,#keysKo,#mColor,#mSize,#fsSel,#mxPrev,#lang,script,style,m-x';
 const _orig=new Map(),_origA=new Map();
 function i18nStatic(){
@@ -210,7 +246,7 @@ function applyLang(){
   $('#keys').innerHTML=LANG==='en'?KEYS_EN:$('#keysKo').innerHTML;
   $('#lang').textContent=LANG==='en'?'한국어':'EN';$('#lang').title=LANG==='en'?'한국어로 보기':'Show in English';
   $('#del').textContent=T('삭제');$('#samp').textContent=T('예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.');
-  buildMenus();buildFonts();buildLh();
+  buildMenus();buildFonts();buildLh();buildIndSel();
   if(!nInit){$('#nstat').textContent=T('노션 연결을 확인하는 중입니다.');$('#dbname').textContent=T('보낼 노션 DB가 없습니다.');$('#dbchg').textContent=T('DB 바꾸기')}
   if(store)syncPick();
 }
@@ -249,7 +285,9 @@ const lineById=id=>L().find(l=>l.id===id);
 const elById=id=>document.querySelector('.ln[data-id="'+id+'"]');
 
 function persist(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
-function saveNow(){clearTimeout(saveT);doc().updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function storeObj(){const used=new Set();store.docs.forEach(d=>d.lines.forEach(l=>{if(l.att&&l.att.t==='img')used.add(l.att.iid)}));const imgs={};used.forEach(k=>{if(store.imgs&&store.imgs[k])imgs[k]=store.imgs[k]});return {...store,imgs}}
+let _qw=0;
+function saveNow(){clearTimeout(saveT);doc().updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(storeObj()))}catch(e){if(Date.now()-_qw>8000){_qw=Date.now();toast(T('저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.'))}}}
 function snap(){hist.push(JSON.stringify(L()));if(hist.length>300)hist.shift();fut.length=0}
 
 /* ---------- text offsets ---------- */
@@ -268,7 +306,7 @@ const COLORS=[['','기본'],['red','빨강'],['blue','파랑'],['green','초록'
 const SIZES=[['xs','아주 작게'],['s','작게'],['','보통'],['l','크게'],['xl','더 크게'],['xxl','아주 크게']];
 const ZEM={xs:.72,s:.85,l:1.2,xl:1.45,xxl:1.75};
 const FSS=[13,14,15,16,17,18,20,22,24];
-const DK=d=>Math.max(.82,Math.pow(.94,d));
+const DK=d=>{const k=store&&store.ds!=null?store.ds:.06;return k?Math.max(k>.06?.7:.82,Math.pow(1-k,d)):1};
 const FSRC=n=>['400','700'].map(w=>'https://cdn.jsdelivr.net/npm/@fontsource/'+n+'@5/'+w+'.css');
 const FONTS=[['sys','기본 (시스템 글꼴)','',[]],['pre','Pretendard','"Pretendard Variable"',['https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css']],['nsk','본고딕 (Noto Sans KR)','"Noto Sans KR"',FSRC('noto-sans-kr')],['nng','나눔고딕','"Nanum Gothic"',FSRC('nanum-gothic')],['ibm','IBM Plex Sans KR','"IBM Plex Sans KR"',FSRC('ibm-plex-sans-kr')],['gwd','고운돋움','"Gowun Dodum"',FSRC('gowun-dodum').slice(0,1)],['nsr','본명조 (Noto Serif KR)','"Noto Serif KR"',FSRC('noto-serif-kr')],['nnm','나눔명조','"Nanum Myeongjo"',FSRC('nanum-myeongjo')],['gwb','고운바탕','"Gowun Batang"',FSRC('gowun-batang')],['lin','기본 + 영문 기울임 (Inter)','"KH Latin Inter"',[],'inter'],['lip','기본 + 영문 기울임 (IBM Plex Sans)','"KH Latin Plex"',[],'ibm-plex-sans'],['lis','기본 + 영문 기울임 (Source Serif)','"KH Latin Serif"',[],'source-serif-4']];
 const BASE_FF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
@@ -344,9 +382,9 @@ function gi(cls,st){const i=document.createElement('i');i.className=cls;Object.a
 /* ---------- render ---------- */
 function render(focus){
   fitTitle();
-  const ed=$('#ed');ed.textContent='';
+  const ed=$('#ed'),sl0=ed.scrollLeft;ed.textContent='';
   const ls=L(),g=guides(ls);
-  ls.forEach((ln,i)=>ed.appendChild(lineEl(ln,g[i],i)));
+  ls.forEach((ln,i)=>ed.appendChild(lineEl(ln,g[i],i)));ed.scrollLeft=sl0;
   layoutAll();
   if(focus&&focus.sel){const[a,b]=focus.sel;if(lineById(a.id)&&lineById(b.id))setSel(a,b)}
   else if(focus){const el=elById(focus.id);if(el){setCaret(el.querySelector('.tx'),Math.min(focus.off,lineById(focus.id).text.length));el.scrollIntoView({block:'nearest'})}}
@@ -368,11 +406,11 @@ function lineEl(ln,g,i){
   fillTx(tx,ln);if(i===0&&ls1())tx.dataset.ph=T('여기에 쓰세요');
   const memo=document.createElement('div');memo.className='memo';
   gut.contentEditable='false';memo.contentEditable='false';svg.setAttribute('contenteditable','false');
-  body.append(svg,tx,memo);el.append(gut,body);
+  body.append(svg,tx,memo);if(ln.att)body.appendChild(buildAtt(ln));el.append(gut,body);
   return el;
 }
-const ls1=()=>L().length===1&&!L()[0].text;
-function layoutAll(){try{alignAll()}catch(e){}L().forEach(ln=>{const el=elById(ln.id);if(el)layoutLine(el,ln)})}
+const ls1=()=>L().length===1&&!L()[0].text&&!L()[0].att;
+function layoutAll(){try{alignAll()}catch(e){}L().forEach(ln=>{const el=elById(ln.id);if(el)layoutLine(el,ln)});try{pgShow()}catch(e){}}
 const ALRE=/^([^\s:：$][^:：$]{0,19}?)[:：] /;
 function alSpace(ln){if(!ln.ag)return 0;const m=ALRE.exec(ln.text);return m?m[0].length-1:0}
 function posIn(tx,off){const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(off<n.length)return[n,off];off-=n.length}return null}
@@ -475,7 +513,7 @@ function onInput(id){
   if(alSpace(ln)||el.querySelector('.alg'))layoutAll();else layoutLine(el,ln);persist();refreshPreview();
 }
 function onKey(e){
-  if(e.target.closest&&e.target.closest('.note'))return;
+  if(e.target.closest&&e.target.closest('.note,.att'))return;
   const R=selRange();if(!R)return;const mod=e.ctrlKey||e.metaKey;
   if(e.isComposing||e.keyCode===229){
     if(!R.clean&&!e.isComposing){deleteSel(R);return}
@@ -503,7 +541,7 @@ function onKey(e){
   if(e.key==='Escape')ED().blur();
 }
 const txOf=id=>{const el=elById(id);return el&&el.querySelector('.tx')};
-const inNote=n=>{const e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest('.note'))};
+const inNote=n=>{const e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest('.note,.att'))};
 function ptLine(node,off){
   const ed=ED(),el=node.nodeType===1?node:node.parentElement;if(!el||!ed.contains(el))return null;
   const tx=el.closest('.tx');
@@ -531,7 +569,7 @@ function deleteSel(R){
     const arrA=stArr(A.st,A.text.length).slice(0,ao),arrB=stArr(B.st,B.text.length).slice(bo);
     A.memos=A.memos.filter(m=>m.s<ao).map(m=>({...m,e:Math.min(m.e,ao)}));
     A.memos.push(...B.memos.filter(m=>m.s>=bo).map(m=>({...m,s:m.s-bo+ao,e:m.e-bo+ao})));
-    A.text=A.text.slice(0,ao)+B.text.slice(bo);A.st=toRuns([...arrA,...arrB]);
+    A.text=A.text.slice(0,ao)+B.text.slice(bo);A.st=toRuns([...arrA,...arrB]);if(B.att&&!A.att)A.att=B.att;
     ls.splice(R.ia+1,R.ib-R.ia);
   }
   render({id:A.id,off:ao});
@@ -563,11 +601,12 @@ function hostEvents(){
   ed.addEventListener('input',e=>{if(inNote(e.target))return;const R=selRange();if(R&&!R.multi)onInput(R.a.id);else{L().forEach(syncLine);layoutAll();persist();refreshPreview()}});
   ed.addEventListener('compositionstart',()=>{composing=true});
   ed.addEventListener('compositionend',e=>{composing=false;if(inNote(e.target))return;if(pending){const p=pending;setTimeout(()=>{if(pending===p){pending=null;doKey(p)}},12)}});
-  ed.addEventListener('paste',e=>{if(inNote(e.target))return;const R=selRange();if(!R){e.preventDefault();return}if(!R.clean){e.preventDefault();if(!R.collapsed)deleteSel(R);const r2=selRange();if(!r2)return;const t=(e.clipboardData.getData('text/plain')||'');onPaste({preventDefault(){},clipboardData:{getData:()=>t}},r2.a.id);return}onPaste(e,R.a.id)});
+  ed.addEventListener('paste',e=>{if(inNote(e.target))return;if(mediaPaste(e,null))return;const R=selRange();if(!R){e.preventDefault();return}if(!R.clean){e.preventDefault();if(!R.collapsed)deleteSel(R);const r2=selRange();if(!r2)return;const t=(e.clipboardData.getData('text/plain')||'');onPaste({preventDefault(){},clipboardData:{getData:()=>t}},r2.a.id);return}onPaste(e,R.a.id)});
   const cp=(e,isCut)=>{if(inNote(e.target))return;const R=selRange();if(!R||R.collapsed)return;if(R.clean&&!isCut&&!txOf(R.a.id).querySelector('m-x'))return;e.preventDefault();L().slice(R.ia,R.ib+1).forEach(syncLine);e.clipboardData.setData('text/plain',selText(R));if(isCut)deleteSel(R)};
   ed.addEventListener('copy',e=>cp(e,false));ed.addEventListener('cut',e=>cp(e,true));
   ed.addEventListener('dragstart',e=>{if(!inNote(e.target))e.preventDefault()});
-  ed.addEventListener('drop',e=>e.preventDefault());
+  ed.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+  ed.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f){const ln=e.target.closest&&e.target.closest('.ln');ingestImage(f,ln?ln.dataset.id:null)}});
   ed.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('m-x');if(!h||!ED().contains(h))return;e.preventDefault();const tx=h.closest('.tx'),id=tx.closest('.ln').dataset.id;const p=document.createRange();p.selectNodeContents(tx);p.setEndBefore(h);const s0=p.toString().length;openMath({id,s:s0,e:s0+h.textContent.length,el:h})});
   ed.addEventListener('mousedown',e=>{if(!e.altKey)return;const tx=e.target.closest&&e.target.closest('.tx');if(!tx)return;e.preventDefault();const o=offAt(tx,e.clientX,e.clientY);if(o!=null)addMemo(tx.closest('.ln').dataset.id,o,o)});
   document.addEventListener('selectionchange',()=>{
@@ -582,11 +621,12 @@ function doKey(k){const ln=lineById(k.id);if(!ln)return;syncLine(ln);const el=el
 function sub(i){const ls=L(),d=ls[i].depth;let j=i+1;while(j<ls.length&&ls[j].depth>d)j++;return j}
 function enter(ln,off){
   const ls=L(),i=ls.indexOf(ln);snap();
+  if(ln.att&&off>=ln.text.length){const nl0=mk('',ln.depth,ln.kind);ls.splice(i+1,0,nl0);render({id:nl0.id,off:0});return}
   if(!ln.text&&(ln.kind!=='text'||ln.depth>0)){if(ln.depth>0){const j=sub(i);for(let k=i;k<j;k++)ls[k].depth--}else ln.kind='text';render({id:ln.id,off:0});return}
   if(off===0&&ln.text){ls.splice(i,0,mk('',ln.depth,ln.kind));render({id:ln.id,off:0});return}
   const nx=ls[i+1];let depth=ln.depth,kind=ln.kind;
   if(off>=ln.text.length&&nx&&nx.depth>ln.depth){depth=nx.depth;kind=nx.kind}
-  const nl=mk(ln.text.slice(off),depth,kind);if(ln.ag&&depth===ln.depth)nl.ag=ln.ag;
+  const nl=mk(ln.text.slice(off),depth,kind);if(ln.ag&&depth===ln.depth)nl.ag=ln.ag;if(ln.att){nl.att=ln.att;delete ln.att}
   nl.memos=ln.memos.filter(m=>m.s>=off).map(m=>({...m,s:m.s-off,e:m.e-off}));
   ln.memos=ln.memos.filter(m=>m.s<off).map(m=>({...m,e:Math.min(m.e,off)}));
   nl.st=sliceSt(ln.st,off,ln.text.length);ln.st=sliceSt(ln.st,0,off);
@@ -598,12 +638,13 @@ function setKind(id,k){const ln=lineById(id);if(!ln||ln.kind===k)return;syncLine
 function cycle(id){const ln=lineById(id);if(ln)setKind(id,{bullet:'pipe',pipe:'text',text:'bullet'}[ln.kind])}
 function backspace(id){
   const ls=L(),ln=lineById(id),i=ls.indexOf(ln);syncLine(ln);
+  if(ln.att&&!ln.text){snap();delete ln.att;render({id,off:0});return}
   if(ln.text&&ln.kind!=='text'){snap();ln.kind='text';render({id,off:0});return}
   if(ln.text&&ln.depth>0){indent(ln,-1,0);return}
   if(i===0)return;
-  snap();const pv=ls[i-1],pl=pv.text.length;pv.text+=ln.text;pv.memos.push(...ln.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));pv.st=toRuns(stArr([...(pv.st||[]),...shiftSt(ln.st,pl)],pv.text.length));ls.splice(i,1);render({id:pv.id,off:pl});
+  const pv0=ls[i-1];if(ln.att&&pv0.att)return;snap();const pv=pv0,pl=pv.text.length;if(ln.att)pv.att=ln.att;pv.text+=ln.text;pv.memos.push(...ln.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));pv.st=toRuns(stArr([...(pv.st||[]),...shiftSt(ln.st,pl)],pv.text.length));ls.splice(i,1);render({id:pv.id,off:pl});
 }
-function delForward(id){const ls=L(),ln=lineById(id),i=ls.indexOf(ln);if(i>=ls.length-1)return;syncLine(ln);snap();const nx=ls[i+1],pl=ln.text.length;ln.text+=nx.text;ln.memos.push(...nx.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));ln.st=toRuns(stArr([...(ln.st||[]),...shiftSt(nx.st,pl)],ln.text.length));ls.splice(i+1,1);render({id,off:pl})}
+function delForward(id){const ls=L(),ln=lineById(id),i=ls.indexOf(ln);if(i>=ls.length-1)return;syncLine(ln);snap();const nx=ls[i+1],pl=ln.text.length;if(nx.att&&ln.att)return;if(nx.att)ln.att=nx.att;ln.text+=nx.text;ln.memos.push(...nx.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));ln.st=toRuns(stArr([...(ln.st||[]),...shiftSt(nx.st,pl)],ln.text.length));ls.splice(i+1,1);render({id,off:pl})}
 function vertical(dir,id,tx){
   const s=getSelection();if(!s.rangeCount)return false;const r=s.getRangeAt(0).cloneRange();r.collapse(true);
   let cr=r.getClientRects()[0];const tr=tx.getBoundingClientRect();if(!cr)cr={left:tr.left,top:tr.top,bottom:tr.top+26};
@@ -626,9 +667,160 @@ function onPaste(e,id){
   const ls=L(),i=ls.indexOf(ln);const add=parsed.slice(1).map(p=>mk(p.s,Math.max(0,ln.depth+Math.round((p.ind-base)/4)),p.kind||ln.kind));
   for(let k=0;k<add.length;k++){const pd=k?add[k-1].depth:ln.depth;add[k].depth=Math.min(add[k].depth,pd+1)}
   const lastL=add[add.length-1],lo=lastL.text.length;lastL.text+=after;lastL.memos=moved.map(m=>({...m,s:m.s-sc[1]+lo,e:m.e-sc[1]+lo}));lastL.st=[...(lastL.st||[]),...shiftSt(stA,lo)];
-  ls.splice(i+1,0,...add);render({id:lastL.id,off:lo});
+  if(ln.att){lastL.att=ln.att;delete ln.att}ls.splice(i+1,0,...add);render({id:lastL.id,off:lo});
 }
 
+/* ---------- images & tables ---------- */
+const IMG_MAX=1200;
+let imgTarget=null;
+function imgPut(src){const id=uid()+uid();store.imgs[id]=src;return id}
+const imgSrc=id=>(store.imgs&&store.imgs[id])||'';
+const hasImgs=()=>L().some(l=>l.att&&l.att.t==='img');
+const imgNote=()=>store.nm==='text'&&hasImgs()?T(' 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.'):'';
+function cleanAtt(a){if(!a||typeof a!=='object')return null;
+  if(a.t==='img'&&typeof a.iid==='string')return{t:'img',iid:a.iid,...(a.w>0?{w:Math.round(a.w)}:{}),...(a.al==='c'?{al:'c'}:{})};
+  if(a.t==='tbl'&&Array.isArray(a.rows)&&a.rows.length){const rows=a.rows.slice(0,300).map(r=>(Array.isArray(r)?r:[]).slice(0,60).map(x=>String(x==null?'':x)));const n=Math.max(1,...rows.map(r=>r.length));rows.forEach(r=>{while(r.length<n)r.push('')});return{t:'tbl',rows,hd:a.hd===0?0:1,...(a.al==='c'?{al:'c'}:{})}}
+  return null}
+function targetLine(){const R=selRange();if(R)return R.b.id;const ae=document.activeElement,ln=ae&&ae.closest&&ae.closest('.ln');if(ln&&ED().contains(ln))return ln.dataset.id;if(lastFocus&&lineById(lastFocus))return lastFocus;const ls=L();return ls[ls.length-1].id}
+function clipImage(cd){const it=[...(cd.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(it){const f=it.getAsFile();if(f)return f}return[...(cd.files||[])].find(f=>/^image\//.test(f.type))||null}
+function cellTxt(c){c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));return c.textContent.replace(/[ \t\u00a0\r\f]+/g,' ').replace(/ ?\n ?/g,'\n').trim()}
+function clipTable(cd){const h=cd.getData('text/html');if(!h||!/<table[\s>]/i.test(h))return null;
+  let t;try{t=new DOMParser().parseFromString(h,'text/html').querySelector('table')}catch(e){return null}if(!t)return null;
+  const rows=[],carry=[];
+  [...t.rows].forEach(tr=>{const row=[];let c=0;const fill=()=>{while(carry[c]>0){row[c]='';carry[c]--;c++}};
+    for(const cell of tr.cells){fill();const x=cellTxt(cell),cs=Math.max(1,cell.colSpan|0),rs=Math.max(1,cell.rowSpan|0);for(let k=0;k<cs;k++){row[c]=k?'':x;if(rs>1)carry[c]=rs-1;c++}}
+    fill();rows.push(Array.from(row,x=>x==null?'':x))});
+  const g=cleanAtt({t:'tbl',rows});return g?g.rows:null}
+const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('img'));im.src=src});
+function encImg(im,maxW,q,jpg){const w0=im.naturalWidth||im.width||1,h0=im.naturalHeight||im.height||1,k=Math.min(1,maxW/w0),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  if(!jpg){x.drawImage(im,0,0,w,h);const u=c.toDataURL('image/webp',q);if(u.startsWith('data:image/webp'))return u}
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',q)}
+async function packImage(file){const url=URL.createObjectURL(file);try{const im=await loadImg(url);let u=encImg(im,IMG_MAX,.88);if(u.length>700000)u=encImg(im,900,.75);return u}finally{URL.revokeObjectURL(url)}}
+async function shrinkAll(mw,q){const ov={};for(const l of L()){if(l.att&&l.att.t==='img'&&!ov[l.att.iid]){try{const im=await loadImg(imgSrc(l.att.iid));ov[l.att.iid]=encImg(im,mw,q,true)}catch(e){}}}return ov}
+async function ingestImage(file,id){try{const u=await packImage(file);if(!id||!lineById(id))id=targetLine();addAtt(id,{t:'img',iid:imgPut(u)})}catch(e){toast(T('그림을 읽지 못했습니다.'))}}
+function addAtt(id,att){const ls=L(),ln=lineById(id);if(!ln)return;syncLine(ln);snap();let tg=ln;
+  if(ln.att){tg=mk('',ln.depth,'text');ls.splice(ls.indexOf(ln)+1,0,tg)}
+  tg.att=att;render({id:tg.id,off:tg.text.length});
+  if(att.t==='tbl'){const el=elById(tg.id),c=el&&el.querySelector('.att td');if(c)c.focus()}}
+function mediaPaste(e,fid){const cd=e.clipboardData;if(!cd)return false;
+  const tb=clipTable(cd),f=tb?null:clipImage(cd);if(!tb&&!f)return false;
+  e.preventDefault();e.stopPropagation();const id=fid||targetLine();
+  if(tb)addAtt(id,{t:'tbl',rows:tb,hd:1});else ingestImage(f,id);return true}
+function insTbl(){addAtt(targetLine(),{t:'tbl',rows:[['','',''],['','',''],['','','']],hd:1})}
+async function imgClip(){const id=targetLine();
+  try{const items=await navigator.clipboard.read();for(const it of items){const ty=it.types.find(x=>/^image\//.test(x));if(ty){await ingestImage(await it.getType(ty),id);return}}toast(T('클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.'))}
+  catch(e){toast(T('클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.'))}}
+$('#imgFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];const id=imgTarget&&lineById(imgTarget)?imgTarget:targetLine();e.target.value='';if(f)ingestImage(f,id)});
+function fillGrid(id,r0,c0,g){const l=lineById(id);if(!l||!l.att||l.att.t!=='tbl')return;snap();const a=l.att;
+  const nc=Math.min(60,Math.max(a.rows[0].length,c0+Math.max(1,...g.map(x=>x.length))));
+  const nr=Math.min(300,Math.max(a.rows.length,r0+g.length));
+  while(a.rows.length<nr)a.rows.push([]);a.rows.forEach(x=>{while(x.length<nc)x.push('')});
+  g.forEach((row,i)=>row.forEach((x,j)=>{if(r0+i<nr&&c0+j<nc)a.rows[r0+i][c0+j]=String(x)}));
+  const old=elById(id).querySelector('.att');old.replaceWith(buildAtt(l));persist();refreshPreview()}
+function tblOp(id,op,r,c,fr,fc){const l=lineById(id);if(!l||!l.att||l.att.t!=='tbl')return;const a=l.att,n=a.rows[0].length;snap();
+  if(op==='rowAdd')a.rows.splice(r+1,0,new Array(n).fill(''));
+  else if(op==='colAdd'){if(n<60)a.rows.forEach(x=>x.splice(c+1,0,''))}
+  else if(op==='rowDel'){if(a.rows.length>1)a.rows.splice(r,1)}
+  else if(op==='colDel'){if(n>1)a.rows.forEach(x=>x.splice(c,1))}
+  else if(op==='hd')a.hd=a.hd?0:1;
+  const old=elById(id).querySelector('.att'),nu=buildAtt(l);old.replaceWith(nu);persist();refreshPreview();
+  const R=a.rows.length,C=a.rows[0].length,row=nu.querySelectorAll('tr')[Math.min(fr==null?r:fr,R-1)],t=row&&row.cells[Math.min(fc==null?c:fc,C-1)];if(t)t.focus()}
+function exitBelow(id){const ls=L(),i=ls.findIndex(x=>x.id===id),l=ls[i],nx=ls[i+1];if(nx){setCaret(txOf(nx.id),0);return}snap();const nl=mk('',l.depth,l.kind);ls.splice(i+1,0,nl);render({id:nl.id,off:0})}
+function buildAtt(ln){const id=ln.id,a=ln.att,box=document.createElement('div');box.className='att';box.contentEditable='false';
+  const ac=document.createElement('div');ac.className='ac';
+  const cur=()=>{const l=lineById(id);return l&&l.att};
+  const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=T(t);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',f);ac.appendChild(b)};
+  const del=()=>{const l=lineById(id);if(!l)return;snap();delete l.att;render({id,off:l.text.length})};
+  if(a.al)box.dataset.al=a.al;
+  const alBtn=()=>btn('가운데 정렬',()=>{const c=cur();if(!c)return;snap();if(c.al){delete c.al;delete box.dataset.al}else{c.al='c';box.dataset.al='c'}persist()});
+  if(a.t==='img'){
+    const w=document.createElement('div');w.className='imgw';w.tabIndex=0;const src=imgSrc(a.iid);
+    if(!src){w.textContent=T('(그림을 찾을 수 없습니다)');box.appendChild(w);btn('삭제',del);box.appendChild(ac);return box}
+    const im=document.createElement('img');im.src=src;im.alt='';im.draggable=false;im.dataset.iid=a.iid;if(a.w)im.style.width=a.w+'px';
+    const rz=document.createElement('span');rz.className='rz';
+    rz.addEventListener('mousedown',e=>e.preventDefault());
+    rz.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const x0=e.clientX,w0=im.getBoundingClientRect().width,mx=Math.max(80,box.parentElement?box.parentElement.clientWidth:600);let moved=false;try{rz.setPointerCapture(e.pointerId)}catch(x){}
+      const mv=ev=>{if(!moved){snap();moved=true}const wd=Math.round(Math.max(60,Math.min(mx,w0+ev.clientX-x0)));im.style.width=wd+'px';const c=cur();if(c)c.w=wd};
+      const up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);persist()};
+      rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)});
+    w.append(im,rz);
+    w.addEventListener('keydown',e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}else if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();const l=lineById(id);if(l)setCaret(txOf(id),l.text.length)}});
+    btn('원래 크기',()=>{const c=cur();if(!c)return;snap();delete c.w;im.style.width='';persist()});alBtn();btn('삭제',del);
+    box.append(w,ac);return box}
+  const wrap=document.createElement('div');wrap.className='tw';const tb=document.createElement('table');
+  wrap.tabIndex=-1;let rng=null,drag=null;
+  const paint=()=>{[...tb.rows].forEach((tr,i)=>[...tr.cells].forEach((td,j)=>{const on=rng&&i>=Math.min(rng.r1,rng.r2)&&i<=Math.max(rng.r1,rng.r2)&&j>=Math.min(rng.c1,rng.c2)&&j<=Math.max(rng.c1,rng.c2);td.classList.toggle('sel',!!on)}))};
+  const clearR=()=>{if(rng){rng=null;paint()}};
+  const setR=o=>{rng=o;paint();getSelection().removeAllRanges();wrap.focus({preventScroll:true})};
+  const grid=()=>{const l=lineById(id);if(!rng||!l||!l.att)return[];const r1=Math.min(rng.r1,rng.r2),r2=Math.max(rng.r1,rng.r2),c1=Math.min(rng.c1,rng.c2),c2=Math.max(rng.c1,rng.c2);return l.att.rows.slice(r1,r2+1).map(x=>x.slice(c1,c2+1))};
+  const wipe=()=>{const l=lineById(id);if(!rng||!l||!l.att)return;snap();for(let i=Math.min(rng.r1,rng.r2);i<=Math.max(rng.r1,rng.r2);i++)for(let j=Math.min(rng.c1,rng.c2);j<=Math.max(rng.c1,rng.c2);j++){l.att.rows[i][j]='';tb.rows[i].cells[j].textContent=''}persist();refreshPreview()};
+  const putClip=e=>{const g=grid();if(!g.length)return false;const q=x=>/[\n"\t]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x,h=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');e.clipboardData.setData('text/plain',g.map(r=>r.map(q).join('\t')).join('\n'));e.clipboardData.setData('text/html','<table>'+g.map(r=>'<tr>'+r.map(x=>'<td>'+h(x)+'</td>').join('')+'</tr>').join('')+'</table>');e.preventDefault();return true};
+  wrap.addEventListener('copy',e=>{if(rng&&document.activeElement===wrap)putClip(e)});
+  wrap.addEventListener('cut',e=>{if(rng&&document.activeElement===wrap&&putClip(e))wipe()});
+  wrap.addEventListener('keydown',e=>{if(!rng||e.target!==wrap)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();wipe()}else if(e.key==='Escape'){e.preventDefault();clearR()}});
+  wrap.addEventListener('mousemove',()=>{if(drag&&rng)getSelection().removeAllRanges()});
+  tb.addEventListener('selectstart',e=>{if(rng)e.preventDefault()});
+  let pos0={r:a.rows.length-1,c:0};
+  a.rows.forEach((row,r)=>{const tr=document.createElement('tr');
+    row.forEach((x,c)=>{const td=document.createElement('td');if(a.hd&&r===0)td.className='h';
+      td.contentEditable='plaintext-only';if(td.contentEditable!=='plaintext-only')td.contentEditable='true';td.spellcheck=false;td.textContent=x;
+      td.addEventListener('focus',()=>{pos0={r,c};clearR()});
+      td.addEventListener('mousedown',e=>{if(e.button!==0)return;if(e.shiftKey&&!(pos0.r===r&&pos0.c===c)){e.preventDefault();setR({r1:pos0.r,c1:pos0.c,r2:r,c2:c});return}clearR();drag={r,c};const up=()=>{drag=null;document.removeEventListener('mouseup',up)};document.addEventListener('mouseup',up)});
+      td.addEventListener('mouseenter',()=>{if(!drag)return;if(drag.r===r&&drag.c===c){clearR();return}setR({r1:drag.r,c1:drag.c,r2:r,c2:c})});
+      td.addEventListener('input',()=>{const l=lineById(id);if(!l||!l.att||!l.att.rows[r])return;if(Date.now()-lastType>1000)snap();lastType=Date.now();l.att.rows[r][c]=td.textContent.replace(/\u00a0/g,' ').replace(/\n$/,'');persist();refreshPreview()});
+      td.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;const l=lineById(id);if(!l||!l.att)return;const rs=l.att.rows,n=rs[0].length;
+        if(e.key==='Tab'){e.preventDefault();let r2=r,c2=c+(e.shiftKey?-1:1);if(c2>=n){c2=0;r2++}if(c2<0){c2=n-1;r2--}if(r2<0)return;if(r2>=rs.length)tblOp(id,'rowAdd',rs.length-1,0,rs.length,0);else{const t=tb.rows[r2].cells[c2];t.focus();const g=getSelection(),rg=document.createRange();rg.selectNodeContents(t);rg.collapse(false);g.removeAllRanges();g.addRange(rg)}}
+        else if(e.key==='Enter'){e.preventDefault();if(e.shiftKey){if(!document.execCommand('insertLineBreak'))document.execCommand('insertText',false,'\n')}else if(r<rs.length-1){const t=tb.rows[r+1].cells[c];t.focus();const g=getSelection(),rg=document.createRange();rg.selectNodeContents(t);rg.collapse(false);g.removeAllRanges();g.addRange(rg)}else exitBelow(id)}
+        else if(e.key==='Escape'){e.preventDefault();setCaret(txOf(id),l.text.length)}});
+      td.addEventListener('paste',e=>{const cd=e.clipboardData;const l=lineById(id);if(!cd||!l||!l.att)return;let g=clipTable(cd);
+        if(!g){const txt=cd.getData('text/plain')||'';if(!txt&&clipImage(cd)){mediaPaste(e,id);return}const u=txt.replace(/\r\n?/g,'\n').replace(/\n$/,'');if(!/[\t\n]/.test(u))return;g=u.split('\n').map(x=>x.split('\t'))}
+        e.preventDefault();e.stopPropagation();fillGrid(id,r,c,g)});
+      tr.appendChild(td)});
+    tb.appendChild(tr)});
+  wrap.appendChild(tb);
+  btn('행+',()=>tblOp(id,'rowAdd',pos0.r,pos0.c,pos0.r+1,pos0.c));btn('열+',()=>tblOp(id,'colAdd',pos0.r,pos0.c,pos0.r,pos0.c+1));
+  btn('행−',()=>tblOp(id,'rowDel',pos0.r,pos0.c));btn('열−',()=>tblOp(id,'colDel',pos0.r,pos0.c));
+  btn('머리행',()=>tblOp(id,'hd',pos0.r,pos0.c));alBtn();btn('삭제',del);
+  box.append(wrap,ac);return box}
+
+/* ---------- pages ---------- */
+const IND_OPTS=[[24,'좁게'],[36,'보통'],[48,'넓게'],[60,'아주 넓게']],DS_OPTS=[[0,'줄이지 않음'],[.06,'조금'],[.1,'많이']];
+function buildIndSel(){const a=$('#inSel'),b=$('#dsSel');a.textContent='';b.textContent='';
+  IND_OPTS.forEach(([v,n])=>{const o=document.createElement('option');o.value=String(v);o.textContent=T(n)+' '+v+'px';a.appendChild(o)});
+  DS_OPTS.forEach(([v,n])=>{const o=document.createElement('option');o.value=String(v);o.textContent=T(n);b.appendChild(o)});
+  a.value=String(IND);b.value=String(store.ds==null?.06:store.ds)}
+$('#inSel').addEventListener('change',e=>{store.ind=+e.target.value;IND=store.ind;saveNow();render(null)});
+$('#dsSel').addEventListener('change',e=>{store.ds=+e.target.value;saveNow();render(null)});
+let pgI=0,pgSnap=0,pgRaf=0,pgWheel=0;
+const pgGap=()=>parseFloat(getComputedStyle(ED()).columnGap)||48;
+const pgStep=()=>ED().clientWidth+pgGap();
+const pgCount=()=>Math.max(1,Math.round((ED().scrollWidth+pgGap())/pgStep()));
+const pgCur=()=>Math.round(ED().scrollLeft/pgStep());
+function pgShow(){const n=pgCount(),i=Math.max(0,Math.min(pgCur(),n-1));pgI=i;$('#pgNo').textContent=(i+1)+' / '+n;$('#pgPrev').disabled=i<=0;$('#pgNext').disabled=i>=n-1}
+function firstOn(p){const er=ED().getBoundingClientRect(),st=ED().scrollLeft,step=pgStep();for(const ln of L()){const el=elById(ln.id);if(!el)continue;const x=el.getBoundingClientRect().left-er.left+st;if(Math.floor((x+2)/step)===p)return ln.id}return null}
+function pgGo(i,caret){const n=pgCount();i=Math.max(0,Math.min(n-1,i));ED().scrollLeft=i*pgStep();pgShow();if(caret){const id=firstOn(i);if(id)setCaret(txOf(id),0)}}
+function fitPage(){const pg=$('#pg');if(!pg)return;const cs=getComputedStyle(pg),h=pg.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('#pgbar').offsetHeight-6;const H=Math.max(160,Math.floor(h));ED().style.height=H+'px';ED().style.setProperty('--ph',H+'px');ED().scrollLeft=pgI*pgStep();pgShow();updSz()}
+new ResizeObserver(fitPage).observe($('#pg'));
+addEventListener('resize',fitPage);
+ED().addEventListener('scroll',()=>{pgShow();clearTimeout(pgSnap);pgSnap=setTimeout(()=>{const s=pgStep(),t=Math.round(ED().scrollLeft/s)*s;if(Math.abs(ED().scrollLeft-t)>1)ED().scrollLeft=t;pgShow()},120)});
+new MutationObserver(()=>{cancelAnimationFrame(pgRaf);pgRaf=requestAnimationFrame(pgShow)}).observe(ED(),{childList:true,subtree:true,characterData:true});
+ED().addEventListener('keydown',e=>{if((e.key==='PageDown'||e.key==='PageUp')&&!inNote(e.target)){e.preventDefault();pgGo(pgCur()+(e.key==='PageDown'?1:-1),true)}});
+$('#pgPrev').addEventListener('click',()=>pgGo(pgCur()-1,true));
+$('#pgNext').addEventListener('click',()=>pgGo(pgCur()+1,true));
+$('#pgbar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#pg').addEventListener('wheel',e=>{const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();if(Date.now()-pgWheel<450)return;pgWheel=Date.now();pgGo(pgCur()+(d>0?1:-1),true)},{passive:false});
+function updSz(){const s=getSelection(),el=$('#szNow');let px=null;if(s.rangeCount&&s.anchorNode&&ED().contains(s.anchorNode)){const e=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement;if(e)px=parseFloat(getComputedStyle(e).fontSize)}
+  const lab=LANG==='en'?'Font ':'글자 ';if(px==null)el.textContent=lab+FS()+'px';else el.textContent=lab+(Math.round(px*10)/10)+'px'}
+document.addEventListener('selectionchange',updSz);
+function applyPw(){$('#pg').style.maxWidth=(store&&store.pw||880)+'px'}
+['L','R'].forEach(sd=>{const h=document.createElement('div');h.className='pgh';h.style[sd==='L'?'left':'right']='-6px';h.title=LANG==='en'?'Drag to resize the page (double-click to reset)':'끌어서 페이지 너비 조절 (더블클릭: 처음 너비)';
+  h.addEventListener('pointerdown',e=>{e.preventDefault();const pg=$('#pg'),m=$('main'),x0=e.clientX,w0=pg.offsetWidth,mx=m.clientWidth-2*parseFloat(getComputedStyle(m).paddingLeft);h.classList.add('on');try{h.setPointerCapture(e.pointerId)}catch(x){}
+    const mv=ev=>{const w=Math.round(Math.max(360,Math.min(mx,w0+(sd==='R'?2:-2)*(ev.clientX-x0))));pg.style.maxWidth=w+'px';store.pw=w};
+    const up=()=>{h.classList.remove('on');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);saveNow();layoutAll()};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+  h.addEventListener('dblclick',()=>{delete store.pw;applyPw();saveNow()});
+  $('#pg').appendChild(h)});
 /* ---------- undo ---------- */
 function undo(redo){const from=redo?fut:hist,to=redo?hist:fut;if(!from.length)return;to.push(JSON.stringify(L()));doc().lines=JSON.parse(from.pop());const f=lastFocus&&lineById(lastFocus)?lastFocus:L()[0].id;render({id:f,off:lineById(f).text.length})}
 addEventListener('keydown',e=>{
@@ -652,9 +844,9 @@ function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id=
 $('#lhSel').addEventListener('change',e=>{store.lh=e.target.value;applyLh();layoutAll();saveNow()});
 $('#ffSel').addEventListener('change',e=>{store.ff=e.target.value;applyFf();layoutAll();saveNow()});
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>layoutAll());
-function applyFs(){$('#ed').style.setProperty('--fs',FS()+'px');$('#fsSel').value=String(FS())}
-(()=>{const sl=$('#fsSel');FSS.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=v+'px';sl.appendChild(o)});sl.addEventListener('change',()=>{store.fs=+sl.value;applyFs();layoutAll();saveNow()})})();
-function zoom(dir){const i=FSS.indexOf(FS());const j=Math.max(0,Math.min(FSS.length-1,(i<0?3:i)+dir));store.fs=FSS[j];applyFs();layoutAll();saveNow()}
+function applyFs(){$('#ed').style.setProperty('--fs',FS()+'px');$('#fsSel').value=String(FS());applyPw();try{updSz()}catch(e){}}
+(()=>{const sl=$('#fsSel');FSS.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=v+'px';sl.appendChild(o)});sl.addEventListener('change',()=>{let v=parseFloat(sl.value);if(!(v>0)){sl.value=String(FS());return}v=Math.max(8,Math.min(60,Math.round(v*2)/2));store.fs=v;applyFs();layoutAll();saveNow()})})();
+function zoom(dir){store.fs=Math.max(8,Math.min(60,FS()+dir));applyFs();layoutAll();saveNow()}
 const ZORD=['xs','s','','l','xl','xxl'];
 function applyStyle(key,val){
   let R=selRange();
@@ -673,6 +865,7 @@ function applyStyle(key,val){
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.dd'))menus(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menus(null)});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='undo')return undo(false);
+  if(a==='imgclip')return imgClip();if(a==='imgfile'){imgTarget=targetLine();return $('#imgFile').click()}if(a==='tbl')return insTbl();
   if(a==='color'||a==='size')return menus(a);
   let R=selRange();
   if(!R){const id=lastFocus&&lineById(lastFocus)?lastFocus:L()[0].id;setCaret(txOf(id),lineById(id).text.length);if(a==='setc'||a==='setz')menus(null);return}
@@ -681,7 +874,7 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(a==='setc'){menus(null);applyStyle('c',b.dataset.v)}else if(a==='setz'){menus(null);applyStyle('z',b.dataset.v)}});
 
 /* ---------- backup ---------- */
-$('#bkOut').addEventListener('click',async()=>{L().forEach(syncLine);saveNow();const data=JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store},null,1);
+$('#bkOut').addEventListener('click',async()=>{L().forEach(syncLine);saveNow();const data=JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store:storeObj()},null,1);
   const d=new Date(),nm='kh_notebook-backup-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
   const dl=await dlNs();if(dl){try{await dl.save({filename:nm,data});alertBk(T('백업 파일을 저장했습니다.'))}catch(e){alertBk(e&&e.code==='declined'?T('백업 저장을 취소했습니다.'):e&&e.code==='host_unavailable'?T('이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.'):T('백업 파일을 저장하지 못했습니다.'))}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alertBk(T('파일로 저장하지 못했습니다.'))}});
@@ -691,9 +884,9 @@ $('#bkIn').addEventListener('click',()=>$('#bkFile').click());
 function alertBk(t){const s=$('#samp');s.hidden=false;s.textContent=t;setTimeout(()=>{s.textContent=T('예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.');s.hidden=!doc().sample},5000)}
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const st=j&&j.store||j;if(!st||!Array.isArray(st.docs))throw 0;const ok=st.docs.filter(d=>d&&d.id&&Array.isArray(d.lines)).map(migrateDoc);
-    let add=0,upd=0;for(const d of ok){const k=store.docs.findIndex(x=>x.id===d.id);if(k<0){store.docs.push(d);add++}else if((d.updated||0)>=(store.docs[k].updated||0)){store.docs[k]=d;upd++}}
+    if(st.imgs&&typeof st.imgs==='object')Object.assign(store.imgs,st.imgs);let add=0,upd=0;for(const d of ok){const k=store.docs.findIndex(x=>x.id===d.id);if(k<0){store.docs.push(d);add++}else if((d.updated||0)>=(store.docs[k].updated||0)){store.docs[k]=d;upd++}}
     saveNow();openDoc(store.cur);alertBk(LANG==='en'?'From the backup: '+add+' notes added, '+upd+' updated.':'백업에서 정리 '+add+'개를 새로 넣고 '+upd+'개를 바꿨습니다.')}catch(x){alertBk(T('이 파일은 kh_notebook 백업이 아닙니다.'))}});
-function migrateDoc(d){d.lines=(d.lines||[]).map(l=>({id:l.id||uid(),text:String(l.text||''),depth:Math.max(0,l.depth|0),kind:['bullet','pipe','text'].includes(l.kind)?l.kind:'bullet',memos:Array.isArray(l.memos)?l.memos:[],...(Array.isArray(l.st)?{st:l.st}:{}),...(l.ag?{ag:String(l.ag)}:{})}));if(!d.lines.length)d.lines=[mk()];return d}
+function migrateDoc(d){d.lines=(d.lines||[]).map(l=>({id:l.id||uid(),text:String(l.text||''),depth:Math.max(0,l.depth|0),kind:['bullet','pipe','text'].includes(l.kind)?l.kind:'bullet',memos:Array.isArray(l.memos)?l.memos:[],...(Array.isArray(l.st)?{st:l.st}:{}),...(l.ag?{ag:String(l.ag)}:{}),...(cleanAtt(l.att)?{att:cleanAtt(l.att)}:{})}));if(!d.lines.length)d.lines=[mk()];return d}
 
 /* ---------- math editor ---------- */
 let mxCtx=null;
@@ -737,26 +930,30 @@ $('#title').addEventListener('input',e=>{if(/[\r\n]/.test(e.target.value)){const
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const f=L()[0];setCaret(elById(f.id).querySelector('.tx'),0)}});
 
 /* ---------- export ---------- */
-function rows(ls){const g=guides(ls);let pd=-1;return ls.map((ln,i)=>{const d=Math.min(ln.depth,pd+1);const memos=[...ln.memos].sort((a,b)=>a.s-b.s).map(m=>({w:ln.text.slice(m.s,m.e),n:m.note.trim()})).filter(m=>m.n);if(!ln.text.trim()&&!memos.length)return null;pd=d;return{d,kind:ln.kind,last:g[i].last,t:ln.text,st:ln.st,memos}}).filter(Boolean)}
+function rows(ls){const g=guides(ls);let pd=-1;return ls.map((ln,i)=>{const d=Math.min(ln.depth,pd+1);const memos=[...ln.memos].sort((a,b)=>a.s-b.s).map(m=>({w:ln.text.slice(m.s,m.e),n:m.note.trim()})).filter(m=>m.n);if(!ln.text.trim()&&!memos.length&&!ln.att)return null;pd=d;return{d,kind:ln.kind,last:g[i].last,t:ln.text,st:ln.st,memos,att:ln.att}}).filter(Boolean)}
 const escMd=s=>s.replace(/([\\*_~`\[\]<>$])/g,'\\$1');
 function styled(t,st,api,E){
   const rs=toRuns(stArr(st,t.length).map(o=>clean(o&&{b:o.b,c:api?o.c:''})));let out='',p=0;
   const EM=x=>{let r='',q=0;for(const[a,b]of mxTokens(x)){r+=E(x.slice(q,a))+x.slice(a,b);q=b}return r+E(x.slice(q))};
   const push=(s,e,o)=>{if(e<=s)return;const x=t.slice(s,e);if(!o){out+=EM(x);return}const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(x);let core=EM(m[2]);if(!core){out+=x;return}if(o.b)core='**'+core+'**';if(o.c)core='<span color="'+o.c+'">'+core+'</span>';out+=m[1]+core+m[3]};
   for(const r of rs){push(p,r.s,null);push(r.s,r.e,r);p=r.e}push(p,t.length,null);return out}
+function tblMd(a,api,r){const has=r.t.trim()!=='',lv=has&&r.kind!=='text'?r.d+1:r.d,rs=a.rows;
+  if(api){const p='\t'.repeat(lv),cell=x=>escMd(x).replace(/\n/g,'<br>'),o=[p+'<table header-row="'+(a.hd?'true':'false')+'">'];rs.forEach(r2=>{o.push(p+'<tr>');r2.forEach(x=>o.push(p+'\t<td>'+cell(x)+'</td>'));o.push(p+'</tr>')});o.push(p+'</table>');return o}
+  const cell=x=>x.replace(/\|/g,'\\|').replace(/\s*\n\s*/g,' '),o=[''];rs.forEach((r2,k)=>{o.push('| '+r2.map(cell).join(' | ')+' |');if(k===0)o.push('| '+r2.map(()=>'---').join(' | ')+' |')});return o}
 function toMd(ls,api){
   const out=[],ind=n=>(api?'\t':'    ').repeat(n),E=api?escMd:(s=>s);
   for(const r of rows(ls)){
     let t=styled(r.t,r.st,api,E);
-    if(r.kind==='bullet')out.push(ind(r.d)+'- '+t);
+    if(r.att&&!r.t.trim()){}else if(r.kind==='bullet')out.push(ind(r.d)+'- '+t);
     else if(r.kind==='pipe')out.push(ind(r.d)+(r.last?'└─ ':'├─ ')+t);
     else out.push(ind(r.d)+(api?t.replace(/^([#>+-]|\d+\.)/,'\\$1'):t));
     for(const m of r.memos)out.push(ind(r.d+1)+'↳ '+E(m.w)+': '+E(m.n));
+    if(r.att&&r.att.t==='tbl')out.push(...tblMd(r.att,api,r));
   }
   return out.join('\n');
 }
 function refreshPreview(){clearTimeout(refreshPreview.t);refreshPreview.t=setTimeout(()=>{if(!$('#np').hidden)$('#nprev').textContent=toMd(L(),false)||T('(아직 쓴 내용이 없습니다)')},200)}
-$('#ncopy').addEventListener('click',async()=>{const md=toMd(L(),false);if(!md){stat(T('보낼 내용이 없습니다.'),'bad');return}let ok=false;try{await navigator.clipboard.writeText(md);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=md;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(x){}ta.remove()}stat(ok?T('복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.'):T('복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.'),ok?'good':'bad');if(!ok)$('#np details').open=true});
+$('#ncopy').addEventListener('click',async()=>{const md=toMd(L(),false);if(!md){stat(T('보낼 내용이 없습니다.'),'bad');return}let ok=false;try{await navigator.clipboard.writeText(md);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=md;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(x){}ta.remove()}stat(ok?T('복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.')+(hasImgs()?T(' 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.'):''):T('복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.'),ok?'good':'bad');if(!ok)$('#np details').open=true});
 
 /* ---------- notion ---------- */
 function stat(t,c){const s=$('#nstat');s.textContent=t;s.className=c||''}
@@ -821,20 +1018,20 @@ $('#nq').addEventListener('input',drawList);
 function syncPick(){const n=doc().notion;$('#nsel').textContent=n?T('보낼 곳: ')+(n.no!=null?n.no+'. ':'')+n.title+(n.sentAt?T(' (마지막으로 보낸 때 ')+new Date(n.sentAt).toLocaleString(LANG==='en'?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':''):T('보낼 논문을 고르세요.');$('#nsend').disabled=!n||!mcp;$('#nchoice').hidden=true;if(papers)drawList()}
 $('#nsend').addEventListener('click',()=>send('auto'));
 $('#nchoice').addEventListener('click',e=>{const m=e.target.closest('button')&&e.target.closest('button').dataset.m;if(!m)return;$('#nchoice').hidden=true;if(m!=='cancel')send(m);else stat(T('보내지 않았습니다.'))});
-function snapHtml(){layoutAll();const ed=$('#ed'),cl=ed.cloneNode(true);
+function snapHtml(ov){layoutAll();const ed=$('#ed'),cl=ed.cloneNode(true);
   const om=[...ed.querySelectorAll('m-x')],cm=[...cl.querySelectorAll('m-x')];
   cm.forEach((m,i)=>{const s=document.createElement('span');s.className='mxs';const sr=om[i]&&om[i].shadowRoot;s.innerHTML=sr?[...sr.childNodes].filter(n=>n.nodeName!=='LINK'&&n.nodeName!=='STYLE').map(n=>n.outerHTML||n.textContent).join(''):m.textContent;m.replaceWith(s)});
   cl.removeAttribute('contenteditable');cl.removeAttribute('tabindex');cl.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
-  cl.querySelectorAll('.cur').forEach(n=>n.classList.remove('cur'));cl.querySelectorAll('[data-ph]').forEach(n=>n.removeAttribute('data-ph'));
-  const lns=[...cl.querySelectorAll(':scope > .ln')];for(let k=lns.length-1;k>0;k--){if(lns[k].querySelector('.tx').textContent.trim()||lns[k].querySelector('.note'))break;lns[k].remove()}
+  cl.querySelectorAll('.cur').forEach(n=>n.classList.remove('cur'));cl.querySelectorAll('[data-ph]').forEach(n=>n.removeAttribute('data-ph'));cl.querySelectorAll('.ac,.rz').forEach(n=>n.remove());cl.querySelectorAll('td.sel').forEach(n=>n.classList.remove('sel'));cl.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));cl.querySelectorAll('img[data-iid]').forEach(im=>{const s=(ov&&ov[im.dataset.iid])||imgSrc(im.dataset.iid);if(s)im.src=s});
+  const lns=[...cl.querySelectorAll(':scope > .ln')];for(let k=lns.length-1;k>0;k--){if(lns[k].querySelector('.tx').textContent.trim()||lns[k].querySelector('.note')||lns[k].querySelector('.att'))break;lns[k].remove()}
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
   const f=FONTS.find(x=>x[0]===store.ff)||FONTS[0];const links=['https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',...f[3]].map(u=>'<link rel="stylesheet" href="'+u+'">').join('');
   const ff=document.documentElement.style.getPropertyValue('--ff'),W=Math.max(320,ed.clientWidth);
   const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   return '<!doctype html><html lang="'+LANG+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(doc().title||'kh_notebook')+'</title>'+links+'<style>'+css+
-    '\nhtml,body{height:auto}body{display:block;margin:0;padding:14px 18px;overflow:auto;min-width:'+(W+36)+'px}#ed{padding-bottom:6px;width:'+W+'px}.ttl{font-family:var(--ff);font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px;max-width:'+W+'px}.mxs{display:inline-block}.mxs .katex{font-size:1.08em}</style></head><body'+(ff?' style="--ff:'+esc(ff)+'"':'')+'>'+(doc().title?'<div class="ttl">'+esc(doc().title)+'</div>':'')+cl.outerHTML+'</body></html>'}
+    '\nhtml,body{height:auto}body{display:block;margin:0;padding:14px 18px;overflow:auto;min-width:'+(W+36)+'px}#ed{padding-bottom:6px;width:'+W+'px;height:auto!important;columns:auto!important;overflow:visible!important}.ttl{font-family:var(--ff);font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px;max-width:'+W+'px}.mxs{display:inline-block}.mxs .katex{font-size:1.08em}</style></head><body'+(ff?' style="--ff:'+esc(ff)+'"':'')+'>'+(doc().title?'<div class="ttl">'+esc(doc().title)+'</div>':'')+cl.outerHTML+'</body></html>'}
 async function bodyFor(md){const nm=store.nm||'view';if(nm==='text')return md;
-  stat(T('화면 그림을 만드는 중입니다.'));const h=snapHtml();if(h.length>190000)throw{code:'held_export',message:T('정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.')};
+  stat(T('화면 그림을 만드는 중입니다.'));let h=snapHtml();if(h.length>190000&&hasImgs()){for(const[mw,q]of[[900,.7],[640,.55],[460,.45]]){h=snapHtml(await shrinkAll(mw,q));if(h.length<=190000)break}}if(h.length>190000)throw{code:'held_export',message:T('정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.')};
   const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   const r=await mcp.callTool('Notion','notion-create-attachment',{content:h,filename:'kh_notebook-'+ds+'.html'},{cache:false});
   const m=/file-upload:\/\/[0-9a-f-]{36}/i.exec(txtOf(r));if(!m)throw{code:'held_export',message:T('앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.')};
@@ -850,7 +1047,7 @@ async function send(mode){
     const p=payloadOf(r);const txt=typeof p==='string'?p:(p&&p.text)||'';
     const cm=/<content>\n?([\s\S]*)<\/content>/.exec(txt);const content=cm?cm[1]:txt;
     const hm=/^# (?:내 정리|My notes)[ \t]*$/m.exec(content);const HEAD=LANG==='en'?'# My notes':'# 내 정리';
-    if(!hm){stat(T('노션에 넣는 중입니다.'));md=await bodyFor(md);await mcp.callTool('Notion','notion-update-page',{page_id:n.url,command:'insert_content',content:HEAD+'\n\n'+md+'\n\n---',position:{type:'end'}},{cache:false});n.sentAt=Date.now();persist();syncPick();stat(T('이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.'),'good');return}
+    if(!hm){stat(T('노션에 넣는 중입니다.'));md=await bodyFor(md);await mcp.callTool('Notion','notion-update-page',{page_id:n.url,command:'insert_content',content:HEAD+'\n\n'+md+'\n\n---',position:{type:'end'}},{cache:false});n.sentAt=Date.now();persist();syncPick();stat(T('이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.')+imgNote(),'good');return}
     const after=content.slice(hm.index);const dm=/^---[ \t]*$/m.exec(after);if(!dm){stat(T('내 정리 칸 아래 구분선(---)을 찾지 못했습니다.'),'bad');return}
     const section=after.slice(0,dm.index+dm[0].length);const inner=after.slice(hm[0].length,dm.index);
     const empty=inner.replace(/<p\s*\/>|<empty-block\s*\/>/g,'').trim()==='';
@@ -866,7 +1063,7 @@ async function send(mode){
         await mcp.callTool('Notion','notion-update-page',{page_id:n.url,command:'update_content',content_updates:[{old_str:section,new_str:section.slice(0,section.length-dm[0].length).trimEnd()+'\n\n'+md+'\n\n---'}]},{cache:false});
       }
     }
-    n.sentAt=Date.now();persist();syncPick();stat(T('노션의 내 정리 칸에 넣었습니다.'),'good');
+    n.sentAt=Date.now();persist();syncPick();stat(T('노션의 내 정리 칸에 넣었습니다.')+imgNote(),'good');
   }catch(e){stat(errText(e,true),'bad')}
   finally{busy=false;$('#nsend').disabled=!doc().notion||!mcp}
 }
@@ -878,7 +1075,7 @@ function start(data){
   if(!store){try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){store=null}}
   if(store&&(store.lang==='en'||store.lang==='ko'))LANG=store.lang;
   if(!store||!Array.isArray(store.docs)||!store.docs.length){const d=sample();store={docs:[d],cur:d.id,lang:LANG}}
-  store.docs=store.docs.map(migrateDoc);store.v=1;
+  IND=store.ind||36;store.imgs=(store.imgs&&typeof store.imgs==='object')?store.imgs:{};store.docs=store.docs.map(migrateDoc);store.v=1;
   if(!store.docs.some(d=>d.id===store.cur))store.cur=store.docs[0].id;
   loadKatex();hostEvents();applyFs();applyLang();applyFf();applyLh();$('#nmode').value=store.nm||'view';$('#title').value=doc().title||'';docList();render();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutAll);
