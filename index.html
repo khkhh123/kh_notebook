@@ -833,7 +833,7 @@ function applyPw(){$('#pg').style.maxWidth=(store&&store.pw||880)+'px'}
   $('#pg').appendChild(h)});
 /* ---------- handwriting ---------- */
 let _smp;function smpNs(){if(_smp===undefined)_smp=(window.claude&&window.claude.use)?Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);return _smp}
-smpNs().then(async s=>{if(!s)return;try{const lim=await s.limits();if(lim&&lim.images){const b=$('#inkBtn');if(b)b.style.display=''}}catch(e){}});
+smpNs().then(async s=>{if(!s)return;try{const lim=await s.limits();if(lim&&lim.images){const b=$('#inkBtn');if(b)b.style.display='';inkEnvTag()}}catch(e){}});
 const INK={strokes:[],hist:[],cur:null,erase:false,pen:false,el:null,cv:null,cx:null,k:1,busy:false,target:null};
 const KE=(ko,en)=>LANG==='en'?en:ko;
 const INK_PROMPT='You turn a photo of a handwritten note page into a structured outline. The image shows handwriting on a white background, written in Korean, English and math. Transcribe exactly what is written. Do not correct, translate, summarize or add anything. Reply with JSON only, no code fence, in this shape: {"rows":[{"level":0,"kind":"bullet","text":"...","memos":[{"word":"...","note":"..."}]}]}. One row per written line, in reading order. Rules: kind is "bullet" if the line starts with a small dot, circle, square or dash drawn as a bullet mark, "pipe" if it starts with a tree-branch shape: a vertical line, often running along several lines, with a short horizontal stroke toward the text (like ├ or └, or just a vertical bar |), otherwise "text". Leave that leading mark out of text. Do not confuse a pipe branch with a word memo: a pipe branch sits at the left margin before the first word of a line, while a word memo is an L-shaped (ㄴ) line that starts from the underline of a word inside the text and ends at a note. level is the indentation depth: 0 for the leftmost lines, and 1 more for each clear step to the right compared with the line above it. A word that is underlined and joined by an L-shaped (ㄴ) line or an arrow to a small note is a word memo: put the underlined word in memos[].word exactly as it appears in the line text, put the note in memos[].note, and do not output the note as a row of its own. Write math as inline LaTeX between dollar signs, like $P_{loss}=T^2$. Use no newline inside any field. Write ? for a word you cannot read. If nothing is readable return {"rows":[]}.';
@@ -913,8 +913,11 @@ function inkInsert(rows){
   if(empty)ls.splice(i,1,...add);else ls.splice(i+1,0,...add);
   const last=add[add.length-1];render({id:last.id,off:last.text.length});return lost}
 /* ---------- native handwriting (Android app: ML Kit for text, own shape rules for marks) ---------- */
-const INKN=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
+const INKN=(()=>{try{const C=window.Capacitor;if(C&&C.registerPlugin&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')))return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
+function inkEnvTag(extra){let t=$('#envTag');if(!t){t=document.createElement('div');t.id='envTag';t.style.cssText='position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none;z-index:5';document.body.appendChild(t)}
+  const b=$('#inkBtn'),on=b&&b.style.display!=='none';t.textContent=(INKN?'Android app':'web')+' · '+(INKN?'handwriting: on-device':on?'handwriting: Claude':'handwriting: off')+(extra?' · '+extra:'')}
 if(INKN){const b=$('#inkBtn');if(b)b.style.display=''}
+inkEnvTag();setTimeout(()=>inkEnvTag(),9000);
 function ikBox(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
 function ikLen(s){let l=0;for(let i=1;i<s.length;i++)l+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);return l}
 function ikSegDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
