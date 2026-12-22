@@ -122,6 +122,18 @@ aside p{margin:0;font-size:14px}
 #nchoice[hidden]{display:none}
 pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;margin:6px 0 0;tab-size:3;max-height:300px;overflow:auto}
 summary{cursor:pointer;font-size:14px}
+/* compact controls */
+header{gap:5px 7px;padding:6px max(12px,1.2vw)}
+button,button.sm{min-height:28px;padding:0 8px;font-size:12.5px}
+header select,#ffz select,#lhz select,#inz select,#dsz select,#fsz select,#fsz input,#nmz select{min-height:28px;font-size:12.5px;padding:0 5px}
+#ffz,#lhz,#inz,#dsz,#fsz,#nmz{font-size:12.5px}
+#tools{gap:4px;margin:0 0 6px;padding:2px 0}
+#tools button{font-size:12.5px;min-height:28px;padding:0 7px}
+#tools .menu button{min-height:30px}
+main{padding:8px max(12px,1.2vw) 6px}
+#pgbar{padding-top:5px;font-size:12.5px}
+#pgbar button{min-height:26px}
+#keys{font-size:12px;padding:5px max(12px,1.2vw);gap:2px 14px}
 .app-only{display:none}
 #more{display:contents}
 html.app .app-only{display:inline-block}
@@ -147,7 +159,7 @@ html.app #pgbar{padding-top:4px;font-size:12px}
 html.app #pgbar button{min-height:26px}
 html.app #keys{display:none;font-size:11px;padding:4px 10px;gap:2px 12px}
 html.app #keys.open{display:flex}
-html.app #envTag{display:none}
+#envTag{display:none}
 .ink-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
 #ink{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
 #ink.on{display:flex}
@@ -971,22 +983,22 @@ function ikAsL(s,u){if(s.p.length<3)return null;const p0=s.p[0],pe=s.p[s.p.lengt
   const tol=.2*Math.max(vl,hl);for(const q of s.p){if(Math.min(ikSegDist(q,p0,c),ikSegDist(q,c,pe))>tol)return null}
   return{top:p0,corner:c,end:pe}}
 /* straight pieces of a stroke (Ramer-Douglas-Peucker), tagged v / h / o(ther) */
-function ikSegs(p){
-  const b=ikBox(p),tol=Math.max(2.5,.09*Math.max(b.w,b.h));
+function ikSegs(p,u){
+  const b=ikBox(p),tol=Math.max(2,Math.min(.16*u,.09*Math.max(b.w,b.h)));      /* capped by letter size: a short arm on a long trunk still counts */
   const rdp=(i,j)=>{let k=-1,m=tol;for(let q=i+1;q<j;q++){const d=ikSegDist(p[q],p[i],p[j]);if(d>m){m=d;k=q}}return k<0?[i]:[...rdp(i,k),...rdp(k,j)]};
   let ix;if(p.length<3)ix=[0,p.length-1];else{let far=0,fd=-1;for(let q=0;q<p.length;q++){const d=Math.hypot(p[q][0]-p[0][0],p[q][1]-p[0][1]);if(d>fd){fd=d;far=q}}
     ix=far>0&&far<p.length-1?[...rdp(0,far),...rdp(far,p.length-1),p.length-1]:[...rdp(0,p.length-1),p.length-1]}
-  const min=.14*Math.max(b.w,b.h),out=[];
+  const min=Math.min(.2*u,.14*Math.max(b.w,b.h)),out=[];
   for(let q=1;q<ix.length;q++){const a=p[ix[q-1]],c=p[ix[q]],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy);if(l<min)continue;
     out.push({t:Math.abs(dx)<=.36*Math.abs(dy)?'v':Math.abs(dy)<=.42*Math.abs(dx)?'h':'o',x0:Math.min(a[0],c[0]),x1:Math.max(a[0],c[0]),y0:Math.min(a[1],c[1]),y1:Math.max(a[1],c[1]),cx:(a[0]+c[0])/2,cy:(a[1]+c[1])/2,l})}
   return out}
 /* Pure geometry: strokes -> lines with marks. strokes: arrays of [x,y,t]. Returns {u,lines:[{level,kind,strokes,memos:[{words:[strokes],note:[strokes]}]}]} */
 function inkLayout(strokes){
   const S=strokes.filter(p=>p&&p.length).map(p=>{const b=ikBox(p);return{p,b,len:ikLen(p),role:null}});
-  S.forEach((s,i)=>{s.i=i;s.seg=ikSegs(s.p)});
   if(!S.length)return{u:20,lines:[]};
   const dims=S.map(s=>Math.max(s.b.w,s.b.h)).filter(d=>d>=4).sort((a,b)=>a-b);
   const u=Math.max(14,Math.min(120,1.5*(dims.length?dims[dims.length>>1]:12)));
+  S.forEach((s,i)=>{s.i=i;s.seg=ikSegs(s.p,u)});
   const flat=s=>s.b.w>=.2*u&&s.b.h<=.22*s.b.w+2&&s.len<=1.4*s.b.w+3;
   const vert=s=>s.b.h>=.25*u&&s.b.w<=.22*s.b.h+2&&s.len<=1.4*s.b.h+3;
   const free=s=>!s.role;
@@ -1033,9 +1045,16 @@ function inkLayout(strokes){
   trunks.sort((a,b)=>a.g.cx-b.g.cx);
   for(const {s:ts,g:tg} of trunks){
     if(!free(ts))continue;
-    const near=g=>g.t==='v'?Math.abs(g.cx-tg.cx)<=.3*u&&g.y0<=tg.y1+.4*u&&g.y1>=tg.y0-.4*u:g.t==='h'&&Math.abs(g.x0-tg.cx)<=.3*u&&g.x1-tg.cx>=.2*u&&g.l<=3*u&&g.cy>=tg.y0-.4*u&&g.cy<=tg.y1+.4*u;
-    if(!ts.seg.every(near))continue;
-    const parts=S.filter(o=>free(o)&&(o===ts||(o.seg.length&&o.seg.every(near)))),skip=new Set(parts);
+    let ya=tg.y0,yb=tg.y1;                 /* the trunk may be drawn in pieces: it grows as pieces join */
+    const near=(g,ya,yb)=>g.t==='v'?Math.abs(g.cx-tg.cx)<=.33*u&&g.y0<=yb+.4*u&&g.y1>=ya-.4*u:g.t==='h'?Math.abs(g.x0-tg.cx)<=.33*u&&g.x1-tg.cx>=.2*u&&g.l<=3*u&&g.cy>=ya-.4*u&&g.cy<=yb+.4*u:g.l<=.3*u&&Math.abs(g.cx-tg.cx)<=.3*u;
+    ya=Math.min(ya,ts.b.y0);yb=Math.max(yb,ts.b.y1);
+    /* a piece such as └ brings its own length of trunk, so its arm is checked against the extended trunk */
+    const joins=o=>{const v=o.seg.filter(g=>g.t==='v'&&g.l>.3*u);if(!o.seg.length||!v.every(g=>near(g,ya,yb)))return false;
+      const a=Math.min(ya,...v.map(g=>g.y0)),b=Math.max(yb,...v.map(g=>g.y1));return o.seg.every(g=>near(g,a,b))};
+    if(!joins(ts))continue;
+    const skip=new Set([ts]);
+    for(let more=true;more;){more=false;for(const o of S)if(free(o)&&!skip.has(o)&&joins(o)){skip.add(o);more=true;ya=Math.min(ya,o.b.y0);yb=Math.max(yb,o.b.y1)}}
+    const parts=[...skip];
     const top=Math.min(...parts.map(o=>o.b.y0)),bot=Math.max(...parts.map(o=>o.b.y1));
     const arms=[];parts.forEach(o=>o.seg.forEach(g=>{if(g.t!=='h')return;const q=arms.find(a=>Math.abs(a.y-g.cy)<=.25*u);if(q)q.x=Math.max(q.x,g.x1);else arms.push({y:g.cy,x:g.x1})}));
     arms.sort((a,b)=>a.y-b.y);
