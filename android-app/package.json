@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "prepare-www": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').copyFileSync('../index.html','www/index.html')\"",
+    "prepare-www": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').copyFileSync('../index.html','www/index.html');require('fs').cpSync('web-extra','www',{recursive:true})\"",
     "sync": "npm run prepare-www && npx cap sync android"
   },
   "dependencies": {
