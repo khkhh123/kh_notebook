@@ -1160,12 +1160,13 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* ---------- backup ---------- */
 $('#bkOut').addEventListener('click',async()=>{L().forEach(syncLine);saveNow();const data=JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store:storeObj()},null,1);
   const d=new Date(),nm='kh_notebook-backup-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+  if(INKN&&INKN.saveText){try{const r=await INKN.saveText({filename:nm,data});alertBk(r&&r.saved?T('백업 파일을 저장했습니다.'):T('백업 저장을 취소했습니다.'))}catch(e){alertBk(T('백업 파일을 저장하지 못했습니다.')+' ['+String(e&&e.message||e).slice(0,200)+']')}return}
   const dl=await dlNs();if(dl){try{await dl.save({filename:nm,data});alertBk(T('백업 파일을 저장했습니다.'))}catch(e){alertBk(e&&e.code==='declined'?T('백업 저장을 취소했습니다.'):e&&e.code==='host_unavailable'?T('이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.'):T('백업 파일을 저장하지 못했습니다.'))}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alertBk(T('파일로 저장하지 못했습니다.'))}});
 let _dl;function dlNs(){if(_dl===undefined)_dl=(window.claude&&window.claude.use)?Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);return _dl}
 setTimeout(dlNs,0);
 $('#bkIn').addEventListener('click',()=>$('#bkFile').click());
-function alertBk(t){const s=$('#samp');s.hidden=false;s.textContent=t;setTimeout(()=>{s.textContent=T('예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.');s.hidden=!doc().sample},5000)}
+function alertBk(t){if(document.documentElement.classList.contains('app')){toast(t);return}const s=$('#samp');s.hidden=false;s.textContent=t;setTimeout(()=>{s.textContent=T('예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.');s.hidden=!doc().sample},5000)}
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const st=j&&j.store||j;if(!st||!Array.isArray(st.docs))throw 0;const ok=st.docs.filter(d=>d&&d.id&&Array.isArray(d.lines)).map(migrateDoc);
     if(st.imgs&&typeof st.imgs==='object')Object.assign(store.imgs,st.imgs);let add=0,upd=0;for(const d of ok){const k=store.docs.findIndex(x=>x.id===d.id);if(k<0){store.docs.push(d);add++}else if((d.updated||0)>=(store.docs[k].updated||0)){store.docs[k]=d;upd++}}
