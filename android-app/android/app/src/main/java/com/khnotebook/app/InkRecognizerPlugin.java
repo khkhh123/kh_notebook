@@ -43,12 +43,19 @@ import java.nio.charset.StandardCharsets;
 public class InkRecognizerPlugin extends Plugin {
     /** True while the pen's side button is held (or its eraser end is used). Set by MainActivity. */
     static volatile boolean penEraser = false;
+    /** True while the page is in handwriting mode. */
+    static volatile boolean inking = false;
 
     /** Read synchronously by the page as KhPen.eraser(). */
     public static class PenState {
         @JavascriptInterface
         public boolean eraser() {
             return penEraser;
+        }
+
+        @JavascriptInterface
+        public void setInking(boolean on) {
+            inking = on;
         }
     }
 
