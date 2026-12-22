@@ -1040,9 +1040,10 @@ function inkLayout(strokes){
   const vert=s=>s.b.h>=.25*u&&s.b.w<=.22*s.b.h+2&&s.len<=1.4*s.b.h+3;
   const free=s=>!s.role;
   const marks=[];            /* {kind,x,y,tx} */
+  ikArrows(S,u).forEach(a=>a.ss.forEach(s=>{s.arr=true}));
   /* 2 underlines */
   const uls=[];
-  for(const F of S.filter(s=>free(s)&&flat(s)&&s.b.w>=.9*u)){
+  for(const F of S.filter(s=>free(s)&&!s.arr&&flat(s)&&s.b.w>=.9*u)){
     const above=S.filter(o=>o!==F&&free(o)&&o.b.y1>=F.b.cy-1.4*u&&o.b.y1<=F.b.cy+.35*u&&o.b.cx>=F.b.x0-.3*u&&o.b.cx<=F.b.x1+.3*u);
     if(above.length>=2){F.role='ul';uls.push({s:F,words:above})}
   }
@@ -1110,7 +1111,7 @@ function inkLayout(strokes){
     if(ok){parts.forEach(o=>o.role='trunk');ok.forEach(mark)}
   }
   /* bullet dots and dashes at the start of a line */
-  for(const D of S.filter(s=>free(s))){
+  for(const D of S.filter(s=>free(s)&&!s.arr)){
     const size=Math.max(D.b.w,D.b.h),dash=flat(D)&&D.b.w<=1.2*u;
     const a0=D.p[0],a1=D.p[D.p.length-1],ring=D.len>=2.2*size&&Math.hypot(a0[0]-a1[0],a0[1]-a1[1])<=.45*size&&Math.min(D.b.w,D.b.h)>=.5*size;      /* a hollow bullet */
     if(size>.5*u&&!dash&&!(ring&&size<=1.2*u))continue;
@@ -1224,8 +1225,26 @@ function ikBest(ko,en){const all=new Map(),ck=2*ikCoh(ko),ce=2*ikCoh(en),own=t=>
   [...ko.slice(0,3),...en.slice(0,4)].forEach((t,i)=>{const f=ikSpell(t);if(f){const s=2.9-(i<ko.slice(0,3).length?i:i-ko.slice(0,3).length)*.4;if(!all.has(f)||s>all.get(f))all.set(f,s)}});
   ko.slice(0,5).forEach((t,r)=>{const f=ikFix(t);if(f){const s=ikScore(f,r,false)-1.2;if(!all.has(f)||s>all.get(f))all.set(f,s)}});
   let b='',bs=-99,b0=0;for(const[t,s]of all){const v=s+(own(t)||Math.max(ck,ce)*.8);if(v>bs){b=t;bs=v;b0=s}}return{t:b,s:b0}}
+/* arrows: a flat shaft whose end carries a head, drawn in one, two or three strokes. Returns [{sym,ss}] */
+function ikArrows(ss,u){ss=ss.filter(s=>s.p.length>1);const out=[],used=new Set(),flip=s=>{const p=s.p.map(q=>[-q[0],q[1]]);return{p,b:ikBox(p),len:s.len,src:s}};
+  const find=(list,sym)=>{
+    /* one stroke: straight to the tip, then back over both sides of it */
+    for(const s of list){if(used.has(s.src)||s.b.w<.9*u||s.b.h<.12*s.b.w||s.b.h>.95*s.b.w)continue;const p=s.p,x0=p[0][0];if(x0-s.b.x0>.08*s.b.w)continue;
+      let k=0;while(k<p.length&&p[k][0]<x0+.62*s.b.w)k++;if(k<2||k>p.length-3)continue;const a=ikBox(p.slice(0,k+1)),y=p[k][1],r=ikBox(p.slice(k));
+      if(a.h>.16*s.b.w+1||r.x0<s.b.x0+.4*s.b.w)continue;const m=Math.max(1.2,.07*s.b.w);if(y-r.y0<m||r.y1-y<m)continue;
+      const hd=p.slice(k),tp=hd.reduce((a,q)=>q[1]<a[1]?q:a),bt=hd.reduce((a,q)=>q[1]>a[1]?q:a);if(tp[0]>s.b.x1-.1*s.b.w||bt[0]>s.b.x1-.1*s.b.w)continue;      /* both ends of the head point back: 컨 written in one go does not */
+      if(ikLen(p.slice(k))<.38*s.b.w+.8*r.h)continue;used.add(s.src);out.push({sym,ss:[s.src]})}
+    /* a shaft and a separate head */
+    for(const s of list){if(used.has(s.src)||s.b.w<.6*u||s.b.h>.25*s.b.w+1||s.len>1.25*s.b.w+3)continue;const e=s.p.reduce((a,q)=>q[0]>a[0]?q:a),near=q=>Math.abs(q[0]-e[0])<=.38*u&&Math.abs(q[1]-e[1])<=.3*u;
+      const small=o=>o!==s&&!used.has(o.src)&&Math.max(o.b.w,o.b.h)<=1.3*u&&Math.max(o.b.w,o.b.h)>=.2*u&&o.b.w<=.9*s.b.w;
+      const V=list.find(o=>{if(!small(o)||o.p.length<3)return false;const t=o.p.reduce((a,q)=>q[0]>a[0]?q:a),a=o.p[0],z=o.p[o.p.length-1],up=a[1]<z[1]?a:z,dn=a[1]<z[1]?z:a;
+        return near(t)&&t[0]-a[0]>=.1*u&&t[0]-z[0]>=.1*u&&t[1]-up[1]>=.1*u&&dn[1]-t[1]>=.1*u&&o.len<=1.35*(Math.hypot(t[0]-a[0],t[1]-a[1])+Math.hypot(t[0]-z[0],t[1]-z[1]))+2});
+      if(V){used.add(s.src);used.add(V.src);out.push({sym,ss:[s.src,V.src]});continue}
+      const arm=dir=>list.find(o=>{if(!small(o)||o.len>1.3*Math.hypot(o.b.w,o.b.h)+2)return false;const a=o.p[0],z=o.p[o.p.length-1],t=a[0]>z[0]?a:z,f=t===a?z:a;return near(t)&&t[0]-f[0]>=.1*u&&dir*(f[1]-t[1])>=.1*u});
+      const A=arm(-1),B=arm(1);if(A&&B){[s,A,B].forEach(o=>used.add(o.src));out.push({sym,ss:[s.src,A.src,B.src]})}}};
+  find(ss.map(s=>({p:s.p,b:s.b,len:s.len,src:s})),'→');find(ss.map(flip),'←');return out}
 /* plus and equals signs are found by shape: the recognizer reads them as t, H or ㅌ */
-function ikSyms(ss,u){const out=[],used=new Set(),st=(s,v,m=.3)=>{const a=v?s.b.h:s.b.w,c=v?s.b.w:s.b.h;return a>=m*u&&a<=2*u&&c<=.32*a+1&&s.len<=1.3*a+3};
+function ikSyms(ss,u){const out=ikArrows(ss,u),used=new Set(out.flatMap(o=>o.ss)),st=(s,v,m=.3)=>{const a=v?s.b.h:s.b.w,c=v?s.b.w:s.b.h;return a>=m*u&&a<=2*u&&c<=.32*a+1&&s.len<=1.3*a+3};
   const alone=(x0,x1,me)=>!ss.some(o=>!me.includes(o)&&Math.min(o.b.x1,x1)-Math.max(o.b.x0,x0)>.3*(x1-x0));
   for(const V of ss){if(used.has(V)||!st(V,true))continue;
     const H=ss.find(o=>{if(o===V||used.has(o)||!st(o,false))return false;const fx=(V.b.cx-o.b.x0)/o.b.w,fy=(o.b.cy-V.b.y0)/V.b.h,q=o.b.w/V.b.h;return fx>.25&&fx<.75&&fy>.3&&fy<.72&&q>.6&&q<1.8});
@@ -1255,7 +1274,7 @@ function ikUnits(ss,u){const cut=ikCut(ss,u),{syms,rest}=ikSyms(ss,u),out=[];let
     if(rest.some(o=>o!==s&&o.b.x1>s.b.x0-.12*u&&o.b.x0<s.b.x1+.3*u))continue;if(!rest.some(o=>o.b.x1<=s.b.x0))continue;
     rest.splice(rest.indexOf(s),1);syms.push({sym:Math.max(s.b.w,s.b.h)<.22*u?'.':',',ss:[s],glue:true})}
   const items=[...rest.map(s=>({x0:s.b.x0,x1:s.b.x1,s})),...syms.map(y=>({x0:Math.min(...y.ss.map(s=>s.b.x0)),x1:Math.max(...y.ss.map(s=>s.b.x1)),y}))].sort((a,b)=>a.x0-b.x0);
-  for(const it of items){const wide=r!=null&&it.x0-r>cut;if(it.y){out.push({sym:it.y.sym,sp:it.y.sym==='='||wide&&!it.y.glue,after:!!it.y.glue||it.y.sym==='='});cur=null}
+  for(const it of items){const wide=r!=null&&it.x0-r>cut;if(it.y){out.push({sym:it.y.sym,sp:/[=→←]/.test(it.y.sym)||wide&&!it.y.glue,after:!!it.y.glue||/[=→←]/.test(it.y.sym)});cur=null}
     else{if(!cur||wide){cur={ss:[],sp:wide||!!(out.length&&out[out.length-1].after&&!cur)};out.push(cur)}cur.ss.push(it.s)}
     r=r==null?it.x1:Math.max(r,it.x1)}
   return out}
