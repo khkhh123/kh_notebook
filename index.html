@@ -122,6 +122,32 @@ aside p{margin:0;font-size:14px}
 #nchoice[hidden]{display:none}
 pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;margin:6px 0 0;tab-size:3;max-height:300px;overflow:auto}
 summary{cursor:pointer;font-size:14px}
+.app-only{display:none}
+#more{display:contents}
+html.app .app-only{display:inline-block}
+html.app header{gap:4px 6px;padding:4px 8px}
+html.app header b{display:none}
+html.app #docs{flex:1;min-width:0;max-width:none}
+html.app #more{display:none;order:10;flex:1 1 100%;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0 2px;border-top:1px solid var(--rule)}
+html.app #more.open{display:flex}
+html.app #more .sp{display:none}
+html.app button{min-height:28px;padding:0 7px;font-size:12px}
+html.app button.sm{min-height:28px;padding:0 7px;font-size:12px}
+html.app select{min-height:28px;font-size:12px;padding:0 4px}
+html.app #ffz select,html.app #lhz select,html.app #inz select,html.app #dsz select,html.app #fsz select,html.app #fsz input{min-height:28px;font-size:12px}
+html.app #ffz,html.app #lhz,html.app #inz,html.app #dsz,html.app #fsz,html.app #nmz{font-size:12px}
+html.app main{padding:4px 10px 4px}
+html.app #title{font-size:18px;padding:0 0 2px}
+html.app #samp{display:none}
+html.app #tools{gap:4px;margin:0 0 4px;padding:2px 0}
+html.app #tools button{font-size:12px;min-height:28px;padding:0 6px}
+html.app #tools .menu button{min-height:30px}
+html.app #pg{padding:10px 18px 4px}
+html.app #pgbar{padding-top:4px;font-size:12px}
+html.app #pgbar button{min-height:26px}
+html.app #keys{display:none;font-size:11px;padding:4px 10px;gap:2px 12px}
+html.app #keys.open{display:flex}
+html.app #envTag{display:none}
 .ink-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
 #ink{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
 #ink.on{display:flex}
@@ -156,6 +182,9 @@ summary{cursor:pointer;font-size:14px}
   <b>kh_notebook</b>
   <select id="docs" aria-label="정리 고르기"></select>
   <button id="new" class="sm">새 정리</button>
+  <button id="moreBtn" class="sm app-only" title="설정과 백업" aria-expanded="false">⋯</button>
+  <button id="keyBtn" class="sm app-only" title="단축키 보기">⌨</button>
+  <div id="more">
   <button id="del" class="sm">삭제</button>
   <button id="bkOut" class="sm" title="모든 정리를 파일 하나로 저장">백업 저장</button>
   <button id="bkIn" class="sm" title="백업 파일에서 정리 불러오기">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -166,6 +195,7 @@ summary{cursor:pointer;font-size:14px}
   <label id="dsz">하위 글자 <select id="dsSel" aria-label="하위 목록 글자 줄이기"></select></label>
   <label id="fsz">화면 글자 <input type="number" id="fsSel" min="8" max="60" step="0.5" aria-label="화면 전체 글자 크기"> px</label>
   <button id="lang" class="sm" title="Language / 언어">EN</button>
+  </div>
   <button id="openN" class="pri">노션으로 보내기</button>
 </header>
 <div id="wrap">
@@ -915,6 +945,9 @@ function inkInsert(rows){
 /* ---------- native handwriting (Android app: ML Kit for text, own shape rules for marks) ---------- */
 const INKN=(()=>{try{const C=window.Capacitor;if(!C)return null;const P=C.Plugins&&C.Plugins.InkRecognizer;if(P)return P;if(C.registerPlugin&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')))return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
 const INKDIAG=(()=>{try{const C=window.Capacitor;return C?'Capacitor('+(C.getPlatform?C.getPlatform():'?')+') plugins:'+Object.keys(C.PluginHeaders?C.PluginHeaders.map(h=>h.name):C.Plugins||{}).length+' '+(C.PluginHeaders?C.PluginHeaders.map(h=>h.name).join(','):''):'no Capacitor'}catch(e){return'diag error'}})();
+if(window.Capacitor||/; wv\)/.test(navigator.userAgent||''))document.documentElement.classList.add('app');
+$('#moreBtn').addEventListener('click',()=>{const m=$('#more');m.classList.toggle('open');$('#moreBtn').setAttribute('aria-expanded',String(m.classList.contains('open')))});
+$('#keyBtn').addEventListener('click',()=>$('#keys').classList.toggle('open'));
 function inkEnvTag(extra){let t=$('#envTag');if(!t){t=document.createElement('div');t.id='envTag';t.style.cssText='position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none;z-index:5';document.body.appendChild(t)}
   const b=$('#inkBtn'),on=b&&b.style.display!=='none';t.textContent=(INKN?'Android app':'web')+' · '+(INKN?'handwriting: on-device':on?'handwriting: Claude':'handwriting: off')+(INKN?'':' · '+INKDIAG)+(extra?' · '+extra:'')}
 if(INKN){const b=$('#inkBtn');if(b)b.style.display=''}
