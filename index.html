@@ -155,7 +155,7 @@ html.app #envTag{display:none}
 .ink-wrap{flex:1;min-height:0;padding:10px;overflow:hidden}
 #inkCv{display:block;background:#fff;border:1px solid var(--rule);border-radius:6px;touch-action:none;cursor:crosshair}
 #inkMsg{color:var(--mute);font-size:14px;max-width:46ch}
-.ink-go{background:var(--hi)}
+.ink-go{background:var(--hi);color:#141413}
 .ink-bar button{min-height:40px;padding:0 14px}
 .att{position:relative;z-index:1;margin:4px 0 6px;max-width:100%;user-select:text;-webkit-user-select:text}
 .imgw{position:relative;display:inline-block;max-width:100%;outline:none;vertical-align:top}
@@ -919,7 +919,7 @@ function inkDraw(){const c=INK.cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,IN
   for(const s of INK.strokes){inkPath(c,s);c.stroke()}}
 function inkOpen(){
   INK.target=targetLine();if(!INK.el)inkBuild();
-  INK.el.classList.add('on');document.body.style.overflow='hidden';inkLabels();$('#inkMsg').textContent=KE('펜으로 쓰고 "글로 바꾸기"를 누르세요. 앞쪽 - 는 불렛, | 는 파이프, 밑줄 단어에 ㄴ자로 이은 글은 어절 메모가 됩니다.','Write with the pen, then press Convert. A leading - is a bullet, | is a pipe, an underlined word with an L-shaped link to a note is a word memo.');
+  INK.el.classList.add('on');document.body.style.overflow='hidden';inkLabels();$('#inkMsg').textContent=KE('펜으로 쓰고 "글로 바꾸기"를 누르세요. 줄 앞의 점은 불렛, ├ └ [ 모양은 수도관, 밑줄 단어에 ㄴ자로 이은 글은 어절 메모가 됩니다.','Write with the pen, then press Convert. A dot before a line is a bullet, a ├ └ [ shape is a pipe, an underlined word with an L-shaped link to a note is a word memo.');
   requestAnimationFrame(inkSize);
 }
 function inkClose(){if(INK.busy)return;INK.el.classList.remove('on');document.body.style.overflow=''}
@@ -963,9 +963,20 @@ function ikAsL(s,u){if(s.p.length<3)return null;const p0=s.p[0],pe=s.p[s.p.lengt
   if(Math.abs(c[0]-p0[0])>.35*vl||Math.abs(pe[1]-c[1])>.35*hl)return null;
   const tol=.2*Math.max(vl,hl);for(const q of s.p){if(Math.min(ikSegDist(q,p0,c),ikSegDist(q,c,pe))>tol)return null}
   return{top:p0,corner:c,end:pe}}
+/* straight pieces of a stroke (Ramer-Douglas-Peucker), tagged v / h / o(ther) */
+function ikSegs(p){
+  const b=ikBox(p),tol=Math.max(2.5,.09*Math.max(b.w,b.h));
+  const rdp=(i,j)=>{let k=-1,m=tol;for(let q=i+1;q<j;q++){const d=ikSegDist(p[q],p[i],p[j]);if(d>m){m=d;k=q}}return k<0?[i]:[...rdp(i,k),...rdp(k,j)]};
+  let ix;if(p.length<3)ix=[0,p.length-1];else{let far=0,fd=-1;for(let q=0;q<p.length;q++){const d=Math.hypot(p[q][0]-p[0][0],p[q][1]-p[0][1]);if(d>fd){fd=d;far=q}}
+    ix=far>0&&far<p.length-1?[...rdp(0,far),...rdp(far,p.length-1),p.length-1]:[...rdp(0,p.length-1),p.length-1]}
+  const min=.14*Math.max(b.w,b.h),out=[];
+  for(let q=1;q<ix.length;q++){const a=p[ix[q-1]],c=p[ix[q]],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy);if(l<min)continue;
+    out.push({t:Math.abs(dx)<=.36*Math.abs(dy)?'v':Math.abs(dy)<=.42*Math.abs(dx)?'h':'o',x0:Math.min(a[0],c[0]),x1:Math.max(a[0],c[0]),y0:Math.min(a[1],c[1]),y1:Math.max(a[1],c[1]),cx:(a[0]+c[0])/2,cy:(a[1]+c[1])/2,l})}
+  return out}
 /* Pure geometry: strokes -> lines with marks. strokes: arrays of [x,y,t]. Returns {u,lines:[{level,kind,strokes,memos:[{words:[strokes],note:[strokes]}]}]} */
 function inkLayout(strokes){
   const S=strokes.filter(p=>p&&p.length).map(p=>{const b=ikBox(p);return{p,b,len:ikLen(p),role:null}});
+  S.forEach((s,i)=>{s.i=i;s.seg=ikSegs(s.p)});
   if(!S.length)return{u:20,lines:[]};
   const dims=S.map(s=>Math.max(s.b.w,s.b.h)).filter(d=>d>=4).sort((a,b)=>a-b);
   const u=Math.max(14,Math.min(120,1.5*(dims.length?dims[dims.length>>1]:12)));
@@ -973,16 +984,6 @@ function inkLayout(strokes){
   const vert=s=>s.b.h>=.25*u&&s.b.w<=.22*s.b.h+2&&s.len<=1.4*s.b.h+3;
   const free=s=>!s.role;
   const marks=[];            /* {kind,x,y,tx} */
-  /* 1 vertical bars with ticks (tree branches) and lone bars */
-  for(const V of S.filter(s=>free(s)&&vert(s)&&s.b.h>=.9*u)){
-    const ticks=S.filter(F=>free(F)&&F!==V&&flat(F)&&F.b.w>=.25*u&&F.b.w<=3*u&&Math.abs(F.b.x0-V.b.cx)<=.6*u&&F.b.cy>=V.b.y0-.5*u&&F.b.cy<=V.b.y1+.5*u);
-    if(ticks.length){V.role='trunk';ticks.forEach(F=>{F.role='tick';marks.push({kind:'pipe',x:V.b.cx,y:F.b.cy,tx:F.b.x1})})}
-  }
-  for(const V of S.filter(s=>free(s)&&vert(s)&&s.b.h>=.8*u&&s.b.h<=1.9*u)){
-    const band=S.filter(o=>o!==V&&Math.abs(o.b.cy-V.b.cy)<=.7*u);
-    const left=band.some(o=>o.b.x1<V.b.x0-.2*u),right=band.some(o=>o.b.x0>V.b.x1&&o.b.x0-V.b.x1<=2.5*u);
-    if(!left&&right){V.role='bar';marks.push({kind:'pipe',x:V.b.cx,y:V.b.cy,tx:V.b.x1})}
-  }
   /* 2 underlines */
   const uls=[];
   for(const F of S.filter(s=>free(s)&&flat(s)&&s.b.w>=.9*u)){
@@ -1002,32 +1003,64 @@ function inkLayout(strokes){
     const F=S.find(o=>free(o)&&flat(o)&&o.b.w>=.3*u&&Math.abs(o.b.x0-V.b.cx)<=.5*u&&Math.abs(o.b.cy-V.b.y1)<=.5*u);
     if(F){V.role='link';F.role='link';links.push({ul,top:V.p[0],end:[F.b.x1,F.b.cy],parts:[V,F]})}
   }
-  for(const {s,l} of Ls){if(!free(s))continue;
-    const band=S.filter(o=>o!==s&&free(o)&&Math.abs(o.b.cy-l.end[1])<=.7*u&&o.b.x0>=l.end[0]-.3*u);
-    if(!band.length)continue;
-    s.role='branch';marks.push({kind:'pipe',x:l.corner[0],y:l.end[1],tx:s.b.x1});
-    for(const V of S.filter(o=>free(o)&&vert(o)&&Math.abs(o.b.cx-l.corner[0])<=.6*u&&o.b.y1>=l.top[1]-.5*u&&o.b.y1<=l.corner[1]))V.role='trunk';
-  }
   /* 4 memo notes: strokes to the right of each link foot */
   const memos=[];
   for(const k of links){
+    /* an arrow head at the foot belongs to the link, not to the note */
+    S.filter(o=>free(o)&&Math.max(o.b.w,o.b.h)<=.6*u&&o.b.x0<=k.end[0]+.12*u&&o.b.x1>=k.end[0]-.35*u&&Math.abs(o.b.cy-k.end[1])<=.3*u&&o.b.x1<=k.end[0]+.2*u).forEach(o=>o.role='link');
     const note=S.filter(o=>free(o)&&o.b.cx>=k.end[0]-.3*u&&Math.abs(o.b.cy-k.end[1])<=.9*u);
     note.forEach(o=>o.role='note');
     memos.push({ul:k.ul,note,foot:k.end[1]});
   }
-  /* 5 bullet dots and dashes at the start of a line */
+  /* a flat stroke that no memo hangs from is part of a letter (ㅡ in 그, 르) unless it is clearly a long underline */
+  for(const w of uls)if(!links.some(k=>k.ul===w)&&w.s.b.w<2.5*u)w.s.role=null;
+  /* 5 tree branches: a vertical trunk with short horizontal arms, in any number of strokes ([ ├ └ ┌).
+     Letters look alike (L ㄴ ㄷ E ㅌ), so an arm counts only when it points at the middle of the text after it. */
+  const rowAt=(x,y,skip)=>{      /* the text just right of x around height y */
+    let g=S.filter(o=>free(o)&&!skip.has(o)&&o.b.cx>x&&Math.abs(o.b.cy-y)<=.75*u&&o.b.x0-x<=8*u);if(!g.length)return null;
+    const first=Math.min(...g.map(o=>o.b.x0));if(first-x>3*u)return null;
+    g=g.filter(o=>o.b.x0<=first+3*u);
+    const y0=Math.min(...g.map(o=>o.b.y0)),y1=Math.max(...g.map(o=>o.b.y1));return{x0:first,y0,y1,h:Math.max(y1-y0,.3*u),cy:(y0+y1)/2}};
+  const textLeft=(x,y,skip)=>S.some(o=>free(o)&&!skip.has(o)&&o.b.x1<x+.1*u&&Math.abs(o.b.cy-y)<=.6*u);
+  const trunks=[];S.forEach(s=>{if(free(s))s.seg.forEach(g=>{if(g.t==='v'&&g.l>=.45*u)trunks.push({s,g})})});
+  trunks.sort((a,b)=>a.g.cx-b.g.cx);
+  for(const {s:ts,g:tg} of trunks){
+    if(!free(ts))continue;
+    const near=g=>g.t==='v'?Math.abs(g.cx-tg.cx)<=.3*u&&g.y0<=tg.y1+.4*u&&g.y1>=tg.y0-.4*u:g.t==='h'&&Math.abs(g.x0-tg.cx)<=.3*u&&g.x1-tg.cx>=.2*u&&g.l<=3*u&&g.cy>=tg.y0-.4*u&&g.cy<=tg.y1+.4*u;
+    if(!ts.seg.every(near))continue;
+    const parts=S.filter(o=>free(o)&&(o===ts||(o.seg.length&&o.seg.every(near)))),skip=new Set(parts);
+    const top=Math.min(...parts.map(o=>o.b.y0)),bot=Math.max(...parts.map(o=>o.b.y1));
+    const arms=[];parts.forEach(o=>o.seg.forEach(g=>{if(g.t!=='h')return;const q=arms.find(a=>Math.abs(a.y-g.cy)<=.25*u);if(q)q.x=Math.max(q.x,g.x1);else arms.push({y:g.cy,x:g.x1})}));
+    arms.sort((a,b)=>a.y-b.y);
+    const hit=arms.map(a=>{const r=rowAt(a.x,a.y,skip);return r&&r.x0-a.x>=.06*u?{...a,r}:null}).filter(Boolean);
+    const mark=h=>marks.push({kind:'pipe',x:tg.cx,y:h.r.cy,tx:h.x});
+    const rows=hit.filter((h,i)=>!i||h.r.y0>hit[i-1].r.y1-.2*u);
+    let ok=null;
+    if(rows.length>=2&&rows[rows.length-1].y-rows[0].y>=.7*u)ok=rows;               /* arms reach different text rows: ㄷ, E and ㅌ never do */
+    else if(bot-top>=2.2*u&&rows.length&&!textLeft(tg.cx,rows[0].y,skip))ok=rows;   /* long trunk */
+    else if(arms.length===1&&hit.length===1&&!textLeft(tg.cx,hit[0].y,skip)){
+      const h=hit[0],gap=h.r.x0-h.x,mid=Math.abs(h.y-h.r.cy)<=.33*h.r.h;           /* the foot of L and ㄴ sits lower than the middle or touches the next stroke */
+      if(mid&&(gap>=.55*u||(gap>=.28*u&&top<h.r.y0-.1*u)))ok=[h]}
+    else if(!arms.length&&!textLeft(tg.cx,(top+bot)/2,skip)){
+      const r=rowAt(tg.cx,(top+bot)/2,skip);
+      if(r&&r.x0-tg.cx>=.4*u&&bot-top>=1.05*r.h&&bot-top<=2.6*u)ok=[{x:tg.x1,y:r.cy,r}]}
+    if(ok){parts.forEach(o=>o.role='trunk');ok.forEach(mark)}
+  }
+  /* bullet dots and dashes at the start of a line */
   for(const D of S.filter(s=>free(s))){
-    const small=D.b.w<=.6*u&&D.b.h<=.6*u&&D.len<=4*Math.max(D.b.w,D.b.h)+6;
-    const dash=flat(D)&&D.b.w>=.2*u&&D.b.w<=1.2*u;
-    if(!small&&!dash)continue;
-    const band=S.filter(o=>o!==D&&free(o)&&Math.abs(o.b.cy-D.b.cy)<=.7*u);
-    const leftmost=band.every(o=>o.b.x0>=D.b.x1+.25*u),right=band.some(o=>o.b.x0>D.b.x1&&o.b.x0-D.b.x1<=2.5*u);
-    if(leftmost&&right){D.role='dot';marks.push({kind:'bullet',x:D.b.x0,y:D.b.cy,tx:D.b.x1})}
+    const size=Math.max(D.b.w,D.b.h),dash=flat(D)&&D.b.w<=1.2*u;
+    if(size>.5*u&&!dash)continue;
+    const skip=new Set([D]);if(textLeft(D.b.x0,D.b.cy,skip)||marks.some(m=>m.x<D.b.x0&&Math.abs(m.y-D.b.cy)<=.6*u))continue;
+    const r=rowAt(D.b.x1,D.b.cy,skip);if(!r)continue;
+    if(r.x0-D.b.x1>=(size<=.28*u?.2:.35)*u&&Math.abs(D.b.cy-r.cy)<=.38*r.h){D.role='dot';marks.push({kind:'bullet',x:D.b.x0,y:r.cy,tx:D.b.x1})}
   }
   /* 6 group the remaining strokes into lines */
   const T=S.filter(s=>free(s)||s.role==='ul'?free(s):false).sort((a,b)=>a.b.cy-b.b.cy);
   const lines=[];
   for(const s of T){const L=lines[lines.length-1];if(L&&Math.abs(s.b.cy-L.cy)<=.75*u){L.strokes.push(s);L.cy=L.strokes.reduce((a,o)=>a+o.b.cy,0)/L.strokes.length}else lines.push({strokes:[s],cy:s.b.cy,mark:null,memos:[]})}
+  /* low strokes of a tall syllable (무, 를) are not a line of their own */
+  for(let i=1;i<lines.length;i++){const A=lines[i-1],B=lines[i],yb=Math.max(...A.strokes.map(s=>s.b.y1));
+    if(B.cy<=yb+.12*u&&B.cy-A.cy<=1.15*u){A.strokes.push(...B.strokes);A.cy=A.strokes.reduce((a,o)=>a+o.b.cy,0)/A.strokes.length;lines.splice(i--,1)}}
   lines.forEach(L=>{L.strokes.sort((a,b)=>a.b.x0-b.b.x0);L.x0=Math.min(...L.strokes.map(s=>s.b.x0))});
   const lineFor=y=>{let best=null,bd=.9*u;for(const L of lines){const d=Math.abs(L.cy-y);if(d<=bd){bd=d;best=L}}return best};
   for(const m of marks){const L=lineFor(m.y);if(L&&!L.mark&&m.tx<=L.x0+.9*u)L.mark=m}
@@ -1045,10 +1078,15 @@ function inkLayout(strokes){
   return{u,lines:out.map(o=>({level:Math.max(0,cuts.filter(c=>c<=o.left+.4*u).length-1),kind:o.L.mark?o.L.mark.kind:'text',strokes:o.L.strokes,memos:o.L.memos}))};
 }
 const ikRaw=ss=>ss.map(s=>s.p);
+let INKN_EN=false;
 async function ikRec(ss,lang){
   if(!ss.length)return'';const b=ikBox(ss.flatMap(s=>s.p));
-  const r=await INKN.recognize({lang,strokes:ikRaw(ss),width:Math.max(1,b.w),height:Math.max(1,b.h)});
-  return(r&&r.candidates&&r.candidates[0]||'').replace(/\s+/g,' ').trim()}
+  ss=ss.slice().sort((a,b)=>a.i-b.i);                       /* the recognizer expects the order of writing */
+  const run=async l=>{const r=await INKN.recognize({lang:l,strokes:ikRaw(ss),width:Math.max(1,b.w),height:Math.max(1,b.h)});return(r&&r.candidates&&r.candidates[0]||'').replace(/\s+/g,' ').trim()};
+  const t=await run(lang);if(!INKN_EN)return t;
+  const ko=(t.match(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/g)||[]).length,en=(t.match(/[A-Za-z]/g)||[]).length;
+  if(ko&&en<=ko)return t;
+  return(await run('en-US'))||t}
 async function ikPieces(ss,u,lang){
   if(!ss.length)return'';ss=ss.slice().sort((a,b)=>a.b.x0-b.b.x0);
   const parts=[];let cur=[ss[0]];
@@ -1084,8 +1122,8 @@ async function inkGo(){
   try{
     let rows;
     if(INKN){
-      msg(KE('필기를 읽는 중입니다. 처음에는 한글 인식 모델을 내려받아 시간이 걸립니다.','Reading the handwriting. The first time, the Korean model is downloaded, which takes a while.'));
-      await INKN.prepare({lang:'ko-KR'});
+      msg(KE('필기를 읽는 중입니다. 처음에는 한글·영어 인식 모델을 내려받아 시간이 걸립니다.','Reading the handwriting. The first time, the Korean and English models are downloaded, which takes a while.'));
+      await INKN.prepare({lang:'ko-KR'});try{await INKN.prepare({lang:'en-US'});INKN_EN=true}catch(e){INKN_EN=false}
       rows=await inkNativeRows(INK.strokes,'ko-KR');
     }else{
       const s=await smpNs();if(!s)throw{code:'none'};

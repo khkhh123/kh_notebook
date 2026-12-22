@@ -24,7 +24,8 @@ A web note app for outlining papers while you read them. It is a single file (`i
 
 - `android-app/` wraps this same `index.html` in an Android app (Capacitor). The `Handwriting` button there uses Google ML Kit Digital Ink Recognition, which runs on the device and needs no Claude account. The app reads the text; bullets (dots), tree branches (`├` / `└`) and word memos (an underlined word linked by an L-shaped line to a note) are found by shape rules in the app.
 - GitHub Actions builds `kh_notebook.apk` and attaches it to the `apk-latest` release (Actions tab, workflow `Build Android APK`; run it by hand with `Run workflow`). Download it on the tablet and install it (allow installs from the browser).
-- The first conversion downloads the Korean handwriting model, so it needs an internet connection once.
+- `apk-latest` builds are signed with a fixed key kept in this public repository, so a new APK installs over the old one. The key is for personal installs only.
+- The first conversion downloads the Korean and English handwriting models, so it needs an internet connection once.
 
 ## Equations
 
