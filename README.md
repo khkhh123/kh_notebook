@@ -14,6 +14,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Screen text size:** type a size (8 to 60 px) in the box at the top to change the whole page. The size under the cursor is shown at the bottom right of the page.
 - **Indent and sub-item text:** pick the indent width (24 to 60 px) and how much deeper items shrink (none, slight, more) at the top.
 - **Pages instead of scrolling:** the note is shown as a fixed-size page. Turn pages with PageUp / PageDown, the mouse wheel or the ◀ ▶ buttons. Drag the left or right edge of the page to change its width (double-click to reset).
+- **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Paste image`, `Image file` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
 - **Language:** the app opens in English. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
