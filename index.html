@@ -1108,9 +1108,11 @@ function inkLayout(strokes){
   /* bullet dots and dashes at the start of a line */
   for(const D of S.filter(s=>free(s))){
     const size=Math.max(D.b.w,D.b.h),dash=flat(D)&&D.b.w<=1.2*u;
-    if(size>.5*u&&!dash)continue;
+    const a0=D.p[0],a1=D.p[D.p.length-1],ring=D.len>=2.2*size&&Math.hypot(a0[0]-a1[0],a0[1]-a1[1])<=.45*size&&Math.min(D.b.w,D.b.h)>=.5*size;      /* a hollow bullet */
+    if(size>.5*u&&!dash&&!(ring&&size<=1.2*u))continue;
     const skip=new Set([D]);if(textLeft(D.b.x0,D.b.cy,skip)||marks.some(m=>m.x<D.b.x0&&Math.abs(m.y-D.b.cy)<=.6*u))continue;
     const r=rowAt(D.b.x1,D.b.cy,skip);if(!r)continue;
+    if(size>.5*u&&!dash&&!(size<=.55*r.h&&r.x0-D.b.x1>=.35*r.h))continue;
     if(r.x0-D.b.x1>=(size<=.28*u?.2:.35)*u&&Math.abs(D.b.cy-r.cy)<=.38*r.h){D.role='dot';marks.push({kind:'bullet',x:D.b.x0,y:r.cy,tx:D.b.x1})}
   }
   /* 6 group the remaining strokes into lines */
@@ -1229,6 +1231,11 @@ function ikSyms(ss,u){const out=[],used=new Set(),st=(s,v,m=.3)=>{const a=v?s.b.
   for(const A of ss){if(used.has(A)||!st(A,false,.14))continue;
     const B=ss.find(o=>o!==A&&!used.has(o)&&st(o,false,.14)&&!held(A,o)&&o.b.cy-A.b.cy>=.12*u&&o.b.cy-A.b.cy<=.6*u&&Math.abs(o.b.x0-A.b.x0)<=Math.max(.3*A.b.w,.18*u)&&Math.abs(o.b.x1-A.b.x1)<=Math.max(.3*A.b.w,.18*u));
     if(B&&alone(Math.min(A.b.x0,B.b.x0),Math.max(A.b.x1,B.b.x1),[A,B])){used.add(A);used.add(B);out.push({sym:'=',ss:[A,B]})}}
+  /* a 1 drawn with a flag and a base line: the Korean model reads it as 스 */
+  for(const V of ss){if(used.has(V)||!(V.b.h>=.6*u&&V.b.w<=.3*V.b.h+1&&V.len<=1.3*V.b.h+3))continue;const h=V.b.h;
+    const F=ss.find(o=>o!==V&&!used.has(o)&&Math.abs(o.b.x1-V.b.cx)<=.2*h&&o.b.x0<=V.b.x0-.12*h&&o.b.x0>=V.b.x0-.7*h&&Math.abs(o.b.y0-V.b.y0)<=.25*h&&o.b.h<=.65*h&&o.b.h>=.1*h);
+    const B=ss.find(o=>o!==V&&o!==F&&!used.has(o)&&o.b.h<=.3*o.b.w+1&&o.b.w>=.35*h&&o.b.w<=1.2*h&&Math.abs(o.b.cy-V.b.y1)<=.2*h&&o.b.x0<=V.b.x0-.1*h&&o.b.x1>=V.b.x1+.1*h);
+    if(F&&B&&!ss.some(o=>![V,F,B].includes(o)&&!used.has(o)&&o.b.cx>=B.b.x0&&o.b.cx<=B.b.x1)){[V,F,B].forEach(o=>used.add(o));out.push({sym:'1',ss:[V,F,B],digit:true})}}
   return{syms:out,rest:ss.filter(s=>!used.has(s))}}
 /* the gap that separates words on this line */
 function ikCut(ss,u){ss=ss.slice().sort((a,b)=>a.b.x0-b.b.x0);const g=[];let r=ss[0].b.x1;
@@ -1261,6 +1268,7 @@ async function ikPieces(ss,u,lang,pre){
   const read=async(g,c)=>{const ko=await ikAsk(g,lang,c,area),en=INKN_EN?await ikAsk(g,'en-US',c,area):[];return{ko,en,...ikBest(ko,en)}};       /* candidates of both models, best first */
   const units=ikUnits(ss,u);
   for(let n=0;n<units.length;n++){const w=units[n];
+    if(w.sym==='1'){INK.log.push({sym:'1'});const pv=res[res.length-1];if(pv&&/^[oO0-9]+$/.test(pv.t)){pv.t=pv.t.replace(/[oO]/g,'0')+'1';sofar=sofar.slice(0,sofar.length-pv.t.length+1)+pv.t;pv.num=true;continue}res.push({t:'1',s:3,sp:w.sp,num:true,ss:[]});sofar=add(sofar,'1',w.sp);continue}
     if(w.sym){INK.log.push({sym:w.sym});res.push({t:w.sym,s:3,sp:w.sp});sofar=add(sofar,w.sym,w.sp);continue}
     const c=sofar&&w.sp?sofar+' ':sofar;let b=await read(w.ss,c);
     /* a doubtful piece may be two words written close together: try its widest gap */
