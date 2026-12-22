@@ -1,0 +1,6 @@
+{
+  "appId": "com.khnotebook.app",
+  "appName": "kh_notebook",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

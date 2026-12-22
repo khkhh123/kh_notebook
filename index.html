@@ -842,7 +842,7 @@ function inkBuild(){
   d.innerHTML='<div class="ink-bar"><button type="button" id="inkUndo"></button><button type="button" id="inkErase"></button><button type="button" id="inkClear"></button><span class="ink-sp"></span><span id="inkMsg"></span><button type="button" id="inkGo" class="ink-go"></button><button type="button" id="inkClose"></button></div><div class="ink-wrap"><canvas id="inkCv"></canvas></div>';
   document.body.appendChild(d);INK.el=d;INK.cv=d.querySelector('#inkCv');INK.cx=INK.cv.getContext('2d');
   const cv=INK.cv;
-  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,Math.round(e.timeStamp)]};
   const near=(s,p,r)=>s.some(q=>(q[0]-p[0])**2+(q[1]-p[1])**2<r*r);
   const eraseAt=p=>{const n=INK.strokes.length;const keep=INK.strokes.filter(s=>!near(s,p,14));if(keep.length!==n){INK.strokes=keep;inkDraw();return true}return false};
   const seg=(a,b)=>{const c=INK.cx;c.setTransform(INK.k,0,0,INK.k,0,0);c.strokeStyle='#141413';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
@@ -909,18 +909,153 @@ function inkInsert(rows){
   const empty=!ln.text&&!ln.att&&!(ln.memos&&ln.memos.length);
   snap();let prev=empty?-1:ln.depth,lost=0;
   const add=rows.map(r=>{const d=Math.min(r.level,prev+1);prev=d;const l=mk(r.text,d,r.kind);
-    r.memos.forEach(m=>{const s=l.text.indexOf(m.word);if(s<0){lost++;return}const e=s+m.word.length,w0=wordAt(l.text,s);l.memos.push({id:uid(),s,e,w:w0&&w0[0]===s&&w0[1]===e?1:0,note:m.note})});return l});
+    r.memos.forEach(m=>{const s=(m.s>=0&&l.text.substr(m.s,m.word.length)===m.word)?m.s:l.text.indexOf(m.word);if(s<0){lost++;return}const e=s+m.word.length,w0=wordAt(l.text,s);l.memos.push({id:uid(),s,e,w:w0&&w0[0]===s&&w0[1]===e?1:0,note:m.note})});return l});
   if(empty)ls.splice(i,1,...add);else ls.splice(i+1,0,...add);
   const last=add[add.length-1];render({id:last.id,off:last.text.length});return lost}
+/* ---------- native handwriting (Android app: ML Kit for text, own shape rules for marks) ---------- */
+const INKN=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
+if(INKN){const b=$('#inkBtn');if(b)b.style.display=''}
+function ikBox(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+function ikLen(s){let l=0;for(let i=1;i<s.length;i++)l+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);return l}
+function ikSegDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+/* a single stroke drawn as an L (down, then right): returns {top,corner,end} or null */
+function ikAsL(s,u){if(s.p.length<3)return null;const p0=s.p[0],pe=s.p[s.p.length-1];
+  let ci=0,cd=-1;for(let i=0;i<s.p.length;i++){const q=s.p[i],d=Math.hypot(q[0]-p0[0],q[1]-p0[1])+Math.hypot(q[0]-pe[0],q[1]-pe[1]);if(d>cd){cd=d;ci=i}}
+  const c=s.p[ci],vl=c[1]-p0[1],hl=pe[0]-c[0];
+  if(vl<.45*u||hl<.3*u)return null;
+  if(Math.abs(c[0]-p0[0])>.35*vl||Math.abs(pe[1]-c[1])>.35*hl)return null;
+  const tol=.2*Math.max(vl,hl);for(const q of s.p){if(Math.min(ikSegDist(q,p0,c),ikSegDist(q,c,pe))>tol)return null}
+  return{top:p0,corner:c,end:pe}}
+/* Pure geometry: strokes -> lines with marks. strokes: arrays of [x,y,t]. Returns {u,lines:[{level,kind,strokes,memos:[{words:[strokes],note:[strokes]}]}]} */
+function inkLayout(strokes){
+  const S=strokes.filter(p=>p&&p.length).map(p=>{const b=ikBox(p);return{p,b,len:ikLen(p),role:null}});
+  if(!S.length)return{u:20,lines:[]};
+  const dims=S.map(s=>Math.max(s.b.w,s.b.h)).filter(d=>d>=4).sort((a,b)=>a-b);
+  const u=Math.max(14,Math.min(120,1.5*(dims.length?dims[dims.length>>1]:12)));
+  const flat=s=>s.b.w>=.2*u&&s.b.h<=.22*s.b.w+2&&s.len<=1.4*s.b.w+3;
+  const vert=s=>s.b.h>=.25*u&&s.b.w<=.22*s.b.h+2&&s.len<=1.4*s.b.h+3;
+  const free=s=>!s.role;
+  const marks=[];            /* {kind,x,y,tx} */
+  /* 1 vertical bars with ticks (tree branches) and lone bars */
+  for(const V of S.filter(s=>free(s)&&vert(s)&&s.b.h>=.9*u)){
+    const ticks=S.filter(F=>free(F)&&F!==V&&flat(F)&&F.b.w>=.25*u&&F.b.w<=3*u&&Math.abs(F.b.x0-V.b.cx)<=.6*u&&F.b.cy>=V.b.y0-.5*u&&F.b.cy<=V.b.y1+.5*u);
+    if(ticks.length){V.role='trunk';ticks.forEach(F=>{F.role='tick';marks.push({kind:'pipe',x:V.b.cx,y:F.b.cy,tx:F.b.x1})})}
+  }
+  for(const V of S.filter(s=>free(s)&&vert(s)&&s.b.h>=.8*u&&s.b.h<=1.9*u)){
+    const band=S.filter(o=>o!==V&&Math.abs(o.b.cy-V.b.cy)<=.7*u);
+    const left=band.some(o=>o.b.x1<V.b.x0-.2*u),right=band.some(o=>o.b.x0>V.b.x1&&o.b.x0-V.b.x1<=2.5*u);
+    if(!left&&right){V.role='bar';marks.push({kind:'pipe',x:V.b.cx,y:V.b.cy,tx:V.b.x1})}
+  }
+  /* 2 underlines */
+  const uls=[];
+  for(const F of S.filter(s=>free(s)&&flat(s)&&s.b.w>=.9*u)){
+    const above=S.filter(o=>o!==F&&free(o)&&o.b.y1>=F.b.cy-1.4*u&&o.b.y1<=F.b.cy+.35*u&&o.b.cx>=F.b.x0-.3*u&&o.b.cx<=F.b.x1+.3*u);
+    if(above.length>=2){F.role='ul';uls.push({s:F,words:above})}
+  }
+  /* 3 L-shaped strokes: word memo link when it hangs from an underline, otherwise a tree branch */
+  const links=[];const Ls=S.filter(s=>free(s)).map(s=>({s,l:ikAsL(s,u)})).filter(o=>o.l);
+  for(const {s,l} of Ls){
+    const ul=uls.find(w=>l.top[0]>=w.s.b.x0-.5*u&&l.top[0]<=w.s.b.x1+.6*u&&l.top[1]>=w.s.b.cy-.4*u&&l.top[1]<=w.s.b.cy+.9*u);
+    if(ul){s.role='link';links.push({ul,top:l.top,end:l.end,parts:[s]})}
+  }
+  /* L drawn with two strokes: a vertical from the underline plus a horizontal at its foot */
+  for(const V of S.filter(s=>free(s)&&vert(s))){
+    const ul=uls.find(w=>V.p[0][0]>=w.s.b.x0-.5*u&&V.p[0][0]<=w.s.b.x1+.6*u&&V.p[0][1]>=w.s.b.cy-.4*u&&V.p[0][1]<=w.s.b.cy+.9*u);
+    if(!ul)continue;
+    const F=S.find(o=>free(o)&&flat(o)&&o.b.w>=.3*u&&Math.abs(o.b.x0-V.b.cx)<=.5*u&&Math.abs(o.b.cy-V.b.y1)<=.5*u);
+    if(F){V.role='link';F.role='link';links.push({ul,top:V.p[0],end:[F.b.x1,F.b.cy],parts:[V,F]})}
+  }
+  for(const {s,l} of Ls){if(!free(s))continue;
+    const band=S.filter(o=>o!==s&&free(o)&&Math.abs(o.b.cy-l.end[1])<=.7*u&&o.b.x0>=l.end[0]-.3*u);
+    if(!band.length)continue;
+    s.role='branch';marks.push({kind:'pipe',x:l.corner[0],y:l.end[1],tx:s.b.x1});
+    for(const V of S.filter(o=>free(o)&&vert(o)&&Math.abs(o.b.cx-l.corner[0])<=.6*u&&o.b.y1>=l.top[1]-.5*u&&o.b.y1<=l.corner[1]))V.role='trunk';
+  }
+  /* 4 memo notes: strokes to the right of each link foot */
+  const memos=[];
+  for(const k of links){
+    const note=S.filter(o=>free(o)&&o.b.cx>=k.end[0]-.3*u&&Math.abs(o.b.cy-k.end[1])<=.9*u);
+    note.forEach(o=>o.role='note');
+    memos.push({ul:k.ul,note,foot:k.end[1]});
+  }
+  /* 5 bullet dots and dashes at the start of a line */
+  for(const D of S.filter(s=>free(s))){
+    const small=D.b.w<=.6*u&&D.b.h<=.6*u&&D.len<=4*Math.max(D.b.w,D.b.h)+6;
+    const dash=flat(D)&&D.b.w>=.2*u&&D.b.w<=1.2*u;
+    if(!small&&!dash)continue;
+    const band=S.filter(o=>o!==D&&free(o)&&Math.abs(o.b.cy-D.b.cy)<=.7*u);
+    const leftmost=band.every(o=>o.b.x0>=D.b.x1+.25*u),right=band.some(o=>o.b.x0>D.b.x1&&o.b.x0-D.b.x1<=2.5*u);
+    if(leftmost&&right){D.role='dot';marks.push({kind:'bullet',x:D.b.x0,y:D.b.cy,tx:D.b.x1})}
+  }
+  /* 6 group the remaining strokes into lines */
+  const T=S.filter(s=>free(s)||s.role==='ul'?free(s):false).sort((a,b)=>a.b.cy-b.b.cy);
+  const lines=[];
+  for(const s of T){const L=lines[lines.length-1];if(L&&Math.abs(s.b.cy-L.cy)<=.75*u){L.strokes.push(s);L.cy=L.strokes.reduce((a,o)=>a+o.b.cy,0)/L.strokes.length}else lines.push({strokes:[s],cy:s.b.cy,mark:null,memos:[]})}
+  lines.forEach(L=>{L.strokes.sort((a,b)=>a.b.x0-b.b.x0);L.x0=Math.min(...L.strokes.map(s=>s.b.x0))});
+  const lineFor=y=>{let best=null,bd=.9*u;for(const L of lines){const d=Math.abs(L.cy-y);if(d<=bd){bd=d;best=L}}return best};
+  for(const m of marks){const L=lineFor(m.y);if(L&&!L.mark&&m.tx<=L.x0+.9*u)L.mark=m}
+  for(const w of memos){
+    let L=null;for(const q of lines){if(q.cy<=w.ul.s.b.cy+.4*u&&(!L||q.cy>L.cy))L=q}
+    if(!L)continue;
+    const set=new Set(w.ul.words);const words=L.strokes.filter(s=>set.has(s));
+    if(!words.length||!w.note.length)continue;
+    L.memos.push({words,note:w.note.sort((a,b)=>a.b.cy-b.b.cy||a.b.x0-b.b.x0)});
+  }
+  const out=lines.filter(L=>L.strokes.length).map(L=>({L,left:L.mark?L.mark.x:L.x0}));
+  /* indentation levels from the left edge of the mark (or the text) */
+  const xs=out.map(o=>o.left).sort((a,b)=>a-b),cuts=[];
+  xs.forEach((x,i)=>{if(!i||x-xs[i-1]>=.8*u)cuts.push(x);else cuts[cuts.length-1]=Math.min(cuts[cuts.length-1],x)});
+  return{u,lines:out.map(o=>({level:Math.max(0,cuts.filter(c=>c<=o.left+.4*u).length-1),kind:o.L.mark?o.L.mark.kind:'text',strokes:o.L.strokes,memos:o.L.memos}))};
+}
+const ikRaw=ss=>ss.map(s=>s.p);
+async function ikRec(ss,lang){
+  if(!ss.length)return'';const b=ikBox(ss.flatMap(s=>s.p));
+  const r=await INKN.recognize({lang,strokes:ikRaw(ss),width:Math.max(1,b.w),height:Math.max(1,b.h)});
+  return(r&&r.candidates&&r.candidates[0]||'').replace(/\s+/g,' ').trim()}
+async function ikPieces(ss,u,lang){
+  if(!ss.length)return'';ss=ss.slice().sort((a,b)=>a.b.x0-b.b.x0);
+  const parts=[];let cur=[ss[0]];
+  for(let i=1;i<ss.length;i++){const gap=ss[i].b.x0-Math.max(...cur.map(s=>s.b.x1));if(gap>1.0*u){parts.push(cur);cur=[]}cur.push(ss[i])}
+  parts.push(cur);let t='';
+  for(const g of parts){const x=await ikRec(g,lang);if(x)t+=(t?' ':'')+x}
+  return t}
+async function inkNativeRows(strokes,lang){
+  const lay=inkLayout(strokes),u=lay.u,rows=[];
+  for(const ln of lay.lines){
+    const wordSet=new Map();ln.memos.forEach((m,i)=>m.words.forEach(s=>wordSet.set(s,i)));
+    let text='',memos=[];
+    if(!ln.memos.length){text=await ikPieces(ln.strokes,u,lang)}
+    else{
+      const strokes=ln.strokes;let i=0;
+      while(i<strokes.length){
+        const mi=wordSet.has(strokes[i])?wordSet.get(strokes[i]):-1;let j=i;
+        while(j<strokes.length&&(wordSet.has(strokes[j])?wordSet.get(strokes[j]):-1)===mi)j++;
+        const group=strokes.slice(i,j),t=await ikPieces(group,u,lang);
+        if(t){const s=text.length+(text?1:0);text+=(text?' ':'')+t;
+          if(mi>=0){const note=await ikPieces(ln.memos[mi].note,u,lang);if(note)memos.push({word:t,note,s})}}
+        i=j}
+    }
+    text=text.trim();if(!text&&!memos.length)continue;
+    rows.push({level:ln.level,kind:ln.kind,text,memos});
+  }
+  return rows}
+
 async function inkGo(){
   if(INK.busy)return;if(!INK.strokes.length){$('#inkMsg').textContent=KE('쓴 글씨가 없습니다.','Nothing is written yet.');return}
   const msg=t=>{$('#inkMsg').textContent=t};
-  INK.busy=true;inkLabels();msg(KE('필기를 읽는 중입니다. 처음에는 Claude 사용 허락을 묻습니다.','Reading the handwriting. The first time, you are asked to allow Claude.'));
+  INK.busy=true;inkLabels();msg(INKN?KE('필기를 읽는 중입니다.','Reading the handwriting.'):KE('필기를 읽는 중입니다. 처음에는 Claude 사용 허락을 묻습니다.','Reading the handwriting. The first time, you are asked to allow Claude.'));
   try{
-    const s=await smpNs();if(!s)throw{code:'none'};
-    const blob=await inkBlob();
-    const r=await s(INK_PROMPT,{images:[blob],modelTier:'default',cache:false});
-    const rows=inkParse(r&&r.text||'');
+    let rows;
+    if(INKN){
+      msg(KE('필기를 읽는 중입니다. 처음에는 한글 인식 모델을 내려받아 시간이 걸립니다.','Reading the handwriting. The first time, the Korean model is downloaded, which takes a while.'));
+      await INKN.prepare({lang:'ko-KR'});
+      rows=await inkNativeRows(INK.strokes,'ko-KR');
+    }else{
+      const s=await smpNs();if(!s)throw{code:'none'};
+      const blob=await inkBlob();
+      const r=await s(INK_PROMPT,{images:[blob],modelTier:'default',cache:false});
+      rows=inkParse(r&&r.text||'');
+    }
     if(!rows){msg(KE('결과를 읽지 못했습니다. 다시 눌러 보세요.','Could not read the result. Try again.'));return}
     if(!rows.length){msg(KE('읽을 수 있는 글씨가 없었습니다.','No readable writing was found.'));return}
     INK.hist.push(INK.strokes.slice());INK.strokes=[];inkDraw();
@@ -1197,7 +1332,7 @@ function start(data){
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
-window.__app={lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
+window.__app={inkLayout,lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
 }
 </script>
 </body>
