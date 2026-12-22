@@ -160,15 +160,19 @@ html.app #pgbar button{min-height:26px}
 html.app #keys{display:none;font-size:11px;padding:4px 10px;gap:2px 12px}
 html.app #keys.open{display:flex}
 #envTag{display:none}
-.ink-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
-#ink{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
-#ink.on{display:flex}
+.ink-bar{display:flex;align-items:center;gap:4px;padding:2px 0;margin:0 0 4px;flex-wrap:wrap}
+#ink{display:none}
+#ink.on{display:block}
+main.inking #tools{display:none}
+main.inking #pg{border-color:var(--memo)}
+.ink-wrap{position:absolute;inset:0;z-index:8;display:none}
+main.inking .ink-wrap{display:block}
 .ink-sp{flex:1}
-.ink-wrap{flex:1;min-height:0;padding:10px;overflow:hidden}
-#inkCv{display:block;background:#fff;border:1px solid var(--rule);border-radius:6px;touch-action:none;cursor:crosshair}
-#inkMsg{color:var(--mute);font-size:14px;max-width:46ch}
+#inkCv{display:block;touch-action:none;cursor:crosshair}
+#inkMsg{color:var(--mute);font-size:12px;flex:1 1 200px;line-height:1.3}
 .ink-go{background:var(--hi);color:#141413}
-.ink-bar button{min-height:40px;padding:0 14px}
+html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-size:13px}
+#inkGo:disabled{opacity:.6}
 .att{position:relative;z-index:1;margin:4px 0 6px;max-width:100%;user-select:text;-webkit-user-select:text}
 .imgw{position:relative;display:inline-block;max-width:100%;outline:none;vertical-align:top}
 .imgw img{display:block;max-width:100%;height:auto;max-height:calc(var(--ph,520px) * .85);object-fit:contain;border:1px solid var(--rule);border-radius:4px;background:#fff}
@@ -851,7 +855,7 @@ const pgCount=()=>Math.max(1,Math.round((ED().scrollWidth+pgGap())/pgStep()));
 const pgCur=()=>Math.round(ED().scrollLeft/pgStep());
 function pgShow(){const n=pgCount(),i=Math.max(0,Math.min(pgCur(),n-1));pgI=i;$('#pgNo').textContent=(i+1)+' / '+n;$('#pgPrev').disabled=i<=0;$('#pgNext').disabled=i>=n-1}
 function firstOn(p){const er=ED().getBoundingClientRect(),st=ED().scrollLeft,step=pgStep();for(const ln of L()){const el=elById(ln.id);if(!el)continue;const x=el.getBoundingClientRect().left-er.left+st;if(Math.floor((x+2)/step)===p)return ln.id}return null}
-function pgGo(i,caret){const n=pgCount();i=Math.max(0,Math.min(n-1,i));ED().scrollLeft=i*pgStep();pgShow();if(caret){const id=firstOn(i);if(id)setCaret(txOf(id),0)}}
+function pgGo(i,caret){const n=pgCount();i=Math.max(0,Math.min(n-1,i));ED().scrollLeft=i*pgStep();pgShow();if(caret&&!$('main').classList.contains('inking')){const id=firstOn(i);if(id)setCaret(txOf(id),0)}}
 function fitPage(){const pg=$('#pg');if(!pg)return;const cs=getComputedStyle(pg),h=pg.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('#pgbar').offsetHeight-6;const H=Math.max(160,Math.floor(h));ED().style.height=H+'px';ED().style.setProperty('--ph',H+'px');ED().scrollLeft=pgI*pgStep();pgShow();updSz()}
 new ResizeObserver(fitPage).observe($('#pg'));
 addEventListener('resize',fitPage);
@@ -876,19 +880,19 @@ function applyPw(){$('#pg').style.maxWidth=(store&&store.pw||880)+'px'}
 /* ---------- handwriting ---------- */
 let _smp;function smpNs(){if(_smp===undefined)_smp=(window.claude&&window.claude.use)?Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);return _smp}
 smpNs().then(async s=>{if(!s)return;try{const lim=await s.limits();}catch(e){}});
-const INK={strokes:[],hist:[],cur:null,t0:0,erase:false,pen:false,el:null,cv:null,cx:null,k:1,busy:false,target:null};
+const INK={strokes:[],hist:[],conv:null,color:'#1f4fd8',cur:null,t0:0,erase:false,pen:false,el:null,cv:null,cx:null,k:1,busy:false,target:null};
 const KE=(ko,en)=>LANG==='en'?en:ko;
 const INK_PROMPT='You turn a photo of a handwritten note page into a structured outline. The image shows handwriting on a white background, written in Korean, English and math. Transcribe exactly what is written. Do not correct, translate, summarize or add anything. Reply with JSON only, no code fence, in this shape: {"rows":[{"level":0,"kind":"bullet","text":"...","memos":[{"word":"...","note":"..."}]}]}. One row per written line, in reading order. Rules: kind is "bullet" if the line starts with a small dot, circle, square or dash drawn as a bullet mark, "pipe" if it starts with a tree-branch shape: a vertical line, often running along several lines, with a short horizontal stroke toward the text (like ├ or └, or just a vertical bar |), otherwise "text". Leave that leading mark out of text. Do not confuse a pipe branch with a word memo: a pipe branch sits at the left margin before the first word of a line, while a word memo is an L-shaped (ㄴ) line that starts from the underline of a word inside the text and ends at a note. level is the indentation depth: 0 for the leftmost lines, and 1 more for each clear step to the right compared with the line above it. A word that is underlined and joined by an L-shaped (ㄴ) line or an arrow to a small note is a word memo: put the underlined word in memos[].word exactly as it appears in the line text, put the note in memos[].note, and do not output the note as a row of its own. Write math as inline LaTeX between dollar signs, like $P_{loss}=T^2$. Use no newline inside any field. Write ? for a word you cannot read. If nothing is readable return {"rows":[]}.';
 function inkBuild(){
   const d=document.createElement('div');d.id='ink';
-  d.innerHTML='<div class="ink-bar"><button type="button" id="inkUndo"></button><button type="button" id="inkErase"></button><button type="button" id="inkClear"></button><span class="ink-sp"></span><span id="inkMsg"></span><button type="button" id="inkGo" class="ink-go"></button><button type="button" id="inkClose"></button></div><div class="ink-wrap"><canvas id="inkCv"></canvas></div>';
-  document.body.appendChild(d);INK.el=d;INK.cv=d.querySelector('#inkCv');INK.cx=INK.cv.getContext('2d');
+  d.innerHTML='<div class="ink-bar"><button type="button" id="inkUndo"></button><button type="button" id="inkErase"></button><button type="button" id="inkClear"></button><button type="button" id="inkBlank"></button><span id="inkMsg"></span><button type="button" id="inkGo" class="ink-go"></button><button type="button" id="inkClose"></button></div>';
+  $('#tools').after(d);INK.el=d;const wr=document.createElement('div');wr.className='ink-wrap';wr.innerHTML='<canvas id="inkCv"></canvas>';$('#pg').appendChild(wr);INK.cv=$('#inkCv');INK.cx=INK.cv.getContext('2d');
   const cv=INK.cv;
   const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,Math.round(e.timeStamp)]};
   const p0t=a=>{a.touch=true};
   const near=(s,p,r)=>s.some(q=>(q[0]-p[0])**2+(q[1]-p[1])**2<r*r);
   const eraseAt=p=>{const n=INK.strokes.length;const keep=INK.strokes.filter(s=>!near(s,p,14));if(keep.length!==n){INK.strokes=keep;inkDraw();return true}return false};
-  const seg=(a,b)=>{const c=INK.cx;c.setTransform(INK.k,0,0,INK.k,0,0);c.strokeStyle='#141413';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
+  const seg=(a,b)=>{const c=INK.cx;c.setTransform(INK.k,0,0,INK.k,0,0);c.strokeStyle=INK.color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
   cv.addEventListener('pointerdown',e=>{
     const touch=e.pointerType==='touch';
     if(performance.now()-INK.t0<400){e.preventDefault();return}      /* the tap that opened the canvas can bounce onto it */
@@ -912,36 +916,53 @@ function inkBuild(){
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;
     if(c.touch&&!c.er){INK.cur=null;INK.hist.pop();inkDraw()}else up(e)});   /* the system cancels a touch it takes for a palm */
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  $('#inkUndo').addEventListener('click',()=>{if(INK.hist.length){INK.strokes=INK.hist.pop();inkDraw()}});
+  /* right after a conversion, undo takes the text back out of the note and returns the handwriting */
+  $('#inkUndo').addEventListener('click',()=>{if(INK.busy)return;
+    if(INK.conv&&!INK.strokes.length){const v=INK.conv;INK.conv=null;if(JSON.stringify(L())===v.after){snap();doc().lines=JSON.parse(v.before);render(null)}INK.strokes=v.strokes;INK.hist=v.hist;inkDraw();return}
+    if(INK.hist.length){INK.strokes=INK.hist.pop();inkDraw()}});
   $('#inkErase').addEventListener('click',()=>{INK.erase=!INK.erase;inkLabels()});
   $('#inkClear').addEventListener('click',()=>{if(!INK.strokes.length)return;INK.hist.push(INK.strokes.slice());INK.strokes=[];inkDraw()});
   $('#inkClose').addEventListener('click',inkClose);
   $('#inkGo').addEventListener('click',inkGo);
-  addEventListener('resize',()=>{if(INK.el.classList.contains('on'))inkSize()});
+  new ResizeObserver(()=>{if(INK.el.classList.contains('on'))inkSize()}).observe($('#pg'));
+  d.addEventListener('mousedown',e=>e.preventDefault());                 /* keep the keyboard closed */
+  $('#inkBlank').addEventListener('click',()=>{if(!$('#ed .ink-blank')){const x=document.createElement('div');x.className='ink-blank';x.style.cssText='break-before:column;height:1px';ED().appendChild(x)}pgGo(pgCount()-1)});
   d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();inkClose()}});
 }
 function inkLabels(){
   $('#inkUndo').textContent=KE('↶ 되돌리기','↶ Undo');
   $('#inkErase').textContent=INK.erase?KE('✎ 펜으로','✎ Pen'):KE('⌫ 지우개','⌫ Eraser');
-  $('#inkClear').textContent=KE('모두 지우기','Clear');
+  $('#inkClear').textContent=KE('모두 지우기','Clear');$('#inkBlank').textContent=KE('＋ 빈 쪽','+ Blank page');
   $('#inkGo').textContent=INK.busy?KE('읽는 중…','Reading…'):KE('글로 바꾸기','Convert');
   $('#inkClose').textContent=KE('닫기','Close');
   $('#inkGo').disabled=INK.busy;
 }
-function inkSize(){const w=INK.cv.parentElement,cs=getComputedStyle(w),r=w.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),pw=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),ph=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),W=Math.max(200,r.width-pw),H=Math.max(200,r.height-ph);
-  INK.k=k;INK.cv.style.width=W+'px';INK.cv.style.height=H+'px';INK.cv.width=Math.round(W*k);INK.cv.height=Math.round(H*k);inkDraw()}
+function inkSize(){const bar=$('#pgbar'),W=$('#pg').clientWidth,H=Math.max(120,bar.offsetTop),k=Math.min(2,devicePixelRatio||1),w=Math.round(W*k),h=Math.round(H*k);
+  const wr=INK.cv.parentElement;wr.style.bottom='auto';wr.style.height=H+'px';INK.color=getComputedStyle(document.documentElement).getPropertyValue('--memo').trim()||'#1f4fd8';
+  const t=document.createElement('span');t.style.color='var(--memo)';$('#pg').appendChild(t);INK.color=getComputedStyle(t).color;t.remove();
+  INK.k=k;INK.cv.style.width=W+'px';INK.cv.style.height=H+'px';if(INK.cv.width!==w)INK.cv.width=w;if(INK.cv.height!==h)INK.cv.height=h;inkDraw()}
 function inkPath(c,s){c.beginPath();if(s.length<2){c.moveTo(s[0][0],s[0][1]);c.lineTo(s[0][0]+.01,s[0][1]);return}
   c.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length-1;i++){const mx=(s[i][0]+s[i+1][0])/2,my=(s[i][1]+s[i+1][1])/2;c.quadraticCurveTo(s[i][0],s[i][1],mx,my)}
   const l=s[s.length-1];c.lineTo(l[0],l[1])}
 function inkDraw(){const c=INK.cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,INK.cv.width,INK.cv.height);c.setTransform(INK.k,0,0,INK.k,0,0);
-  c.strokeStyle='#141413';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle=INK.color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
   for(const s of INK.strokes){inkPath(c,s);c.stroke()}}
+const INK_HELP=()=>KE('노트 위에 쓰고 "글로 바꾸기"를 누르세요. 쓴 곳 바로 위 줄 다음에 들어갑니다.','Write over the note, then press Convert. The text goes in after the line just above your writing.');
 function inkOpen(){
-  INK.target=targetLine();if(!INK.el)inkBuild();INK.t0=performance.now();INK.cur=null;try{if(localStorage.getItem('kh-ink-pen'))INK.pen=true}catch(e){}
-  INK.el.classList.add('on');document.body.style.overflow='hidden';inkLabels();$('#inkMsg').textContent=KE('펜으로 쓰고 "글로 바꾸기"를 누르세요. 줄 앞의 점은 불렛, ├ └ [ 모양은 수도관, 밑줄 단어에 ㄴ자로 이은 글은 어절 메모가 됩니다.','Write with the pen, then press Convert. A dot before a line is a bullet, a ├ └ [ shape is a pipe, an underlined word with an L-shaped link to a note is a word memo.');
+  L().forEach(syncLine);if(!INK.el)inkBuild();INK.t0=performance.now();INK.cur=null;INK.conv=null;INK.erase=false;try{if(localStorage.getItem('kh-ink-pen'))INK.pen=true}catch(e){}
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();getSelection().removeAllRanges();
+  INK.el.classList.add('on');$('main').classList.add('inking');inkLabels();$('#inkMsg').textContent=INK_HELP();
   requestAnimationFrame(inkSize);
 }
-function inkClose(){if(INK.busy)return;INK.el.classList.remove('on');document.body.style.overflow=''}
+function inkClose(){if(INK.busy)return;INK.el.classList.remove('on');$('main').classList.remove('inking');const b=$('#ed .ink-blank');if(b)b.remove();pgShow()}
+/* the note line the writing belongs after, and the depth that matches where it starts */
+function inkPlace(x,y){const c=INK.cv.getBoundingClientRect(),er=ED().getBoundingClientRect(),X=x+c.left,Y=y+c.top;let at=null,first=null;
+  for(const l of L()){const el=elById(l.id);if(!el)continue;const tx=el.querySelector('.tx').getBoundingClientRect(),r=el.getBoundingClientRect();
+    if(r.left<er.left-4||r.left>er.right-4)continue;if(!first)first=l;if(tx.top+6<=Y)at=l}
+  const ls=L();if(!first){at=ls[ls.length-1];return{id:at.id,before:false,depth:0}}
+  if(!at)return{id:first.id,before:true,depth:0};
+  const d=(X-er.left-BASE/2)/IND,max=at.depth+1;                          /* far to the right means "next to the line above", not "very deep" */
+  return{id:at.id,before:false,depth:d>max+1.5?at.depth:Math.max(0,Math.min(max,Math.round(d)))}}
 function inkBlob(){const st=INK.strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   st.forEach(s=>s.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}));
   const pad=28;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const W=x1-x0,H=y1-y0,sc=Math.min(2.5,1800/Math.max(W,H));
@@ -953,14 +974,16 @@ function inkBlob(){const st=INK.strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 function inkParse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;let o;try{o=JSON.parse(t.slice(a,b+1))}catch(e){return null}
   if(!o||!Array.isArray(o.rows))return null;
   return o.rows.map(r=>({level:Math.max(0,Math.min(8,r&&r.level|0)),kind:['bullet','pipe','text'].includes(r&&r.kind)?r.kind:'text',text:String(r&&r.text==null?'':r.text).replace(/\s*\n\s*/g,' ').trim(),memos:Array.isArray(r&&r.memos)?r.memos.filter(m=>m&&m.word&&m.note).map(m=>({word:String(m.word).trim(),note:String(m.note).replace(/\s*\n\s*/g,' ').trim()})):[]})).filter(r=>r.text||r.memos.length)}
-function inkInsert(rows){
-  const ls=L();let ln=lineById(INK.target);if(!ln)ln=ls[ls.length-1];const i=ls.indexOf(ln);
+function inkInsert(rows,place){
+  const ls=L(),ln=lineById(place.id)||ls[ls.length-1],i=ls.indexOf(ln);
   const empty=!ln.text&&!ln.att&&!(ln.memos&&ln.memos.length);
-  snap();let prev=empty?-1:ln.depth,lost=0;
-  const add=rows.map(r=>{const d=Math.min(r.level,prev+1);prev=d;const l=mk(r.text,d,r.kind);
+  snap();const pv=empty||place.before?ls[i-1]:ln;let prev=pv?pv.depth:-1,lost=0;const base=Math.min(place.depth,prev+1);
+  const add=rows.map(r=>{const d=Math.min(base+r.level,prev+1);prev=d;const l=mk(r.text,d,r.kind);
     r.memos.forEach(m=>{const s=(m.s>=0&&l.text.substr(m.s,m.word.length)===m.word)?m.s:l.text.indexOf(m.word);if(s<0){lost++;return}const e=s+m.word.length,w0=wordAt(l.text,s);l.memos.push({id:uid(),s,e,w:w0&&w0[0]===s&&w0[1]===e?1:0,note:m.note})});return l});
-  if(empty)ls.splice(i,1,...add);else ls.splice(i+1,0,...add);
-  const last=add[add.length-1];render({id:last.id,off:last.text.length});return lost}
+  if(empty)ls.splice(i,1,...add);else ls.splice(place.before?i:i+1,0,...add);
+  render(null);const last=add[add.length-1];lastFocus=last.id;           /* no caret: it would open the keyboard over the page */
+  const el=elById(last.id);if(el){const x=el.getBoundingClientRect().left-ED().getBoundingClientRect().left+ED().scrollLeft;pgGo(Math.floor((x+2)/pgStep()))}
+  return lost}
 /* ---------- native handwriting (Android app: ML Kit for text, own shape rules for marks) ---------- */
 const INKN=(()=>{try{const C=window.Capacitor;if(!C)return null;const P=C.Plugins&&C.Plugins.InkRecognizer;if(P)return P;if(C.registerPlugin&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')))return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
 const INKDIAG=(()=>{try{const C=window.Capacitor;return C?'Capacitor('+(C.getPlatform?C.getPlatform():'?')+') plugins:'+Object.keys(C.PluginHeaders?C.PluginHeaders.map(h=>h.name):C.Plugins||{}).length+' '+(C.PluginHeaders?C.PluginHeaders.map(h=>h.name).join(','):''):'no Capacitor'}catch(e){return'diag error'}})();
@@ -1101,7 +1124,7 @@ function inkLayout(strokes){
   /* indentation levels from the left edge of the mark (or the text) */
   const xs=out.map(o=>o.left).sort((a,b)=>a-b),cuts=[];
   xs.forEach((x,i)=>{if(!i||x-xs[i-1]>=.8*u)cuts.push(x);else cuts[cuts.length-1]=Math.min(cuts[cuts.length-1],x)});
-  return{u,lines:out.map(o=>({level:Math.max(0,cuts.filter(c=>c<=o.left+.4*u).length-1),kind:o.L.mark?o.L.mark.kind:'text',strokes:o.L.strokes,memos:o.L.memos}))};
+  return{u,lines:out.map(o=>({x:o.left,y:o.L.cy,level:Math.max(0,cuts.filter(c=>c<=o.left+.4*u).length-1),kind:o.L.mark?o.L.mark.kind:'text',strokes:o.L.strokes,memos:o.L.memos}))};
 }
 const ikRaw=ss=>ss.map(s=>s.p);
 /* ---- choosing the text: Korean and English candidates are pooled and scored ---- */
@@ -1186,7 +1209,7 @@ async function inkNativeRows(strokes,lang){
         i=j}
     }
     text=text.trim();if(!text&&!memos.length)continue;
-    rows.push({level:ln.level,kind:ln.kind,text,memos});
+    rows.push({x:ln.x,y:ln.y,level:ln.level,kind:ln.kind,text,memos});
   }
   return rows}
 
@@ -1208,10 +1231,12 @@ async function inkGo(){
     }
     if(!rows){msg(KE('결과를 읽지 못했습니다. 다시 눌러 보세요.','Could not read the result. Try again.'));return}
     if(!rows.length){msg(KE('읽을 수 있는 글씨가 없었습니다.','No readable writing was found.'));return}
-    INK.hist.push(INK.strokes.slice());INK.strokes=[];inkDraw();
-    INK.busy=false;inkClose();
-    const lost=inkInsert(rows);
-    toast(KE(rows.length+'줄을 넣었습니다. 틀린 곳은 고치고, 되돌리려면 Ctrl+Z.','Added '+rows.length+' lines. Fix any mistakes; Ctrl+Z undoes it.')+(lost?KE(' 어절 메모 '+lost+'개는 글에서 단어를 찾지 못해 빠졌습니다.',' '+lost+' word memos were skipped because the word was not found.'):''));
+    const b=ikBox(INK.strokes.flat()),lv0=rows.filter(r=>!r.level),x=lv0.length&&lv0[0].x!=null?Math.min(...lv0.map(r=>r.x)):b.x0,y=rows[0].y!=null?rows[0].y:b.y0;
+    const m0=Math.min(...rows.map(r=>r.level));rows.forEach(r=>{r.level-=m0});
+    const place=inkPlace(x,y),before=JSON.stringify(L()),strokes=INK.strokes,ihist=INK.hist;
+    const lost=inkInsert(rows,place);INK.conv={before,after:JSON.stringify(L()),strokes,hist:ihist};
+    INK.strokes=[];INK.hist=[];inkDraw();msg(INK_HELP());
+    toast(KE(rows.length+'줄을 넣었습니다. 이어서 쓰거나, 되돌리기를 누르면 필기로 돌아갑니다.','Added '+rows.length+' lines. Keep writing, or press Undo to get the handwriting back.')+(lost?KE(' 어절 메모 '+lost+'개는 글에서 단어를 찾지 못해 빠졌습니다.',' '+lost+' word memos were skipped because the word was not found.'):''));
   }catch(e){
     const c=e&&e.code;
     msg(c==='not_granted'?KE('Claude 사용이 허락되지 않았습니다.','Claude use was not allowed.'):c==='rate_limited'?KE('잠시 후 다시 시도하세요.','Please try again in a moment.'):KE('필기를 읽지 못했습니다. 다시 시도하세요.','Could not read the handwriting. Try again.')+(INKN&&e?' ['+String(e.message||e.code||e).slice(0,200)+']':''));
