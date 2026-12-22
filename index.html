@@ -864,7 +864,7 @@ function applyPw(){$('#pg').style.maxWidth=(store&&store.pw||880)+'px'}
 /* ---------- handwriting ---------- */
 let _smp;function smpNs(){if(_smp===undefined)_smp=(window.claude&&window.claude.use)?Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);return _smp}
 smpNs().then(async s=>{if(!s)return;try{const lim=await s.limits();}catch(e){}});
-const INK={strokes:[],hist:[],cur:null,erase:false,pen:false,el:null,cv:null,cx:null,k:1,busy:false,target:null};
+const INK={strokes:[],hist:[],cur:null,t0:0,erase:false,pen:false,el:null,cv:null,cx:null,k:1,busy:false,target:null};
 const KE=(ko,en)=>LANG==='en'?en:ko;
 const INK_PROMPT='You turn a photo of a handwritten note page into a structured outline. The image shows handwriting on a white background, written in Korean, English and math. Transcribe exactly what is written. Do not correct, translate, summarize or add anything. Reply with JSON only, no code fence, in this shape: {"rows":[{"level":0,"kind":"bullet","text":"...","memos":[{"word":"...","note":"..."}]}]}. One row per written line, in reading order. Rules: kind is "bullet" if the line starts with a small dot, circle, square or dash drawn as a bullet mark, "pipe" if it starts with a tree-branch shape: a vertical line, often running along several lines, with a short horizontal stroke toward the text (like ├ or └, or just a vertical bar |), otherwise "text". Leave that leading mark out of text. Do not confuse a pipe branch with a word memo: a pipe branch sits at the left margin before the first word of a line, while a word memo is an L-shaped (ㄴ) line that starts from the underline of a word inside the text and ends at a note. level is the indentation depth: 0 for the leftmost lines, and 1 more for each clear step to the right compared with the line above it. A word that is underlined and joined by an L-shaped (ㄴ) line or an arrow to a small note is a word memo: put the underlined word in memos[].word exactly as it appears in the line text, put the note in memos[].note, and do not output the note as a row of its own. Write math as inline LaTeX between dollar signs, like $P_{loss}=T^2$. Use no newline inside any field. Write ? for a word you cannot read. If nothing is readable return {"rows":[]}.';
 function inkBuild(){
@@ -873,16 +873,22 @@ function inkBuild(){
   document.body.appendChild(d);INK.el=d;INK.cv=d.querySelector('#inkCv');INK.cx=INK.cv.getContext('2d');
   const cv=INK.cv;
   const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,Math.round(e.timeStamp)]};
+  const p0t=a=>{a.touch=true};
   const near=(s,p,r)=>s.some(q=>(q[0]-p[0])**2+(q[1]-p[1])**2<r*r);
   const eraseAt=p=>{const n=INK.strokes.length;const keep=INK.strokes.filter(s=>!near(s,p,14));if(keep.length!==n){INK.strokes=keep;inkDraw();return true}return false};
   const seg=(a,b)=>{const c=INK.cx;c.setTransform(INK.k,0,0,INK.k,0,0);c.strokeStyle='#141413';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
   cv.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='pen')INK.pen=true;else if(INK.pen&&e.pointerType==='touch')return;
+    const touch=e.pointerType==='touch';
+    if(performance.now()-INK.t0<400){e.preventDefault();return}      /* the tap that opened the canvas can bounce onto it */
+    if(touch&&INK.pen)return;                                         /* palm or finger while a pen is in use */
     if(e.button>0&&e.button!==5)return;e.preventDefault();
+    if(INK.cur){if(e.pointerType==='pen'&&INK.cur.touch){INK.hist.pop();INK.cur=null;inkDraw()}else return}
+    if(e.pointerType==='pen'&&!INK.pen){INK.pen=true;try{localStorage.setItem('kh-ink-pen','1')}catch(x){}
+      INK.strokes=INK.strokes.filter(q=>!q.touch);INK.hist=[];inkDraw()}   /* marks a palm left before the first pen stroke */
     try{cv.setPointerCapture(e.pointerId)}catch(x){}
     const er=INK.erase||(e.buttons&32)||e.button===5;
     INK.hist.push(INK.strokes.slice());if(INK.hist.length>60)INK.hist.shift();
-    const p=pos(e);INK.cur={id:e.pointerId,er:!!er,pts:[p],ch:false};
+    const p=pos(e);INK.cur={id:e.pointerId,er:!!er,pts:[p],ch:false,touch};if(touch)p0t(INK.cur.pts);
     if(er){if(eraseAt(p))INK.cur.ch=true}else seg(p,[p[0]+.01,p[1]]);
   });
   cv.addEventListener('pointermove',e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;e.preventDefault();
@@ -891,7 +897,8 @@ function inkBuild(){
       if(c.er){if(eraseAt(p))c.ch=true}else{c.pts.push(p);seg(q,p)}}});
   const up=e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;INK.cur=null;
     if(c.er){if(!c.ch)INK.hist.pop()}else INK.strokes.push(c.pts)};
-  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;
+    if(c.touch&&!c.er){INK.cur=null;INK.hist.pop();inkDraw()}else up(e)});   /* the system cancels a touch it takes for a palm */
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   $('#inkUndo').addEventListener('click',()=>{if(INK.hist.length){INK.strokes=INK.hist.pop();inkDraw()}});
   $('#inkErase').addEventListener('click',()=>{INK.erase=!INK.erase;inkLabels()});
@@ -918,7 +925,7 @@ function inkDraw(){const c=INK.cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,IN
   c.strokeStyle='#141413';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
   for(const s of INK.strokes){inkPath(c,s);c.stroke()}}
 function inkOpen(){
-  INK.target=targetLine();if(!INK.el)inkBuild();
+  INK.target=targetLine();if(!INK.el)inkBuild();INK.t0=performance.now();INK.cur=null;try{if(localStorage.getItem('kh-ink-pen'))INK.pen=true}catch(e){}
   INK.el.classList.add('on');document.body.style.overflow='hidden';inkLabels();$('#inkMsg').textContent=KE('펜으로 쓰고 "글로 바꾸기"를 누르세요. 줄 앞의 점은 불렛, ├ └ [ 모양은 수도관, 밑줄 단어에 ㄴ자로 이은 글은 어절 메모가 됩니다.','Write with the pen, then press Convert. A dot before a line is a bullet, a ├ └ [ shape is a pipe, an underlined word with an L-shaped link to a note is a word memo.');
   requestAnimationFrame(inkSize);
 }
@@ -1408,7 +1415,7 @@ function start(data){
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
-window.__app={inkLayout,lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
+window.__app={INK,inkLayout,lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
 }
 </script>
 </body>
