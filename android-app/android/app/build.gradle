@@ -7,7 +7,7 @@ android {
         applicationId "com.khnotebook.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,7 +16,19 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Fixed key so a new APK installs over the old one. It is public on purpose (personal sideload build): do not reuse it for a store release.
+    signingConfigs {
+        fixed {
+            storeFile file('kh-notebook.keystore')
+            storePassword 'khnotebook'
+            keyAlias 'khnotebook'
+            keyPassword 'khnotebook'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
