@@ -24,6 +24,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: android-app/android/**/*.gradle
       - name: Install and sync web app into the Android project
         working-directory: android-app
         run: |
@@ -33,7 +35,12 @@ jobs:
         working-directory: android-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Maven Central sometimes answers 429; wait and try again
+          for n in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            sleep $((n * 45))
+          done
+          exit 1
       - name: Upload APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
