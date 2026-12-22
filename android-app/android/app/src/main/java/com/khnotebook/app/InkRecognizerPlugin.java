@@ -3,6 +3,7 @@ package com.khnotebook.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.webkit.JavascriptInterface;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -40,6 +41,22 @@ import java.nio.charset.StandardCharsets;
  */
 @CapacitorPlugin(name = "InkRecognizer")
 public class InkRecognizerPlugin extends Plugin {
+    /** True while the pen's side button is held (or its eraser end is used). Set by MainActivity. */
+    static volatile boolean penEraser = false;
+
+    /** Read synchronously by the page as KhPen.eraser(). */
+    public static class PenState {
+        @JavascriptInterface
+        public boolean eraser() {
+            return penEraser;
+        }
+    }
+
+    @Override
+    public void load() {
+        getBridge().getWebView().addJavascriptInterface(new PenState(), "KhPen");
+    }
+
     private DigitalInkRecognizer recognizer;
     private String recognizerTag = "";
 

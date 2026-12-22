@@ -173,6 +173,7 @@ main.inking .ink-wrap{display:block}
 .ink-go{background:var(--hi);color:#141413}
 html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-size:13px}
 #inkGo:disabled{opacity:.6}
+#inkErase.held{background:var(--memo);color:var(--bg)}
 .att{position:relative;z-index:1;margin:4px 0 6px;max-width:100%;user-select:text;-webkit-user-select:text}
 .imgw{position:relative;display:inline-block;max-width:100%;outline:none;vertical-align:top}
 .imgw img{display:block;max-width:100%;height:auto;max-height:calc(var(--ph,520px) * .85);object-fit:contain;border:1px solid var(--rule);border-radius:4px;background:#fff}
@@ -893,25 +894,29 @@ function inkBuild(){
   const near=(s,p,r)=>s.some(q=>(q[0]-p[0])**2+(q[1]-p[1])**2<r*r);
   const eraseAt=p=>{const n=INK.strokes.length;const keep=INK.strokes.filter(s=>!near(s,p,14));if(keep.length!==n){INK.strokes=keep;inkDraw();return true}return false};
   const seg=(a,b)=>{const c=INK.cx;c.setTransform(INK.k,0,0,INK.k,0,0);c.strokeStyle=INK.color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
+  /* the pen's side button (or eraser end) erases while it is held */
+  const penEr=e=>{if(e.pointerType!=='pen')return false;if((e.buttons&34)||e.button===2||e.button===5)return true;try{return !!(window.KhPen&&KhPen.eraser())}catch(x){return false}};
+  const erMark=on=>$('#inkErase').classList.toggle('held',on);
   cv.addEventListener('pointerdown',e=>{
     const touch=e.pointerType==='touch';
     if(performance.now()-INK.t0<400){e.preventDefault();return}      /* the tap that opened the canvas can bounce onto it */
     if(touch&&INK.pen)return;                                         /* palm or finger while a pen is in use */
-    if(e.button>0&&e.button!==5)return;e.preventDefault();
+    if(e.button>0&&e.pointerType!=='pen')return;e.preventDefault();
     if(INK.cur){if(e.pointerType==='pen'&&INK.cur.touch){INK.hist.pop();INK.cur=null;inkDraw()}else return}
     if(e.pointerType==='pen'&&!INK.pen){INK.pen=true;try{localStorage.setItem('kh-ink-pen','1')}catch(x){}
       INK.strokes=INK.strokes.filter(q=>!q.touch);INK.hist=[];inkDraw()}   /* marks a palm left before the first pen stroke */
     try{cv.setPointerCapture(e.pointerId)}catch(x){}
-    const er=INK.erase||(e.buttons&32)||e.button===5;
+    const held=penEr(e),er=INK.erase||held;erMark(held);
     INK.hist.push(INK.strokes.slice());if(INK.hist.length>60)INK.hist.shift();
     const p=pos(e);INK.cur={id:e.pointerId,er:!!er,pts:[p],ch:false,touch};if(touch)p0t(INK.cur.pts);
     if(er){if(eraseAt(p))INK.cur.ch=true}else seg(p,[p[0]+.01,p[1]]);
   });
   cv.addEventListener('pointermove',e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;e.preventDefault();
+    if(!c.er&&penEr(e)){if(c.pts.length>3)INK.strokes.push(c.pts);c.er=true;c.ch=true;erMark(true);inkDraw()}   /* button pressed in mid-stroke */
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of (evs.length?evs:[e])){const p=pos(ev),q=c.pts[c.pts.length-1];
       if(c.er){if(eraseAt(p))c.ch=true}else{c.pts.push(p);seg(q,p)}}});
-  const up=e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;INK.cur=null;
+  const up=e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;INK.cur=null;erMark(false);
     if(c.er){if(!c.ch)INK.hist.pop()}else INK.strokes.push(c.pts)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{const c=INK.cur;if(!c||e.pointerId!==c.id)return;
     if(c.touch&&!c.er){INK.cur=null;INK.hist.pop();inkDraw()}else up(e)});   /* the system cancels a touch it takes for a palm */

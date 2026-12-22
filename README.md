@@ -26,6 +26,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - GitHub Actions builds `kh_notebook.apk` and attaches it to the `apk-latest` release (Actions tab, workflow `Build Android APK`; run it by hand with `Run workflow`). Download it on the tablet and install it (allow installs from the browser).
 - `apk-latest` builds are signed with a fixed key kept in this public repository, so a new APK installs over the old one. The key is for personal installs only.
 - You write directly over the note. The text goes in after the note line just above the writing, and the starting position sets the indent. `+ Blank page` gives an empty page to write on, and `Undo` right after converting brings the handwriting back.
+- Hold the pen's side button while writing to erase.
 - Each written word is read by the Korean and the English model with the preceding text as context. The app then picks among the candidates, preferring dictionary words and words already in your notes. The English list (`words-en.txt`) comes from SCOWL; its notice is in `android-app/web-extra/`.
 - The first conversion downloads the Korean and English handwriting models, so it needs an internet connection once.
 
