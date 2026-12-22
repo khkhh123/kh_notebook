@@ -913,9 +913,10 @@ function inkInsert(rows){
   if(empty)ls.splice(i,1,...add);else ls.splice(i+1,0,...add);
   const last=add[add.length-1];render({id:last.id,off:last.text.length});return lost}
 /* ---------- native handwriting (Android app: ML Kit for text, own shape rules for marks) ---------- */
-const INKN=(()=>{try{const C=window.Capacitor;if(C&&C.registerPlugin&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')))return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
+const INKN=(()=>{try{const C=window.Capacitor;if(!C)return null;const P=C.Plugins&&C.Plugins.InkRecognizer;if(P)return P;if(C.registerPlugin&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')))return C.registerPlugin('InkRecognizer')}catch(e){}return null})();
+const INKDIAG=(()=>{try{const C=window.Capacitor;return C?'Capacitor('+(C.getPlatform?C.getPlatform():'?')+') plugins:'+Object.keys(C.PluginHeaders?C.PluginHeaders.map(h=>h.name):C.Plugins||{}).length+' '+(C.PluginHeaders?C.PluginHeaders.map(h=>h.name).join(','):''):'no Capacitor'}catch(e){return'diag error'}})();
 function inkEnvTag(extra){let t=$('#envTag');if(!t){t=document.createElement('div');t.id='envTag';t.style.cssText='position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none;z-index:5';document.body.appendChild(t)}
-  const b=$('#inkBtn'),on=b&&b.style.display!=='none';t.textContent=(INKN?'Android app':'web')+' · '+(INKN?'handwriting: on-device':on?'handwriting: Claude':'handwriting: off')+(extra?' · '+extra:'')}
+  const b=$('#inkBtn'),on=b&&b.style.display!=='none';t.textContent=(INKN?'Android app':'web')+' · '+(INKN?'handwriting: on-device':on?'handwriting: Claude':'handwriting: off')+(INKN?'':' · '+INKDIAG)+(extra?' · '+extra:'')}
 if(INKN){const b=$('#inkBtn');if(b)b.style.display=''}
 inkEnvTag();setTimeout(()=>inkEnvTag(),9000);
 function ikBox(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
