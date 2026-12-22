@@ -1148,7 +1148,9 @@ const ikIsKo=w=>ikKnown.ko.has(w)||ikKnown.ko.has(ikStem(w));
 const ikIsEn=w=>ikKnown.lower.has(w.toLowerCase())||ikEn.has(w.toLowerCase());
 /* score of one candidate for one written word */
 function ikScore(t,rank,both){const w=ikCore(t);if(!w)return /^[,.:;?!()\-]+$/.test(t)?1:-9;
-  let s=-rank*.7;if(both)s+=1.5;if(/\s/.test(w))s-=4;
+  if(/\s/.test(w)){const tk=w.split(' ').map(x=>ikScore(x,0,false)),m=tk.reduce((a,x)=>a+x,0)/tk.length;      /* several words in one piece: as good as its words */
+    return m-rank*.7-(Math.min(...tk)<2?1.5:.2)+(both?.5:0)}
+  let s=-rank*.7;if(both)s+=1.5;
   if(/^[\uac00-\ud7a3]+$/.test(w))return s+2.5+(w.length>1&&ikIsKo(w)?2.5:0);
   if(/^[A-Za-z]+(?:-[A-Za-z]+)*$/.test(w)){const p=w.split('-');
     if(p.every(x=>x.length>1&&ikIsEn(x)))s+=.2*rank+(ikKnown.la.has(w)?2:0)+(w.length>=5?4.5:w.length===4?3.2:1.6);
@@ -1166,37 +1168,74 @@ const ikJamo=w=>[...w].flatMap(c=>{const n=c.charCodeAt(0)-0xac00;return[Math.fl
 function ikFix(t){const w=ikCore(t);if(!/^[\uac00-\ud7a3]{3,}$/.test(w)||ikIsKo(w))return null;
   const st=ikStem(w);for(const x of new Set([w,st])){if(x.length<3)continue;const a=ikJamo(x);
     for(const k of ikKnown.ko){if(k.length!==x.length||k===x)continue;const b=ikJamo(k);let d=0;for(let i=0;i<a.length&&d<2;i++)if(a[i]!==b[i])d++;if(d===1)return t.replace(x,k)}}
+  if(w.length===4)for(const k of IK_LONG){if(k.length!==4)continue;let same=0,d=0;const a=ikJamo(w),b=ikJamo(k);for(let i=0;i<4;i++)if(w[i]===k[i])same++;for(let i=0;i<12;i++)if(a[i]!==b[i])d++;if(same>=2&&d<=3)return t.replace(w,k)}
   return null}
+const IK_LONG=IK_KO.filter(w=>w.length>=4);
+/* a long English word that is nearly a dictionary word: u/n, i/7, l/1 and the like cost little */
+const IK_ALIKE=new Set(['un','nu','vu','uv','il','li','ij','ji','rv','vr','ce','ec','ao','oa','gy','yg','gs','sg','rn','nr','hn','nh','ft','tf','sz','zs']);
+let ikByLen=null;const ikSpellC=new Map();
+function ikSpell(t){const w0=ikCore(t);if(!/^[A-Za-z][A-Za-z\d]{5,}$/.test(w0))return null;const dig=/\d/.test(w0);
+  if(!dig&&(/^[A-Z]/.test(w0)||ikIsEn(w0)))return null;if((w0.match(/\d/g)||[]).length>2)return null;
+  const w=w0.toLowerCase().replace(/7/g,'i').replace(/1/g,'l').replace(/0/g,'o').replace(/5/g,'s').replace(/9/g,'g').replace(/2/g,'z');
+  if(/\d/.test(w))return null;if(ikSpellC.has(w)){const c=ikSpellC.get(w);return c&&t.replace(w0,c)}
+  if(!ikByLen){ikByLen=new Map();for(const x of ikEn){if(x.length<6)continue;if(!ikByLen.has(x.length))ikByLen.set(x.length,[]);ikByLen.get(x.length).push(x)}}
+  const lim=dig?1.4:1.05;let best=null,bc=lim+.01,tie=false;
+  const cost=(a,b)=>{let pr=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(pr[j]+1,c[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:IK_ALIKE.has(a[i-1]+b[j-1])?.3:1));if(c[j]<mn)mn=c[j]}if(mn>lim)return 9;pr=c}return pr[b.length]};
+  if(ikEn.has(w))best=w;else for(const n of [w.length-1,w.length,w.length+1])for(const x of ikByLen.get(n)||[]){const c=cost(w,x);if(c<bc-.01){bc=c;best=x;tie=false}else if(best&&Math.abs(c-bc)<=.01&&x!==best)tie=true}
+  if(tie)best=null;ikSpellC.set(w,best);return best&&t.replace(w0,best)}
 async function ikAsk(ss,lang,pre,area){ss=ss.slice().sort((a,b)=>a.i-b.i);      /* the recognizer expects the order of writing */
   const r=await INKN.recognize({lang,strokes:ikRaw(ss),width:area.w,height:area.h,pre:(pre||'').slice(-20)});
   return((r&&r.candidates)||[]).map(t=>String(t).replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,8)}
 function ikBest(ko,en){const all=new Map();
   const put=(list,off)=>list.forEach((t,r)=>{const both=ko.slice(0,3).includes(t)&&en.slice(0,3).includes(t),s=ikScore(t,r,both)-off,o=all.get(t);if(o==null||s>o)all.set(t,s)});
-  put(ko,0);put(en,.4);
+  const digits=t=>/^[\d\s.,]+$/.test(t);
+  put(ko,0);put(en.filter(t=>!digits(t)||ko.slice(0,3).some(k=>/\d/.test(k))),.4);       /* the English model turns Korean into digits */
+  ko.forEach((t,r)=>{const j=t.replace(/(\d)\s+(?=[\d\uac00-\ud7a3])/g,'$1');if(j!==t){const s=ikScore(j,r,false)-.2;if(!all.has(j)||s>all.get(j))all.set(j,s)}});
+  [...ko.slice(0,3),...en.slice(0,4)].forEach((t,i)=>{const f=ikSpell(t);if(f){const s=2.9-(i<ko.slice(0,3).length?i:i-ko.slice(0,3).length)*.4;if(!all.has(f)||s>all.get(f))all.set(f,s)}});
   ko.slice(0,5).forEach((t,r)=>{const f=ikFix(t);if(f){const s=ikScore(f,r,false)-1.2;if(!all.has(f)||s>all.get(f))all.set(f,s)}});
   let b='',bs=-99;for(const[t,s]of all)if(s>bs){b=t;bs=s}return{t:b,s:bs}}
-/* split a written line into words at the wider gaps */
-function ikSplit(ss,u){ss=ss.slice().sort((a,b)=>a.b.x0-b.b.x0);const g=[];let r=ss[0].b.x1;
+/* plus and equals signs are found by shape: the recognizer reads them as t, H or ㅌ */
+function ikSyms(ss,u){const out=[],used=new Set(),st=(s,v)=>{const a=v?s.b.h:s.b.w,c=v?s.b.w:s.b.h;return a>=.3*u&&a<=2*u&&c<=.32*a+1&&s.len<=1.3*a+3};
+  const alone=(x0,x1,me)=>!ss.some(o=>!me.includes(o)&&Math.min(o.b.x1,x1)-Math.max(o.b.x0,x0)>.3*(x1-x0));
+  for(const V of ss){if(used.has(V)||!st(V,true))continue;
+    const H=ss.find(o=>{if(o===V||used.has(o)||!st(o,false))return false;const fx=(V.b.cx-o.b.x0)/o.b.w,fy=(o.b.cy-V.b.y0)/V.b.h,q=o.b.w/V.b.h;return fx>.25&&fx<.75&&fy>.3&&fy<.72&&q>.6&&q<1.8});
+    if(H&&alone(H.b.x0,H.b.x1,[V,H])){used.add(V);used.add(H);out.push({sym:'+',ss:[V,H]})}}
+  for(const A of ss){if(used.has(A)||!st(A,false))continue;
+    const B=ss.find(o=>o!==A&&!used.has(o)&&st(o,false)&&o.b.cy-A.b.cy>=.12*u&&o.b.cy-A.b.cy<=.6*u&&Math.abs(o.b.x0-A.b.x0)<=.3*A.b.w&&Math.abs(o.b.x1-A.b.x1)<=.3*A.b.w);
+    if(B&&alone(Math.min(A.b.x0,B.b.x0),Math.max(A.b.x1,B.b.x1),[A,B])){used.add(A);used.add(B);out.push({sym:'=',ss:[A,B]})}}
+  return{syms:out,rest:ss.filter(s=>!used.has(s))}}
+/* the gap that separates words on this line */
+function ikCut(ss,u){ss=ss.slice().sort((a,b)=>a.b.x0-b.b.x0);const g=[];let r=ss[0].b.x1;
   for(let i=1;i<ss.length;i++){g.push(ss[i].b.x0-r);r=Math.max(r,ss[i].b.x1)}
   const q=g.filter(x=>x>.1*u).sort((a,b)=>a-b);let cut=.75*u,jump=.18*u;
   for(let i=1;i<q.length;i++)if(q[i-1]<=.9*u&&q[i]>=.6*u&&q[i]-q[i-1]>jump){jump=q[i]-q[i-1];cut=(q[i]+q[i-1])/2}
-  const out=[[ss[0]]];g.forEach((x,i)=>{if(x>cut)out.push([]);out[out.length-1].push(ss[i+1])});return out}
+  return cut}
+/* words and signs from left to right; sp says whether a space comes before */
+function ikUnits(ss,u){const cut=ikCut(ss,u),{syms,rest}=ikSyms(ss,u),out=[];let cur=null,r=null;
+  const items=[...rest.map(s=>({x0:s.b.x0,x1:s.b.x1,s})),...syms.map(y=>({x0:Math.min(...y.ss.map(s=>s.b.x0)),x1:Math.max(...y.ss.map(s=>s.b.x1)),y}))].sort((a,b)=>a.x0-b.x0);
+  for(const it of items){const wide=r!=null&&it.x0-r>cut;if(it.y){out.push({sym:it.y.sym,sp:wide});cur=null}
+    else{if(!cur||wide){cur={ss:[],sp:wide};out.push(cur)}cur.ss.push(it.s)}
+    r=r==null?it.x1:Math.max(r,it.x1)}
+  return out}
+const ikSplit=(ss,u)=>ikUnits(ss,u).filter(o=>o.ss).map(o=>o.ss);
 async function ikPieces(ss,u,lang,pre){
   if(!ss.length)return'';pre=pre||'';if(!ikKnown)ikLearn();
   const lb=ikBox(ss.flatMap(s=>s.p)),area={w:Math.max(1,lb.w),h:Math.max(1,lb.h,u)};
-  const words=ikSplit(ss,u),res=[];let sofar=pre;
-  for(const w of words){const ko=await ikAsk(w,lang,sofar?sofar+' ':'',area),en=INKN_EN?await ikAsk(w,'en-US',sofar?sofar+' ':'',area):[];
-    const b=ikBest(ko,en);if(!b.t)continue;res.push({ss:w,...b});sofar+=(sofar?' ':'')+b.t}
+  const res=[];let sofar=pre;const add=(a,t,sp)=>a+(a&&sp?' ':'')+t;
+  for(const w of ikUnits(ss,u)){
+    if(w.sym){res.push({t:w.sym,s:3,sp:w.sp});sofar=add(sofar,w.sym,w.sp);continue}
+    const c=sofar&&w.sp?sofar+' ':sofar,ko=await ikAsk(w.ss,lang,c,area),en=INKN_EN?await ikAsk(w.ss,'en-US',c,area):[];
+    const b=ikBest(ko,en);if(!b.t)continue;res.push({ss:w.ss,sp:w.sp,...b});sofar=add(sofar,b.t,w.sp)}
   /* neighbouring Korean words are read once more together, so that they give each other context */
-  const isKo=o=>/^[\uac00-\ud7a3]+$/.test(ikCore(o.t));let out=[],i=0;
-  while(i<res.length){let j=i;while(j<res.length&&isKo(res[j]))j++;
-    if(j-i>=2){const run=res.slice(i,j),sep=run.reduce((a,o)=>a+o.s,0)/run.length,before=[pre,...out].filter(Boolean).join(' ');
+  const isKo=o=>o.ss&&/^[\uac00-\ud7a3 ]+$/.test(ikCore(o.t));let out='',i=0;
+  while(i<res.length){let j=i;while(j<res.length&&isKo(res[j])&&(j===i||res[j].sp))j++;
+    if(j-i>=2){const run=res.slice(i,j),sep=run.reduce((a,o)=>a+o.s,0)/run.length,before=add(pre,out,true);
       const joint=await ikAsk(run.flatMap(o=>o.ss),lang,before?before+' ':'',area);let best=null,bs=sep;
       joint.slice(0,5).forEach((t,r)=>{const tk=t.split(' ').map(x=>ikFix(x)||x);if(!tk.every(x=>IK_HAN.test(x)))return;
         const s=tk.reduce((a,x)=>a+ikScore(x,0,false),0)/tk.length-r*.3+.4;if(s>bs){bs=s;best=tk.join(' ')}});
-      out.push(best||run.map(o=>o.t).join(' '));i=j}
-    else{out.push(res[i].t);i++}}
-  return out.join(' ')}
+      out=add(out,best||run.map(o=>o.t).join(' '),run[0].sp);i=j}
+    else{out=add(out,res[i].t,res[i].sp);i++}}
+  return out.split(' ').map(x=>ikFix(x)||x).join(' ')}
 async function inkNativeRows(strokes,lang){
   await ikWords();ikLearn();const lay=inkLayout(strokes),u=lay.u,rows=[];
   for(const ln of lay.lines){
@@ -1204,12 +1243,13 @@ async function inkNativeRows(strokes,lang){
     let text='',memos=[];
     if(!ln.memos.length){text=await ikPieces(ln.strokes,u,lang)}
     else{
-      const strokes=ln.strokes;let i=0;
+      const strokes=ln.strokes;let i=0,right=null;const cut=ikCut(strokes,u);
       while(i<strokes.length){
         const mi=wordSet.has(strokes[i])?wordSet.get(strokes[i]):-1;let j=i;
         while(j<strokes.length&&(wordSet.has(strokes[j])?wordSet.get(strokes[j]):-1)===mi)j++;
         const group=strokes.slice(i,j),t=await ikPieces(group,u,lang,text);
-        if(t){const s=text.length+(text?1:0);text+=(text?' ':'')+t;
+        const gx=Math.min(...group.map(o=>o.b.x0)),sp=right==null||gx-right>cut;right=Math.max(right==null?-1e9:right,...group.map(o=>o.b.x1));
+        if(t){const gl=text&&sp?' ':'',s=text.length+gl.length;text+=gl+t;
           if(mi>=0){const note=await ikPieces(ln.memos[mi].note,u,lang);if(note)memos.push({word:t,note,s})}}
         i=j}
     }
@@ -1513,7 +1553,7 @@ function start(data){
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
-window.__app={INK,ikBest,ikLearn,ikWords,ikSplit,inkNativeRows,inkLayout,lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
+window.__app={INK,ikSpell,ikUnits,ikFix,ikBest,ikLearn,ikWords,ikSplit,inkNativeRows,inkLayout,lin2tex,openMath,commitMath,get store(){return store},layoutAll,applyStyle,zoom,selRange,deleteSel,selText,indentRange,toMd:()=>toMd(L(),true),guides};
 }
 </script>
 </body>
