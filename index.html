@@ -1101,7 +1101,7 @@ async function inkGo(){
     toast(KE(rows.length+'줄을 넣었습니다. 틀린 곳은 고치고, 되돌리려면 Ctrl+Z.','Added '+rows.length+' lines. Fix any mistakes; Ctrl+Z undoes it.')+(lost?KE(' 어절 메모 '+lost+'개는 글에서 단어를 찾지 못해 빠졌습니다.',' '+lost+' word memos were skipped because the word was not found.'):''));
   }catch(e){
     const c=e&&e.code;
-    msg(c==='not_granted'?KE('Claude 사용이 허락되지 않았습니다.','Claude use was not allowed.'):c==='rate_limited'?KE('잠시 후 다시 시도하세요.','Please try again in a moment.'):KE('필기를 읽지 못했습니다. 다시 시도하세요.','Could not read the handwriting. Try again.'));
+    msg(c==='not_granted'?KE('Claude 사용이 허락되지 않았습니다.','Claude use was not allowed.'):c==='rate_limited'?KE('잠시 후 다시 시도하세요.','Please try again in a moment.'):KE('필기를 읽지 못했습니다. 다시 시도하세요.','Could not read the handwriting. Try again.')+(INKN&&e?' ['+String(e.message||e.code||e).slice(0,200)+']':''));
   }finally{INK.busy=false;if(INK.el&&INK.el.classList.contains('on'))inkLabels()}
 }
 

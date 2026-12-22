@@ -85,7 +85,7 @@ public class InkRecognizerPlugin extends Plugin {
                 }
                 ib.addStroke(sb.build());
             }
-            RecognitionContext.Builder cb = RecognitionContext.builder();
+            RecognitionContext.Builder cb = RecognitionContext.builder().setPreContext(""); // preContext is required by ML Kit
             float w = (float) call.getDouble("width", 0.0).doubleValue();
             float h = (float) call.getDouble("height", 0.0).doubleValue();
             if (w > 0 && h > 0) cb.setWritingArea(new WritingArea(w, h));
