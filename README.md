@@ -13,6 +13,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Text styles:** bold (Ctrl+B) and 7 colors.
 - **Text size:** set by the outline level, as in LaTeX. Type the body size (8 to 60 px) and the ratio between one level and the next (70 to 100 %, default 90 %) at the top. The size under the cursor is shown at the bottom right of the page.
 - **Indent:** pick the indent width (24 to 60 px) at the top.
+- **Columns:** put the cursor on a bullet and pick 2 or 3 in the Columns menu to lay out only its sub-items in columns. Ctrl+Enter inside them starts the next column. Notion gets the text as one ordinary list.
 - **Pages instead of scrolling:** the note is shown as a fixed-size page. Turn pages with PageUp / PageDown, the mouse wheel or the ◀ ▶ buttons. Drag the left or right edge of the page to change its width (double-click to reset).
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Paste image`, `Image file` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
