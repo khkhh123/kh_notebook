@@ -9,10 +9,10 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Outline editing:** Enter adds an item, Tab / Shift+Tab indents and outdents, Ctrl+. switches between bullet, pipe and plain text.
 - **Quick markers:** start a line with `- ` for a bullet or `| ` for a pipe item (drawn with `├─` / `└─`).
 - **Word memos:** put the cursor on a word and press Ctrl+M (or Alt+M, or Alt+click). An L-shaped arrow runs from under the word to the memo. Several memos on one line stack without overlapping, and each memo follows its word when the text changes.
-- **Multi-line selection:** select several lines to bold, color or resize them, indent them, switch their kind, delete, copy or cut them.
-- **Text styles:** bold (Ctrl+B), 7 colors and 6 sizes. A− / A+ (Ctrl+[ / Ctrl+]) make only the selected text one step smaller or larger, or the word under the cursor when nothing is selected.
-- **Screen text size:** type a size (8 to 60 px) in the box at the top to change the whole page. The size under the cursor is shown at the bottom right of the page.
-- **Indent and sub-item text:** pick the indent width (24 to 60 px) and how much deeper items shrink (none, slight, more) at the top.
+- **Multi-line selection:** select several lines to bold or color them, indent them, switch their kind, delete, copy or cut them.
+- **Text styles:** bold (Ctrl+B) and 7 colors.
+- **Text size:** set by the outline level, as in LaTeX. Type the body size (8 to 60 px) and the ratio between one level and the next (70 to 100 %, default 90 %) at the top. The size under the cursor is shown at the bottom right of the page.
+- **Indent:** pick the indent width (24 to 60 px) at the top.
 - **Pages instead of scrolling:** the note is shown as a fixed-size page. Turn pages with PageUp / PageDown, the mouse wheel or the ◀ ▶ buttons. Drag the left or right edge of the page to change its width (double-click to reset).
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Paste image`, `Image file` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
@@ -47,7 +47,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser only `Copy for Notion` works: it copies Markdown that you paste into Notion yourself.
 - Open `Send to Notion`, press `Connect DB` (or `Change DB`) and paste the link of your Notion database. The database needs a title property. A number property (such as `No.` or `연번`) and a checkbox (such as `Done` or `정리 완료`) are used when they exist.
 - Pick a page and press `Put in My notes`. The notes go under the page's `# My notes` heading (or `# 내 정리`), above the next `---` divider. If the page has no such section, one is added at the end of the page. Nothing else on the page is changed.
-- Word memos are written below their line as `↳ word: memo`. Bold and colors carry over; text sizes do not, because Notion has no text size.
+- Word memos are written below their line as `↳ word: memo`. Bold and colors carry over.
 
 ## Try it
 

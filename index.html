@@ -47,7 +47,7 @@ main>*{flex:none}
 #ed,#title{font-family:var(--ff)}
 #ffz,#lhz,#inz,#dsz{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
 #inz select,#dsz select{min-height:34px;font-size:14px;max-width:190px}
-#fsz input{width:70px;min-height:34px;font-size:14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 6px}
+#fsz input,#dsz input{width:70px;min-height:34px;font-size:14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 6px}
 #ffz select,#lhz select{min-height:34px;font-size:14px;max-width:190px}
 .gut{position:relative;flex:none;align-self:stretch}
 .gut i{position:absolute;display:block}
@@ -81,11 +81,6 @@ main>*{flex:none}
 .note:focus{background:light-dark(#eef2ff,#1d2440)}
 .note:empty::before{content:"메모";color:var(--mute)}
 .tx span[data-b]{font-weight:700}
-.tx span[data-z=xs]{font-size:.72em}
-.tx span[data-z=s]{font-size:.85em}
-.tx span[data-z=l]{font-size:1.2em;line-height:1.35}
-.tx span[data-z=xl]{font-size:1.45em;line-height:1.3}
-.tx span[data-z=xxl]{font-size:1.75em;line-height:1.25}
 [data-c=red]{color:light-dark(#c62828,#ff8a80)}[data-c=blue]{color:light-dark(#1559c0,#8ab4ff)}[data-c=green]{color:light-dark(#2e7d32,#81c784)}[data-c=orange]{color:light-dark(#d84f00,#ffb74d)}[data-c=purple]{color:light-dark(#7b1fa2,#d6a4e6)}[data-c=gray]{color:light-dark(#6b6b66,#a2a29b)}
 .sep{width:1px;align-self:stretch;background:var(--rule);margin:4px 2px}
 .dd{position:relative}
@@ -126,7 +121,7 @@ summary{cursor:pointer;font-size:14px}
 /* compact controls */
 header{gap:5px 7px;padding:6px max(12px,1.2vw)}
 button,button.sm{min-height:28px;padding:0 8px;font-size:12.5px}
-header select,#ffz select,#lhz select,#inz select,#dsz select,#fsz select,#fsz input,#nmz select{min-height:28px;font-size:12.5px;padding:0 5px}
+header select,#ffz select,#lhz select,#inz select,#dsz select,#fsz select,#fsz input,#dsz input,#nmz select{min-height:28px;font-size:12.5px;padding:0 5px}
 #ffz,#lhz,#inz,#dsz,#fsz,#nmz{font-size:12.5px}
 #tools{gap:4px;margin:0 0 6px;padding:2px 0}
 #tools button{font-size:12.5px;min-height:28px;padding:0 7px}
@@ -147,7 +142,7 @@ html.app #more .sp{display:none}
 html.app button{min-height:28px;padding:0 7px;font-size:12px}
 html.app button.sm{min-height:28px;padding:0 7px;font-size:12px}
 html.app select{min-height:28px;font-size:12px;padding:0 4px}
-html.app #ffz select,html.app #lhz select,html.app #inz select,html.app #dsz select,html.app #fsz select,html.app #fsz input{min-height:28px;font-size:12px}
+html.app #ffz select,html.app #lhz select,html.app #inz select,html.app #dsz select,html.app #fsz select,html.app #fsz input,html.app #dsz input{min-height:28px;font-size:12px}
 html.app #ffz,html.app #lhz,html.app #inz,html.app #dsz,html.app #fsz,html.app #nmz{font-size:12px}
 html.app main{padding:4px 10px 4px}
 html.app #title{font-size:18px;padding:0 0 2px}
@@ -191,11 +186,6 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
 .att[data-al=c] table{margin:0 auto}
 .tp{position:relative}
 .att td span[data-b]{font-weight:700}
-.att td span[data-z=xs]{font-size:.72em}
-.att td span[data-z=s]{font-size:.85em}
-.att td span[data-z=l]{font-size:1.2em;line-height:1.35}
-.att td span[data-z=xl]{font-size:1.45em;line-height:1.3}
-.att td span[data-z=xxl]{font-size:1.75em;line-height:1.25}
 .tmo{position:absolute;left:0;top:0;width:100%;height:0;font-size:.92em;text-align:left;z-index:2}
 .att td.h{background:var(--panel);font-weight:700}
 .att td:focus{background:light-dark(#fff7b3,#3a3510)}
@@ -218,7 +208,7 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
   <label id="ffz">글꼴 <select id="ffSel" aria-label="본문 글꼴"></select></label>
   <label id="lhz">줄 간격 <select id="lhSel" aria-label="줄 간격"></select></label>
   <label id="inz">들여쓰기 <select id="inSel" aria-label="들여쓰기 간격"></select></label>
-  <label id="dsz">하위 글자 <select id="dsSel" aria-label="하위 목록 글자 줄이기"></select></label>
+  <label id="dsz" title="한 단계 들어갈 때마다 바로 위 단계의 몇 %로 쓸지 정합니다.">하위 글자 <input type="number" id="dsSel" min="70" max="100" step="1" aria-label="하위 글자 비율"> %</label>
   <label id="fsz">화면 글자 <input type="number" id="fsSel" min="8" max="60" step="0.5" aria-label="화면 전체 글자 크기"> px</label>
   <button id="inkLog" class="sm app-only" title="마지막 필기와 인식 후보를 파일로 저장합니다. 고칠 때 쓰는 자료입니다.">필기 진단 저장</button>
   <button id="lang" class="sm" title="Language / 언어">EN</button>
@@ -245,9 +235,6 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
     <span class="sep"></span>
     <button data-a="bold" title="Ctrl+B"><b>B</b> 굵게</button>
     <div class="dd"><button data-a="color" aria-haspopup="true" aria-expanded="false">글자 색 ▾</button><div class="menu" id="mColor" hidden></div></div>
-    <div class="dd"><button data-a="size" aria-haspopup="true" aria-expanded="false">글자 크기 ▾</button><div class="menu" id="mSize" hidden></div></div>
-    <span class="sep"></span>
-    <button data-a="zout" title="고른 글자 한 단계 작게 (Ctrl+[)" aria-label="고른 글자 작게">A−</button><button data-a="zin" title="고른 글자 한 단계 크게 (Ctrl+])" aria-label="고른 글자 크게">A+</button><button data-a="zreset" title="직접 바꾼 글자 크기를 지우고 자동 크기로 돌립니다. 고른 글자만, 고른 글자가 없으면 노트 전체.">크기 초기화</button>
     <span class="sep"></span>
     <button data-a="undo" title="Ctrl+Z">되돌리기</button>
   </div>
@@ -287,7 +274,7 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
 <div id="keysKo" hidden>
   <span><kbd>Enter</kbd> 새 항목</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> 들여쓰기</span>
   <span><kbd>Ctrl+.</kbd> 불렛·수도관·글 바꾸기</span><span>줄 앞에 <kbd>- </kbd> 불렛, <kbd>| </kbd> 수도관</span>
-  <span>어절 메모: 커서 두고 <kbd>Ctrl+M</kbd> 또는 <kbd>Alt</kbd>+클릭</span><span>메모에서 <kbd>Enter</kbd> 본문으로</span><span><kbd>Ctrl+B</kbd> 굵게, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> 글자 작게·크게 (고른 글자가 없으면 그 어절)</span><span>여러 줄을 잡아 <kbd>Tab</kbd>·꾸미기·지우기·복사</span><span><kbd>Alt+=</kbd> 수식 (본문에 $...$ 로 써도 됨)</span><span>그림·표: 본문에서 <kbd>Ctrl+V</kbd> (캡처 그림, 엑셀·웹의 표). 표 안에서 <kbd>Tab</kbd> 다음 칸, <kbd>Enter</kbd> 아래 칸</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> 또는 마우스 휠: 쪽 넘기기</span><span><kbd>Ctrl+Enter</kbd> 다음 쪽에서 이어 쓰기</span><span><kbd>--&gt;</kbd> 화살표 →</span><span><kbd>Ctrl+Z</kbd> 되돌리기</span><span style="opacity:.6">버전 12-21</span>
+  <span>어절 메모: 커서 두고 <kbd>Ctrl+M</kbd> 또는 <kbd>Alt</kbd>+클릭</span><span>메모에서 <kbd>Enter</kbd> 본문으로</span><span><kbd>Ctrl+B</kbd> 굵게 (고른 글자가 없으면 그 어절)</span><span>여러 줄을 잡아 <kbd>Tab</kbd>·꾸미기·지우기·복사</span><span><kbd>Alt+=</kbd> 수식 (본문에 $...$ 로 써도 됨)</span><span>그림·표: 본문에서 <kbd>Ctrl+V</kbd> (캡처 그림, 엑셀·웹의 표). 표 안에서 <kbd>Tab</kbd> 다음 칸, <kbd>Enter</kbd> 아래 칸</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> 또는 마우스 휠: 쪽 넘기기</span><span><kbd>Ctrl+Enter</kbd> 다음 쪽에서 이어 쓰기</span><span><kbd>--&gt;</kbd> 화살표 →</span><span><kbd>Ctrl+Z</kbd> 되돌리기</span><span style="opacity:.6">버전 12-23</span>
 </div>
 <script>
 {
@@ -296,10 +283,10 @@ let IND=36;const BASE=24,KEY='gaejo-memo-v1',ARM=16,GAP=4,PAD=10,MID=13;
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- language ---------- */
-const EN={"크기 초기화": "Reset size", "직접 바꾼 글자 크기를 지우고 자동 크기로 돌립니다. 고른 글자만, 고른 글자가 없으면 노트 전체.": "Clear sizes you set and return to the automatic size: the selected text, or the whole note if nothing is selected.", "따로 정한 글자 크기가 없습니다.": "No custom text sizes in this note.", "노트 전체의 글자 크기를 초기화했습니다. 되돌리기로 취소할 수 있습니다.": "Reset the text size of the whole note. Undo brings it back.", "필기 진단 저장": "Save handwriting log", "마지막 필기와 인식 후보를 파일로 저장합니다. 고칠 때 쓰는 자료입니다.": "Save the last handwriting and its recognition candidates to a file, for troubleshooting.", "✎ 필기 입력": "✎ Handwriting", "펜으로 쓴 필기를 불렛, 파이프, 어절 메모로 바꿉니다. (Claude 사용)": "Turn pen handwriting into bullets, pipes and word memos (uses Claude)", "들여쓰기": "Indent", "하위 글자": "Sub-item text", "줄이지 않음": "No shrink", "조금": "Slight", "많이": "More", "가운데 정렬": "Center", "▣ 그림 붙이기": "▣ Paste image", "▣ 그림 파일": "▣ Image file", "▦ 표": "▦ Table", "복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.": "Insert the image you copied. Ctrl+V in the text works too.", "그림 파일을 골라 넣습니다.": "Pick an image file to insert.", "빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.": "Insert an empty table. Tables copied from Excel or the web become tables with Ctrl+V.", "원래 크기": "Original size", "행+": "Row +", "열+": "Col +", "행−": "Row −", "열−": "Col −", "머리행": "Header row", "(그림을 찾을 수 없습니다)": "(Image not found)", "그림을 읽지 못했습니다.": "Couldn't read the image.", "저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.": "Storage is full. Save a backup, then shrink or remove some images.", "클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.": "No image on the clipboard. Copy one and press again, or press Ctrl+V in the text.", "클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.": "Couldn't read the clipboard. Click in the text and press Ctrl+V, or use the image file button.", " 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.": " Images can't go in as Notion text, so they were left out. Send as app view.", " 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.": " Images are not copied. Send as app view instead.", "정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "글자 크기 ▾": "Size ▾", "고른 글자 한 단계 작게 (Ctrl+[)": "Make the selection one step smaller (Ctrl+[)", "고른 글자 작게": "Smaller selection", "고른 글자 한 단계 크게 (Ctrl+])": "Make the selection one step larger (Ctrl+])", "고른 글자 크게": "Larger selection", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
+const EN={"한 단계 들어갈 때마다 바로 위 단계의 몇 %로 쓸지 정합니다.": "Each deeper level is this percentage of the level above it.", "하위 글자 비율": "Sub-item text ratio", "필기 진단 저장": "Save handwriting log", "마지막 필기와 인식 후보를 파일로 저장합니다. 고칠 때 쓰는 자료입니다.": "Save the last handwriting and its recognition candidates to a file, for troubleshooting.", "✎ 필기 입력": "✎ Handwriting", "펜으로 쓴 필기를 불렛, 파이프, 어절 메모로 바꿉니다. (Claude 사용)": "Turn pen handwriting into bullets, pipes and word memos (uses Claude)", "들여쓰기": "Indent", "하위 글자": "Sub-item text", "줄이지 않음": "No shrink", "조금": "Slight", "많이": "More", "가운데 정렬": "Center", "▣ 그림 붙이기": "▣ Paste image", "▣ 그림 파일": "▣ Image file", "▦ 표": "▦ Table", "복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.": "Insert the image you copied. Ctrl+V in the text works too.", "그림 파일을 골라 넣습니다.": "Pick an image file to insert.", "빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.": "Insert an empty table. Tables copied from Excel or the web become tables with Ctrl+V.", "원래 크기": "Original size", "행+": "Row +", "열+": "Col +", "행−": "Row −", "열−": "Col −", "머리행": "Header row", "(그림을 찾을 수 없습니다)": "(Image not found)", "그림을 읽지 못했습니다.": "Couldn't read the image.", "저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.": "Storage is full. Save a backup, then shrink or remove some images.", "클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.": "No image on the clipboard. Copy one and press again, or press Ctrl+V in the text.", "클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.": "Couldn't read the clipboard. Click in the text and press Ctrl+V, or use the image file button.", " 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.": " Images can't go in as Notion text, so they were left out. Send as app view.", " 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.": " Images are not copied. Send as app view instead.", "정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
 let LANG=(()=>{try{const st=JSON.parse(localStorage.getItem('gaejo-memo-v1')||'null');if(st&&(st.lang==='en'||st.lang==='ko'))return st.lang;if(st&&Array.isArray(st.docs)&&st.docs.length)return /^ko/i.test(navigator.language||'')?'ko':'en'}catch(e){}return 'en'})();
 const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
-const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+[</kbd>/<kbd>Ctrl+]</kbd> smaller / larger (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span>Image / table: <kbd>Ctrl+V</kbd> in the text (screenshots, Excel and web tables). In a table <kbd>Tab</kbd> next cell, <kbd>Enter</kbd> cell below</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> or mouse wheel: turn the page</span><span><kbd>Ctrl+Enter</kbd> continue on a new page</span><span><kbd>--&gt;</kbd> arrow →</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-21</span>";
+const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span>Image / table: <kbd>Ctrl+V</kbd> in the text (screenshots, Excel and web tables). In a table <kbd>Tab</kbd> next cell, <kbd>Enter</kbd> cell below</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> or mouse wheel: turn the page</span><span><kbd>Ctrl+Enter</kbd> continue on a new page</span><span><kbd>--&gt;</kbd> arrow →</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-23</span>";
 const I18N_SKIP='#lhSel,#ffSel,#ed,#nprev,#nlist,#docs,#nstat,#dbname,#dbchg,#nsel,#samp,#del,#keys,#keysKo,#mColor,#mSize,#fsSel,#mxPrev,#lang,script,style,m-x';
 const _orig=new Map(),_origA=new Map();
 function i18nStatic(){
@@ -370,10 +357,9 @@ function wordAt(t,o){let s=o,e=o;if((o>=t.length||isSp(t[o]))&&o>0&&!isSp(t[o-1]
 
 /* ---------- styles ---------- */
 const COLORS=[['','기본'],['red','빨강'],['blue','파랑'],['green','초록'],['orange','주황'],['purple','보라'],['gray','회색']];
-const SIZES=[['xs','아주 작게'],['s','작게'],['','보통'],['l','크게'],['xl','더 크게'],['xxl','아주 크게']];
-const ZEM={xs:.72,s:.85,l:1.2,xl:1.45,xxl:1.75};
 const FSS=[13,14,15,16,17,18,20,22,24];
-const DK=d=>{const k=store&&store.ds!=null?store.ds:.06;return k?Math.max(k>.06?.7:.82,Math.pow(1-k,d)):1};
+/* every level is SR% of the one above, never under 60% of the body text */
+const SR=()=>store&&store.sr>=70&&store.sr<=100?store.sr:90,DK=d=>Math.max(.6,Math.pow(SR()/100,d));
 const FSRC=n=>['400','700'].map(w=>'https://cdn.jsdelivr.net/npm/@fontsource/'+n+'@5/'+w+'.css');
 const FONTS=[['sys','기본 (시스템 글꼴)','',[]],['pre','Pretendard','"Pretendard Variable"',['https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css']],['nsk','본고딕 (Noto Sans KR)','"Noto Sans KR"',FSRC('noto-sans-kr')],['nng','나눔고딕','"Nanum Gothic"',FSRC('nanum-gothic')],['ibm','IBM Plex Sans KR','"IBM Plex Sans KR"',FSRC('ibm-plex-sans-kr')],['gwd','고운돋움','"Gowun Dodum"',FSRC('gowun-dodum').slice(0,1)],['nsr','본명조 (Noto Serif KR)','"Noto Serif KR"',FSRC('noto-serif-kr')],['nnm','나눔명조','"Nanum Myeongjo"',FSRC('nanum-myeongjo')],['gwb','고운바탕','"Gowun Batang"',FSRC('gowun-batang')],['lin','기본 + 영문 기울임 (Inter)','"KH Latin Inter"',[],'inter'],['lip','기본 + 영문 기울임 (IBM Plex Sans)','"KH Latin Plex"',[],'ibm-plex-sans'],['lis','기본 + 영문 기울임 (Source Serif)','"KH Latin Serif"',[],'source-serif-4']];
 const BASE_FF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
@@ -387,8 +373,8 @@ function applyFf(){const f=FONTS.find(x=>x[0]===store.ff)||FONTS[0];
   if(f[4]&&!_ffDone.has(f[4])){_ffDone.add(f[4]);const st=document.createElement('style');st.textContent=['400','700'].map(w=>'@font-face{font-family:'+f[2]+';font-style:normal;font-weight:'+w+';font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/'+f[4]+'@5/files/'+f[4]+'-latin-'+w+'-italic.woff2) format("woff2");unicode-range:'+LATR+'}').join('\n');document.head.appendChild(st);if(document.fonts)document.fonts.load('16px '+f[2],'Ab').then(layoutAll,()=>{})}f[3].forEach(u=>{if(_ffDone.has(u))return;_ffDone.add(u);const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onload=()=>{if(document.fonts)document.fonts.load('16px '+f[2]).then(layoutAll,()=>{})};document.head.appendChild(l)});const serif=f[0]==='nsr'||f[0]==='nnm'||f[0]==='gwb';if(f[4])document.documentElement.style.setProperty('--ff',f[2]+','+BASE_FF);else if(f[2])document.documentElement.style.setProperty('--ff',f[2]+(serif?',"Noto Serif KR","Nanum Myeongjo",serif':',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif'));else document.documentElement.style.removeProperty('--ff');$('#ffSel').value=f[0]}
 function buildFonts(){const sl=$('#ffSel');sl.textContent='';FONTS.forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=T(n);sl.appendChild(o)});sl.value=(FONTS.find(x=>x[0]===store.ff)||FONTS[0])[0]}
 const FS=()=>store&&store.fs||16;
-const clean=o=>{const r={};if(o&&o.b&&o.b!=='0')r.b=1;if(o&&o.c)r.c=o.c;if(o&&o.z)r.z=o.z;return Object.keys(r).length?r:null};
-const sameSt=(a,b)=>(a&&a.b||0)===(b&&b.b||0)&&(a&&a.c||'')===(b&&b.c||'')&&(a&&a.z||'')===(b&&b.z||'');
+const clean=o=>{const r={};if(o&&o.b&&o.b!=='0')r.b=1;if(o&&o.c)r.c=o.c;return Object.keys(r).length?r:null};
+const sameSt=(a,b)=>(a&&a.b||0)===(b&&b.b||0)&&(a&&a.c||'')===(b&&b.c||'');
 function stArr(st,n){const a=new Array(n).fill(null);for(const r of st||[])for(let i=Math.max(0,r.s);i<Math.min(n,r.e);i++)a[i]=clean(r);return a}
 function toRuns(a){const out=[];for(let i=0;i<a.length;){const o=a[i];let j=i+1;while(j<a.length&&sameSt(a[j],o))j++;if(o)out.push({s:i,e:j,...o});i=j}return out}
 function sliceSt(st,a,b){return (st||[]).map(r=>({...r,s:Math.max(r.s,a)-a,e:Math.min(r.e,b)-a})).filter(r=>r.e>r.s)}
@@ -397,9 +383,9 @@ function fillTx(tx,ln){tx.textContent='';const t=ln.text;tx.classList.toggle('em
   const arr=stArr(st,t.length),toks=mxTokens(t);let i=0,k=0;
   while(i<t.length){if(k<toks.length&&toks[k][0]===i){tx.appendChild(mathEl(t.slice(toks[k][0],toks[k][1])));i=toks[k][1];k++;continue}
     const lim=k<toks.length?toks[k][0]:t.length;let j=i+1;while(j<lim&&sameSt(arr[j],arr[i]))j++;const o=arr[i];
-    if(o){const sp=document.createElement('span');if(o.b)sp.dataset.b='1';if(o.c)sp.dataset.c=o.c;if(o.z)sp.dataset.z=o.z;sp.textContent=t.slice(i,j);tx.appendChild(sp)}else tx.appendChild(document.createTextNode(t.slice(i,j)));i=j}}
-function readSt(tx,n){if(!tx.querySelector('span[data-b],span[data-c],span[data-z]'))return[];const a=[];const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT);let x;
-  while(x=w.nextNode()){const sp=x.parentElement&&x.parentElement.closest('span[data-b],span[data-c],span[data-z]');const o=sp&&tx.contains(sp)?clean({b:sp.dataset.b,c:sp.dataset.c,z:sp.dataset.z}):null;for(let i=0;i<x.length;i++)a.push(o)}
+    if(o){const sp=document.createElement('span');if(o.b)sp.dataset.b='1';if(o.c)sp.dataset.c=o.c;sp.textContent=t.slice(i,j);tx.appendChild(sp)}else tx.appendChild(document.createTextNode(t.slice(i,j)));i=j}}
+function readSt(tx,n){if(!tx.querySelector('span[data-b],span[data-c]'))return[];const a=[];const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT);let x;
+  while(x=w.nextNode()){const sp=x.parentElement&&x.parentElement.closest('span[data-b],span[data-c]');const o=sp&&tx.contains(sp)?clean({b:sp.dataset.b,c:sp.dataset.c}):null;for(let i=0;i<x.length;i++)a.push(o)}
   a.length=Math.min(a.length,n);while(a.length<n)a.push(null);return toRuns(a)}
 
 /* ---------- math ---------- */
@@ -498,7 +484,7 @@ function alignAll(){if(composing||!$('#ed'))return;const ls=L(),stack=[],groups=
 function layoutLine(el,ln){
   const body=el.querySelector('.body'),tx=el.querySelector('.tx'),memo=el.querySelector('.memo'),svg=el.querySelector('.ov');
   const W=body.clientWidth,bt=body.getBoundingClientRect(),txH=tx.offsetHeight,NL=FS()*DK(ln.depth)*1.375;
-  if(ln.text&&((ln.st||[]).some(r=>r.z)||tx.querySelector('m-x'))){const r=document.createRange();const[a,ao]=pos(tx,0),[b,bo]=pos(tx,ln.text.length);try{r.setStart(a,ao);r.setEnd(b,bo);const rs=[...r.getClientRects(),...[...tx.querySelectorAll('m-x')].map(m=>m.getBoundingClientRect())].filter(q=>q.height>0).sort((a,b)=>a.top-b.top);if(rs.length){const f=rs[0];let top=f.top,bot=f.bottom;for(const q of rs)if(q.top<f.bottom-2){top=Math.min(top,q.top);bot=Math.max(bot,q.bottom)}el.style.setProperty('--mid',((top+bot)/2-el.getBoundingClientRect().top).toFixed(1)+'px')}}catch(x){}}
+  if(ln.text&&tx.querySelector('m-x')){const r=document.createRange();const[a,ao]=pos(tx,0),[b,bo]=pos(tx,ln.text.length);try{r.setStart(a,ao);r.setEnd(b,bo);const rs=[...r.getClientRects(),...[...tx.querySelectorAll('m-x')].map(m=>m.getBoundingClientRect())].filter(q=>q.height>0).sort((a,b)=>a.top-b.top);if(rs.length){const f=rs[0];let top=f.top,bot=f.bottom;for(const q of rs)if(q.top<f.bottom-2){top=Math.min(top,q.top);bot=Math.max(bot,q.bottom)}el.style.setProperty('--mid',((top+bot)/2-el.getBoundingClientRect().top).toFixed(1)+'px')}}catch(x){}}
   else el.style.removeProperty('--mid');
   const have=new Map([...memo.children].map(n=>[n.dataset.mid,n]));
   const items=[];
@@ -560,16 +546,16 @@ function layoutTbl(el,ln){const box=el.querySelector('.att'),tp=box&&box.querySe
 const cellSt=(a,r,c)=>(a.cs||{})[r+','+c]||[];
 function setCellSt(a,r,c,st){const o={...(a.cs||{})};if(st.length)o[r+','+c]=st;else delete o[r+','+c];if(Object.keys(o).length)a.cs=o;else delete a.cs}
 function fillCell(td,t,st){td.textContent='';if(!st.length){td.textContent=t;return}const arr=stArr(st,t.length);for(let i=0;i<t.length;){let j=i+1;while(j<t.length&&sameSt(arr[j],arr[i]))j++;const o=arr[i],x=t.slice(i,j);
-  if(o){const sp=document.createElement('span');if(o.b)sp.dataset.b='1';if(o.c)sp.dataset.c=o.c;if(o.z)sp.dataset.z=o.z;sp.textContent=x;td.appendChild(sp)}else td.appendChild(document.createTextNode(x));i=j}}
+  if(o){const sp=document.createElement('span');if(o.b)sp.dataset.b='1';if(o.c)sp.dataset.c=o.c;sp.textContent=x;td.appendChild(sp)}else td.appendChild(document.createTextNode(x));i=j}}
 /* the cells a style button acts on: a selected block of cells, or the cell being edited */
 function cellTargets(){const ae=document.activeElement;if(!ae||!ae.closest)return null;const w=ae.closest('.tw');if(!w)return null;if(ae===w){const t=[...w.querySelectorAll('td.sel')];return t.length?t:null}const td=ae.closest('td');return td?[td]:null}
 function styleCells(tds,key,val){const el=tds[0].closest('.ln'),ln=lineById(el.dataset.id),a=ln.att,one=document.activeElement===tds[0]?sel(tds[0]):null;
   let segs=tds.map(td=>{const r=td.parentNode.rowIndex,c=td.cellIndex,t=a.rows[r][c];let s=0,e=t.length;if(one){[s,e]=one;if(e<=s){const w=wordAt(t,s);if(!w)return null;[s,e]=w}}return{td,r,c,t,s,e:Math.min(e,t.length),arr:stArr(cellSt(a,r,c),t.length)}}).filter(q=>q&&q.e>q.s);if(!segs.length)return;
   if(key==='b')val=segs.every(q=>q.arr.slice(q.s,q.e).every(o=>o&&o.b))?0:1;snap();
-  for(const q of segs){for(let i=q.s;i<q.e;i++){const o=q.arr[i]||{};q.arr[i]=clean(key==='zs'?{...o,z:ZORD[Math.max(0,Math.min(ZORD.length-1,ZORD.indexOf(o.z||'')+val))]}:{...o,[key]:val})}const st=toRuns(q.arr);setCellSt(a,q.r,q.c,st);fillCell(q.td,q.t,st)}
+  for(const q of segs){for(let i=q.s;i<q.e;i++){const o=q.arr[i]||{};q.arr[i]=clean({...o,[key]:val})}const st=toRuns(q.arr);setCellSt(a,q.r,q.c,st);fillCell(q.td,q.t,st)}
   if(one){const td=tds[0],[x,xo]=pos(td,one[0]),[y,yo]=pos(td,one[1]),r=document.createRange();r.setStart(x,xo);r.setEnd(y,yo);const g=getSelection();g.removeAllRanges();g.addRange(r)}
   layoutLine(el,ln);persist();refreshPreview()}
-function cellKey(e){if(!(e.ctrlKey||e.metaKey)||e.altKey)return false;const k=e.code==='KeyB'&&!e.shiftKey?['b']:e.code==='BracketRight'?['zs',1]:e.code==='BracketLeft'?['zs',-1]:null;if(!k)return false;e.preventDefault();const t=cellTargets();if(t)styleCells(t,...k);return true}
+function cellKey(e){if(!(e.ctrlKey||e.metaKey)||e.altKey)return false;const k=e.code==='KeyB'&&!e.shiftKey?['b']:null;if(!k)return false;e.preventDefault();const t=cellTargets();if(t)styleCells(t,...k);return true}
 function cellSet(a,r,c,nt,td){const ot=a.rows[r][c];if(nt===ot)return;a.rows[r][c]=nt;if(a.cs)setCellSt(a,r,c,td?readSt(td,nt.length):[]);if(!a.cm||!a.cm.length)return;
   let p=0;while(p<ot.length&&p<nt.length&&ot[p]===nt[p])p++;let so=ot.length,sn=nt.length;while(so>p&&sn>p&&ot[so-1]===nt[sn-1]){so--;sn--}
   const o={text:nt,memos:a.cm.filter(m=>m.r===r&&m.c===c)};remap(o,p,so,sn);a.cm=[...a.cm.filter(m=>m.r!==r||m.c!==c),...o.memos]}
@@ -631,6 +617,7 @@ function onInput(id){
 }
 function onKey(e){
   if(e.target.closest&&e.target.closest('.note,.att'))return;
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.code==='KeyA'){const g=getSelection(),f=g.focusNode,k=f&&(f.nodeType===1?f:f.parentElement),nt=k&&k.closest('.note');if(nt&&nt.textContent&&g.toString()!==nt.textContent){e.preventDefault();g.selectAllChildren(nt);return}e.preventDefault();selAll();return}
   const R=selRange();if(!R)return;const mod=e.ctrlKey||e.metaKey;
   if(e.isComposing||e.keyCode===229){
     if(!R.clean&&!e.isComposing){deleteSel(R);return}
@@ -639,11 +626,9 @@ function onKey(e){
     return;
   }
   if(e.key==='Tab'){e.preventDefault();indentRange(R,e.shiftKey?-1:1);return}
-  if(mod&&!e.altKey&&!e.shiftKey&&e.code==='KeyA'){e.preventDefault();selAll();return}
   if(e.shiftKey&&!mod&&!e.altKey&&/^Arrow/.test(e.key)){if(shiftArrow(e.key))e.preventDefault();return}
   if(e.altKey&&!mod&&e.code==='Equal'){e.preventDefault();openMath();return}
   if(mod&&!e.altKey&&!e.shiftKey&&e.code==='KeyB'){e.preventDefault();applyStyle('b');return}
-  if(mod&&!e.altKey&&(e.code==='BracketLeft'||e.code==='BracketRight')){e.preventDefault();applyStyle('zs',e.code==='BracketRight'?1:-1);return}
   if(mod&&(e.code==='KeyI'||e.code==='KeyU')){e.preventDefault();return}
   if(mod&&e.code==='Period'){e.preventDefault();cycleRange(R);return}
   if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)return;if(pending&&pending.id===R.a.id){pending=null}if(!R.collapsed){deleteSel(R)}const r2=selRange();doKey({key:'Enter',page:mod,id:r2?r2.a.id:R.a.id});return}
@@ -928,13 +913,12 @@ function buildAtt(ln){const id=ln.id,a=ln.att,box=document.createElement('div');
   box.append(wrap,ac);return box}
 
 /* ---------- pages ---------- */
-const IND_OPTS=[[24,'좁게'],[36,'보통'],[48,'넓게'],[60,'아주 넓게']],DS_OPTS=[[0,'줄이지 않음'],[.06,'조금'],[.1,'많이']];
-function buildIndSel(){const a=$('#inSel'),b=$('#dsSel');a.textContent='';b.textContent='';
+const IND_OPTS=[[24,'좁게'],[36,'보통'],[48,'넓게'],[60,'아주 넓게']];
+function buildIndSel(){const a=$('#inSel');a.textContent='';
   IND_OPTS.forEach(([v,n])=>{const o=document.createElement('option');o.value=String(v);o.textContent=T(n)+' '+v+'px';a.appendChild(o)});
-  DS_OPTS.forEach(([v,n])=>{const o=document.createElement('option');o.value=String(v);o.textContent=T(n);b.appendChild(o)});
-  a.value=String(IND);b.value=String(store.ds==null?.06:store.ds)}
+  a.value=String(IND);$('#dsSel').value=String(SR())}
 $('#inSel').addEventListener('change',e=>{store.ind=+e.target.value;IND=store.ind;saveNow();render(null)});
-$('#dsSel').addEventListener('change',e=>{store.ds=+e.target.value;saveNow();render(null)});
+$('#dsSel').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>0){store.sr=Math.max(70,Math.min(100,v));delete store.ds}e.target.value=String(SR());saveNow();render(null)});
 let pgI=0,pgSnap=0,pgRaf=0,pgWheel=0;
 const pgGap=()=>parseFloat(getComputedStyle(ED()).columnGap)||48;
 const pgStep=()=>ED().clientWidth+pgGap();
@@ -1456,12 +1440,11 @@ addEventListener('keydown',e=>{
 
 /* ---------- toolbar ---------- */
 $('#tools').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
-function menus(open){['color','size'].forEach(k=>{const m=$(k==='color'?'#mColor':'#mSize'),bt=$('#tools [data-a="'+k+'"]');const on=open===k&&m.hidden;m.hidden=!on;bt.setAttribute('aria-expanded',on)})}
+function menus(open){['color'].forEach(k=>{const m=$('#mColor'),bt=$('#tools [data-a="'+k+'"]');const on=open===k&&m.hidden;m.hidden=!on;bt.setAttribute('aria-expanded',on)})}
 function fillMenus(){
   buildMenus()}
-function buildMenus(){$('#mColor').textContent='';$('#mSize').textContent='';
-  const mc=$('#mColor');COLORS.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.dataset.a='setc';b.dataset.v=v;if(v)b.dataset.c=v;const sw=document.createElement('span');sw.className='sw';if(!v)sw.style.background='var(--ink)';b.append(sw,document.createTextNode(T(n)));mc.appendChild(b)});
-  const ms=$('#mSize');SIZES.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.dataset.a='setz';b.dataset.v=v;const t=document.createElement('span');t.textContent=T(n);t.style.fontSize=(ZEM[v]||1)+'em';b.append(t);ms.appendChild(b)})}
+function buildMenus(){$('#mColor').textContent='';
+  const mc=$('#mColor');COLORS.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.dataset.a='setc';b.dataset.v=v;if(v)b.dataset.c=v;const sw=document.createElement('span');sw.className='sw';if(!v)sw.style.background='var(--ink)';b.append(sw,document.createTextNode(T(n)));mc.appendChild(b)});}
 fillMenus();
 function alignRange(R){L().slice(R.ia,R.ib+1).forEach(syncLine);const lab=L().slice(R.ia,R.ib+1).filter(l=>ALRE.test(l.text));
   if(!lab.length){toast(T("맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요."));return}
@@ -1473,7 +1456,6 @@ if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListen
 function applyFs(){$('#ed').style.setProperty('--fs',FS()+'px');$('#fsSel').value=String(FS());applyPw();try{updSz()}catch(e){}}
 (()=>{const sl=$('#fsSel');FSS.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=v+'px';sl.appendChild(o)});sl.addEventListener('change',()=>{let v=parseFloat(sl.value);if(!(v>0)){sl.value=String(FS());return}v=Math.max(8,Math.min(60,Math.round(v*2)/2));store.fs=v;applyFs();layoutAll();saveNow()})})();
 function zoom(dir){store.fs=Math.max(8,Math.min(60,FS()+dir));applyFs();layoutAll();saveNow()}
-const ZORD=['xs','s','','l','xl','xxl'];
 function applyStyle(key,val){
   let R=selRange();
   if(!R){const id=lastFocus&&lineById(lastFocus)?lastFocus:L()[0].id;const t=txOf(id);if(t)setCaret(t,lineById(id).text.length);return}
@@ -1484,31 +1466,25 @@ function applyStyle(key,val){
   const arrs=segs.map(([ln])=>stArr(ln.st,ln.text.length));
   if(key==='b')val=segs.every(([ln,s,e],k)=>arrs[k].slice(s,e).every(o=>o&&o.b))?0:1;
   snap();
-  segs.forEach(([ln,s,e],k)=>{const arr=arrs[k];for(let i=s;i<e;i++){const o=arr[i]||{};if(key==='zs'){const z=ZORD[Math.max(0,Math.min(ZORD.length-1,ZORD.indexOf(o.z||'')+val))];arr[i]=clean({...o,z})}else arr[i]=clean({...o,[key]:val})}ln.st=toRuns(arr);const el=elById(ln.id);if(el){fillTx(el.querySelector('.tx'),ln);layoutLine(el,ln)}});
-  tb.forEach(ln=>restyleTbl(ln,o=>key==='zs'?{...o,z:ZORD[Math.max(0,Math.min(ZORD.length-1,ZORD.indexOf(o.z||'')+val))]}:{...o,[key]:val}));
+  segs.forEach(([ln,s,e],k)=>{const arr=arrs[k];for(let i=s;i<e;i++){const o=arr[i]||{};arr[i]=clean({...o,[key]:val})}ln.st=toRuns(arr);const el=elById(ln.id);if(el){fillTx(el.querySelector('.tx'),ln);layoutLine(el,ln)}});
+  tb.forEach(ln=>restyleTbl(ln,o=>({...o,[key]:val})));
   if(R.collapsed)setCaret(txOf(R.a.id),R.a.o);else setSel(R.a,R.b);
   persist();refreshPreview();
 }
 function restyleTbl(ln,f){const a=ln.att,el=elById(ln.id);a.rows.forEach((q,r)=>q.forEach((t,c)=>{if(!t)return;const st=toRuns(stArr(cellSt(a,r,c),t.length).map(o=>clean(f(o||{}))));setCellSt(a,r,c,st);const tr=el&&el.querySelectorAll('.att tr')[r];if(tr)fillCell(tr.children[c],t,st)}));if(el)layoutLine(el,ln)}
-/* back to the automatic size: the selected text, or the whole note when nothing is selected */
-function resetSize(){menus(null);const t=cellTargets(),q=t&&document.activeElement===t[0]?sel(t[0]):null;if(t&&(!q||q[1]>q[0])){styleCells(t,'z','');return}
-  const R=t?null:selRange();if(R&&!R.collapsed){applyStyle('z','');return}
-  const ls=L();ls.forEach(syncLine);const has=st=>(st||[]).some(x=>x.z);if(!ls.some(l=>has(l.st)||l.att&&Object.values(l.att.cs||{}).some(has))){toast(T('따로 정한 글자 크기가 없습니다.'));return}
-  snap();const off=o=>({...o,z:''});ls.forEach(ln=>{if(has(ln.st))ln.st=toRuns(stArr(ln.st,ln.text.length).map(o=>clean(off(o||{}))));if(ln.att&&ln.att.t==='tbl')restyleTbl(ln,off)});
-  const id=R?R.a.id:lastFocus&&lineById(lastFocus)?lastFocus:ls[0].id;render({id,off:R?R.a.o:lineById(id).text.length});persist();refreshPreview();toast(T('노트 전체의 글자 크기를 초기화했습니다. 되돌리기로 취소할 수 있습니다.'))}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyA'||e.defaultPrevented)return;const t=document.activeElement;if(t&&t!==document.body&&!(t.closest&&t.closest('#tools')))return;e.preventDefault();selAll()});
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.dd'))menus(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menus(null)});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='undo')return undo(false);
   if(a==='ink')return inkOpen();if(a==='imgclip')return imgClip();if(a==='imgfile'){imgTarget=targetLine();return $('#imgFile').click()}if(a==='tbl')return insTbl();
-  if(a==='color'||a==='size')return menus(a);if(a==='zreset')return resetSize();
+  if(a==='color')return menus(a);
   if(a==='memo'){const td=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.att td');if(td){cellMemo(td);return}}
-  {const k={bold:['b'],zin:['zs',1],zout:['zs',-1],setc:['c',b.dataset.v],setz:['z',b.dataset.v]}[a],t=k&&cellTargets();if(t){menus(null);styleCells(t,...k);return}}
+  {const k={bold:['b'],setc:['c',b.dataset.v]}[a],t=k&&cellTargets();if(t){menus(null);styleCells(t,...k);return}}
   let R=selRange();
-  if(!R){const id=lastFocus&&lineById(lastFocus)?lastFocus:L()[0].id;setCaret(txOf(id),lineById(id).text.length);if(a==='setc'||a==='setz')menus(null);return}
+  if(!R){const id=lastFocus&&lineById(lastFocus)?lastFocus:L()[0].id;setCaret(txOf(id),lineById(id).text.length);if(a==='setc')menus(null);return}
   if(a==='bullet'||a==='pipe'||a==='text')setKindRange(R,a);else if(a==='in'||a==='out')indentRange(R,a==='in'?1:-1);else if(a==='memo')memoHere();else if(a==='align')alignRange(R);else if(a==='math')openMath();
-  else if(a==='bold')applyStyle('b');else if(a==='zin'||a==='zout')applyStyle('zs',a==='zin'?1:-1);
-  else if(a==='setc'){menus(null);applyStyle('c',b.dataset.v)}else if(a==='setz'){menus(null);applyStyle('z',b.dataset.v)}});
+  else if(a==='bold')applyStyle('b');
+  else if(a==='setc'){menus(null);applyStyle('c',b.dataset.v)}});
 
 /* ---------- backup ---------- */
 $('#bkOut').addEventListener('click',async()=>{L().forEach(syncLine);saveNow();const data=JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store:storeObj()},null,1);
