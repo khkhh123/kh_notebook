@@ -43,12 +43,15 @@ main>*{flex:none}
 #tools button{font-size:14px}
 #ed{position:relative;--fs:16px;--mid:calc(var(--fs) * .8125);font-size:var(--fs);column-count:1;column-gap:48px;column-fill:auto;overflow:hidden;height:70vh}
 .ln.pb{break-before:column}
-/* a line with .cols lays its sub-items out in columns: .cg holds the outer guides, .cc is the column box */
+/* a line with .cols has its sub-items in separate panes side by side; a sub-item with .cb starts the next pane.
+   .cg holds the outer guides, .cc is the row of panes */
 .cg{position:relative}
 .cg>.gut{position:absolute;left:0;top:0;bottom:0;width:0}
-.cc{column-gap:26px;column-rule:1px solid var(--rule);column-fill:balance}
+.cc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:2px 0 6px}
+.pane{min-width:0;padding-right:12px;cursor:text}
+.pane+.pane{border-left:1px solid var(--rule);padding-left:12px}
+.pane .ln.pb{break-before:auto}
 .cc .gut{pointer-events:none}
-.cc .ln.par{break-after:avoid}
 .ln{break-inside:avoid;display:flex;position:relative;--lf:calc(var(--fs) * var(--k,1));--mid:calc(var(--lf) * var(--lh,1.625) / 2);font-size:var(--lf)}
 #ed,#title{font-family:var(--ff)}
 #ffz,#lhz,#inz,#dsz{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
@@ -241,7 +244,7 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
     <span class="sep"></span>
     <button data-a="bold" title="Ctrl+B"><b>B</b> 굵게</button>
     <div class="dd"><button data-a="color" aria-haspopup="true" aria-expanded="false">글자 색 ▾</button><div class="menu" id="mColor" hidden></div></div>
-    <div class="dd"><button data-a="cols" aria-haspopup="true" aria-expanded="false" title="커서가 있는 불렛의 하위 항목을 여러 단으로 나눕니다.">다단 ▾</button><div class="menu" id="mCols" hidden></div></div>
+    <div class="dd"><button data-a="cols" aria-haspopup="true" aria-expanded="false" title="커서가 있는 불렛 아래를 나란한 구획으로 나눕니다. 구획마다 따로 씁니다. Ctrl+Enter: 다음 구획으로">다단 ▾</button><div class="menu" id="mCols" hidden></div></div>
     <span class="sep"></span>
     <button data-a="undo" title="Ctrl+Z">되돌리기</button>
   </div>
@@ -290,7 +293,7 @@ let IND=36;const BASE=24,KEY='gaejo-memo-v1',ARM=16,GAP=4,PAD=10,MID=13;
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- language ---------- */
-const EN={"다단 ▾": "Columns ▾", "커서가 있는 불렛의 하위 항목을 여러 단으로 나눕니다.": "Lay out the sub-items of the bullet under the cursor in columns.", "1단": "1 column", "2단": "2 columns", "3단": "3 columns", "하위 항목이 있는 불렛에 커서를 두고 눌러 주세요.": "Put the cursor on a bullet that has sub-items.", "한 단계 들어갈 때마다 바로 위 단계의 몇 %로 쓸지 정합니다.": "Each deeper level is this percentage of the level above it.", "하위 글자 비율": "Sub-item text ratio", "필기 진단 저장": "Save handwriting log", "마지막 필기와 인식 후보를 파일로 저장합니다. 고칠 때 쓰는 자료입니다.": "Save the last handwriting and its recognition candidates to a file, for troubleshooting.", "✎ 필기 입력": "✎ Handwriting", "펜으로 쓴 필기를 불렛, 파이프, 어절 메모로 바꿉니다. (Claude 사용)": "Turn pen handwriting into bullets, pipes and word memos (uses Claude)", "들여쓰기": "Indent", "하위 글자": "Sub-item text", "줄이지 않음": "No shrink", "조금": "Slight", "많이": "More", "가운데 정렬": "Center", "▣ 그림 붙이기": "▣ Paste image", "▣ 그림 파일": "▣ Image file", "▦ 표": "▦ Table", "복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.": "Insert the image you copied. Ctrl+V in the text works too.", "그림 파일을 골라 넣습니다.": "Pick an image file to insert.", "빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.": "Insert an empty table. Tables copied from Excel or the web become tables with Ctrl+V.", "원래 크기": "Original size", "행+": "Row +", "열+": "Col +", "행−": "Row −", "열−": "Col −", "머리행": "Header row", "(그림을 찾을 수 없습니다)": "(Image not found)", "그림을 읽지 못했습니다.": "Couldn't read the image.", "저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.": "Storage is full. Save a backup, then shrink or remove some images.", "클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.": "No image on the clipboard. Copy one and press again, or press Ctrl+V in the text.", "클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.": "Couldn't read the clipboard. Click in the text and press Ctrl+V, or use the image file button.", " 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.": " Images can't go in as Notion text, so they were left out. Send as app view.", " 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.": " Images are not copied. Send as app view instead.", "정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
+const EN={"다단 ▾": "Columns ▾", "커서가 있는 불렛 아래를 나란한 구획으로 나눕니다. 구획마다 따로 씁니다. Ctrl+Enter: 다음 구획으로": "Split the space under the current bullet into panes side by side, each written on its own. Ctrl+Enter: next pane", "1단": "1 column", "2단": "2 columns", "3단": "3 columns", "한 단계 들어갈 때마다 바로 위 단계의 몇 %로 쓸지 정합니다.": "Each deeper level is this percentage of the level above it.", "하위 글자 비율": "Sub-item text ratio", "필기 진단 저장": "Save handwriting log", "마지막 필기와 인식 후보를 파일로 저장합니다. 고칠 때 쓰는 자료입니다.": "Save the last handwriting and its recognition candidates to a file, for troubleshooting.", "✎ 필기 입력": "✎ Handwriting", "펜으로 쓴 필기를 불렛, 파이프, 어절 메모로 바꿉니다. (Claude 사용)": "Turn pen handwriting into bullets, pipes and word memos (uses Claude)", "들여쓰기": "Indent", "하위 글자": "Sub-item text", "줄이지 않음": "No shrink", "조금": "Slight", "많이": "More", "가운데 정렬": "Center", "▣ 그림 붙이기": "▣ Paste image", "▣ 그림 파일": "▣ Image file", "▦ 표": "▦ Table", "복사해 둔 그림을 넣습니다. 본문에서 Ctrl+V 로 붙여넣어도 됩니다.": "Insert the image you copied. Ctrl+V in the text works too.", "그림 파일을 골라 넣습니다.": "Pick an image file to insert.", "빈 표를 넣습니다. 엑셀이나 웹의 표는 복사해서 본문에 Ctrl+V 하면 표가 됩니다.": "Insert an empty table. Tables copied from Excel or the web become tables with Ctrl+V.", "원래 크기": "Original size", "행+": "Row +", "열+": "Col +", "행−": "Row −", "열−": "Col −", "머리행": "Header row", "(그림을 찾을 수 없습니다)": "(Image not found)", "그림을 읽지 못했습니다.": "Couldn't read the image.", "저장 공간이 가득 찼습니다. 백업 저장을 한 뒤 그림을 줄이거나 지워 주세요.": "Storage is full. Save a backup, then shrink or remove some images.", "클립보드에 그림이 없습니다. 그림을 복사한 뒤 다시 누르거나, 본문에서 Ctrl+V 하세요.": "No image on the clipboard. Copy one and press again, or press Ctrl+V in the text.", "클립보드를 읽지 못했습니다. 본문을 클릭하고 Ctrl+V 로 붙여넣거나 그림 파일 버튼을 쓰세요.": "Couldn't read the clipboard. Click in the text and press Ctrl+V, or use the image file button.", " 그림은 노션 글로 넣을 수 없어 빠졌습니다. 앱 화면 방식으로 보내 주세요.": " Images can't go in as Notion text, so they were left out. Send as app view.", " 그림은 복사되지 않습니다. 앱 화면 방식으로 보내 주세요.": " Images are not copied. Send as app view instead.", "정리 고르기": "Choose a note", "새 정리": "New note", "삭제": "Delete", "정말 삭제": "Really delete?", "모든 정리를 파일 하나로 저장": "Save all notes into one file", "백업 저장": "Save backup", "백업 파일에서 정리 불러오기": "Load notes from a backup file", "백업 불러오기": "Load backup", "화면 글자": "Screen text", "글꼴": "Font", ": 맞춤": ": Align", "여러 줄을 잡고 누르면 '항목: 설명'의 설명 시작을 맞춥니다. 다시 누르면 풉니다.": "Select several lines and press to line up the text after 'label:'. Press again to undo it.", "맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요.": "Nothing to line up. Select several lines written like 'label: text' and press again.", "넣는 방식": "Put in as", "앱 화면 그대로": "App view as is", "노션 글": "Notion text", "둘 다": "Both", "화면 그림을 만드는 중입니다.": "Making the app view.", "앱 화면을 노션에 올리지 못했습니다. 넣는 방식을 노션 글로 바꿔 보내 주세요.": "Couldn't upload the app view to Notion. Switch to Notion text and send again.", "정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.": "This note is too long for the app view. Please send it as Notion text.", "앱 화면 그대로: 화살표와 수도관이 지금 모양대로 보이는 칸(임베드)으로 들어갑니다. 노션에서 검색되거나 고쳐지지는 않습니다. 칸 높이는 노션에서 아래 모서리를 끌어 맞추면 됩니다.": "App view as is: goes in as an embedded block that looks exactly like the app. It can't be searched or edited in Notion. Drag its bottom edge in Notion to adjust the height.", "줄 간격": "Line spacing", "좁게": "Tight", "조금 좁게": "Snug", "조금 넓게": "Relaxed", "넓게": "Loose", "아주 넓게": "Very loose", "본문 글꼴": "Font for your notes", "기본 (시스템 글꼴)": "Default (system font)", "본고딕 (Noto Sans KR)": "Noto Sans KR", "나눔고딕": "Nanum Gothic", "고운돋움": "Gowun Dodum", "본명조 (Noto Serif KR)": "Noto Serif KR (serif)", "나눔명조": "Nanum Myeongjo (serif)", "고운바탕": "Gowun Batang (serif)", "기본 + 영문 기울임 (Inter)": "Default + slanted Latin (Inter)", "기본 + 영문 기울임 (IBM Plex Sans)": "Default + slanted Latin (IBM Plex Sans)", "기본 + 영문 기울임 (Source Serif)": "Default + slanted Latin (Source Serif)", "화면 전체 글자 크기": "Text size for the whole screen", "노션으로 보내기": "Send to Notion", "논문 제목이나 정리 제목": "Paper title or note title", "예시 정리입니다. 지우고 쓰거나 새 정리를 만들어 쓰면 됩니다.": "This is an example note. Clear it and write, or start a new note.", "• 불렛": "• Bullet", "├ 수도관": "├ Pipe", "글": "Text", "← 내어쓰기": "← Outdent", "들여쓰기 →": "Indent →", "Ctrl+M 또는 Alt+클릭": "Ctrl+M or Alt+click", "ㄴ 어절 메모": "ㄴ Word memo", "∑ 수식": "∑ Equation", "굵게": "Bold", "글자 색 ▾": "Color ▾", "되돌리기": "Undo", "수식 입력": "Equation input", "수식": "Equation", "LaTeX 그대로": "Raw LaTeX", "예: (a+b)/2   x^2   x_i   sqrt(x)   \\alpha": "e.g. (a+b)/2   x^2   x_i   sqrt(x)   \\alpha", "/ 분수, ^ 위첨자, _ 아래첨자, sqrt( ) 루트, \\alpha 같은 LaTeX 명령도 됩니다. Enter 넣기, Esc 취소.": "/ fraction, ^ superscript, _ subscript, sqrt( ) root. LaTeX commands such as \\alpha work too. Enter inserts, Esc cancels.", "넣기": "Insert", "취소": "Cancel", "수식 지우기": "Remove equation", "여기에 미리 보입니다": "Preview appears here", "눌러서 수식 고치기": "Click to edit the equation", "닫기": "Close", "보낼 노션 DB가 없습니다.": "No Notion database connected.", "DB 바꾸기": "Change DB", "DB 연결": "Connect DB", "노션 데이터베이스 링크를 붙여넣기": "Paste a Notion database link", "연결": "Connect", "노션에서 데이터베이스를 열고 공유 메뉴의 링크 복사로 얻은 주소를 넣으세요. 제목 칸은 꼭 있어야 하고, \"연번\" 숫자 칸과 \"정리 완료\" 체크 칸은 있으면 씁니다.": "Open the database in Notion and paste the link from Share > Copy link. It needs a title property. A number property (e.g. \"No.\") and a checkbox (e.g. \"Done\") are used if present.", "노션 연결을 확인하는 중입니다.": "Checking the Notion connection.", "연번이나 제목으로 찾기": "Search by number or title", "논문 찾기": "Find a paper", "보낼 논문을 고르세요.": "Pick the page to send to.", "내 정리 칸에 넣기": "Put in My notes", "노션용 복사": "Copy for Notion", "이 페이지의 내 정리 칸에 이미 내용이 있습니다.": "My notes on this page already has content.", "뒤에 덧붙이기": "Add after it", "지우고 바꾸기": "Replace it", "페이지의 \"# 내 정리\" 제목 아래, 구분선 위에 들어갑니다. 그 칸이 없으면 페이지 맨 끝에 새로 만듭니다. 그 밖의 내용은 건드리지 않습니다. 화살표 메모는 그 줄 아래 \"↳ 어절: 메모\" 줄로 들어갑니다.": "Notes go under the page's \"# My notes\" heading (or \"# 내 정리\"), above the divider. If there is no such section, one is added at the end of the page. Nothing else on the page is touched. Word memos go below their line as \"↳ word: memo\".", "노션에 들어갈 모양 보기": "Preview what goes to Notion", "여기에 쓰세요": "Write here", "기본": "Default", "빨강": "Red", "파랑": "Blue", "초록": "Green", "주황": "Orange", "보라": "Purple", "회색": "Gray", "아주 작게": "Tiny", "작게": "Small", "보통": "Normal", "크게": "Large", "더 크게": "Larger", "아주 크게": "Huge", "백업 파일을 저장했습니다.": "Backup file saved.", "백업 저장을 취소했습니다.": "Backup cancelled.", "이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.": "Files can't be saved here. Please open this in a computer browser.", "백업 파일을 저장하지 못했습니다.": "Couldn't save the backup file.", "파일로 저장하지 못했습니다.": "Couldn't save the file.", "이 파일은 kh_notebook 백업이 아닙니다.": "This file is not a kh_notebook backup.", "제목 없음": "Untitled", " · 노션 연결": " · Notion linked", "(아직 쓴 내용이 없습니다)": "(Nothing written yet)", "보낼 내용이 없습니다.": "Nothing to send.", "복사했습니다. 노션의 내 정리 칸에 붙여넣으면 불렛과 들여쓰기가 살아납니다.": "Copied. Paste it into your notes section in Notion and the bullets and indents stay.", "복사하지 못했습니다. 아래 미리보기를 직접 선택해 복사해 주세요.": "Couldn't copy. Please select the preview below and copy it yourself.", "노션 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.": "The Notion connection expired. Reconnect Notion under Connectors in claude.ai settings.", "노션이 연결되어 있지 않습니다. claude.ai 설정의 커넥터에서 Notion을 확인해 주세요. 그동안은 노션용 복사를 쓰면 됩니다.": "Notion is not connected. Check Notion under Connectors in claude.ai settings. Meanwhile you can use Copy for Notion.", "노션 사용 허락이 필요합니다. 버튼을 다시 누르면 허락을 묻는 창이 뜹니다.": "Notion access needs your permission. Press the button again to see the permission prompt.", "이 화면에서는 노션 사용이 꺼져 있습니다. 노션용 복사를 써 주세요.": "Notion is turned off here. Please use Copy for Notion.", "이 화면에서는 노션을 쓸 수 없습니다. 노션용 복사를 써 주세요.": "Notion can't be used here. Please use Copy for Notion.", "노션이 요청을 거절했습니다: ": "Notion refused the request: ", "노션이 제때 답하지 않았습니다. 들어갔을 수도 있으니 노션 페이지를 확인한 뒤 필요하면 다시 보내 주세요.": "Notion didn't answer in time. It may have gone in, so check the page before sending again.", "노션이 잠시 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.": "Notion isn't responding. Please try again shortly.", "노션과 연결하지 못했습니다": "Couldn't connect to Notion", ". 노션용 복사를 써 주세요.": ". Please use Copy for Notion.", "이 화면에서는 노션에 바로 보낼 수 없습니다. 노션용 복사로 복사한 뒤 내 정리 칸에 붙여넣어 주세요.": "Sending to Notion isn't available here. Use Copy for Notion and paste it into your notes section.", "먼저 보낼 노션 DB를 연결해 주세요.": "First connect the Notion database to send to.", "보낼 DB: ": "Database: ", "(이름 없는 DB)": "(Unnamed database)", "이 화면에서는 노션에 연결할 수 없습니다.": "Notion can't be connected here.", "노션 DB를 확인하는 중입니다.": "Checking the Notion database.", "이 링크에서 노션 데이터베이스를 찾지 못했습니다. 데이터베이스 자체의 링크인지 확인해 주세요.": "No Notion database was found at this link. Make sure it is the link of the database itself.", "목록을 불러오는 중입니다.": "Loading the list.", "(제목 없음)": "(Untitled)", "정리 완료": "Done", "보낼 곳: ": "Send to: ", " (마지막으로 보낸 때 ": " (last sent ", "보내지 않았습니다.": "Not sent.", "노션 페이지를 읽는 중입니다.": "Reading the Notion page.", "노션에 넣는 중입니다.": "Putting it into Notion.", "이 페이지에 내 정리 칸이 없어서 맨 끝에 새로 만들어 넣었습니다.": "This page had no notes section, so one was added at the end.", "내 정리 칸 아래 구분선(---)을 찾지 못했습니다.": "Couldn't find the divider (---) below the notes section.", "어떻게 넣을지 고르세요.": "Choose how to put it in.", "노션의 내 정리 칸에 넣었습니다.": "Added to the notes section in Notion."};
 let LANG=(()=>{try{const st=JSON.parse(localStorage.getItem('gaejo-memo-v1')||'null');if(st&&(st.lang==='en'||st.lang==='ko'))return st.lang;if(st&&Array.isArray(st.docs)&&st.docs.length)return /^ko/i.test(navigator.language||'')?'ko':'en'}catch(e){}return 'en'})();
 const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
 const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span>Image / table: <kbd>Ctrl+V</kbd> in the text (screenshots, Excel and web tables). In a table <kbd>Tab</kbd> next cell, <kbd>Enter</kbd> cell below</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> or mouse wheel: turn the page</span><span><kbd>Ctrl+Enter</kbd> continue on a new page</span><span><kbd>--&gt;</kbd> arrow →</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-23</span>";
@@ -436,18 +439,19 @@ function lin2tex(src){
 }
 
 /* ---------- guides ---------- */
-function guides(ls){const open=[];return ls.map((ln,i)=>{const d=ln.depth,pass=[];for(let k=0;k<d;k++)if(open[k])pass.push(k);let last=true;if(ln.kind==='pipe')for(let j=i+1;j<ls.length;j++){if(ls[j].depth<d)break;if(ls[j].depth===d){last=ls[j].kind!=='pipe';break}}open.length=d;open[d]=ln.kind==='pipe'&&!last;return{pass,last}})}
+function guides(ls){const open=[];return ls.map((ln,i)=>{const d=ln.depth,pass=[];for(let k=0;k<d;k++)if(open[k])pass.push(k);let last=true;if(ln.kind==='pipe')for(let j=i+1;j<ls.length;j++){if(ls[j].depth<d||ls[j].cb&&ls[j].depth===d)break;if(ls[j].depth===d){last=ls[j].kind!=='pipe';break}}open.length=d;open[d]=ln.kind==='pipe'&&!last;return{pass,last}})}
 function gi(cls,st){const i=document.createElement('i');i.className=cls;Object.assign(i.style,st);return i}
 
 /* ---------- render ---------- */
 function render(focus){
   fitTitle();
   const ed=$('#ed'),sl0=ed.scrollLeft;ed.textContent='';
-  const ls=L(),g=guides(ls);
+  const ls=L();paneFix(ls);const g=guides(ls);
+  const pane=cc=>{const p=document.createElement('div');p.className='pane';cc.appendChild(p);return p};
   const box=[{el:ed,d:-1,m:0}];
-  ls.forEach((ln,i)=>{while(box[box.length-1].d>=ln.depth)box.pop();const top=box[box.length-1],kid=i+1<ls.length&&ls[i+1].depth>ln.depth,el=lineEl(ln,g[i],i,top.m,top.d);if(kid)el.classList.add('par');top.el.appendChild(el);
-    if(ln.cols>1&&kid){const m=BASE+8+ln.depth*IND,cg=document.createElement('div'),cc=document.createElement('div'),gu=document.createElement('div');cg.className='cg';cc.className='cc';gu.className='gut';gu.contentEditable='false';cc.style.columnCount=ln.cols;cg.style.paddingLeft=m-top.m+'px';
-      g[i+1].pass.filter(k=>k>top.d&&k<=ln.depth).forEach(k=>gu.appendChild(gi('v',{left:cxOf(k)-top.m+'px',top:0,bottom:0})));cg.append(gu,cc);top.el.appendChild(cg);box.push({el:cc,d:ln.depth,m})}});ed.scrollLeft=sl0;
+  ls.forEach((ln,i)=>{while(box[box.length-1].d>=ln.depth)box.pop();const top=box[box.length-1],kid=i+1<ls.length&&ls[i+1].depth>ln.depth;if(ln.cb&&top.cc)top.el=pane(top.cc);top.el.appendChild(lineEl(ln,g[i],i,top.m,top.d));
+    if(ln.cols>1&&kid){const m=BASE+8+ln.depth*IND,cg=document.createElement('div'),cc=document.createElement('div'),gu=document.createElement('div');cg.className='cg';cc.className='cc';gu.className='gut';gu.contentEditable='false';cg.style.paddingLeft=m-top.m+'px';
+      g[i+1].pass.filter(k=>k>top.d&&k<=ln.depth).forEach(k=>gu.appendChild(gi('v',{left:cxOf(k)-top.m+'px',top:0,bottom:0})));cg.append(gu,cc);top.el.appendChild(cg);box.push({el:pane(cc),cc,d:ln.depth,m})}});ed.scrollLeft=sl0;
   layoutAll();
   if(focus&&focus.sel){const[a,b]=focus.sel;if(lineById(a.id)&&lineById(b.id))setSel(a,b)}
   else if(focus){const el=elById(focus.id);if(el){setCaret(el.querySelector('.tx'),Math.min(focus.off,lineById(focus.id).text.length));el.scrollIntoView({block:'nearest'})}}
@@ -688,7 +692,7 @@ function deleteSel(R){
     const arrA=stArr(A.st,A.text.length).slice(0,ao),arrB=stArr(B.st,B.text.length).slice(bo);
     A.memos=A.memos.filter(m=>m.s<ao).map(m=>({...m,e:Math.min(m.e,ao)}));
     A.memos.push(...B.memos.filter(m=>m.s>=bo).map(m=>({...m,s:m.s-bo+ao,e:m.e-bo+ao})));
-    A.text=A.text.slice(0,ao)+B.text.slice(bo);A.st=toRuns([...arrA,...arrB]);if(B.att&&!A.att)A.att=B.att;
+    A.text=A.text.slice(0,ao)+B.text.slice(bo);A.st=toRuns([...arrA,...arrB]);if(B.att&&!A.att)A.att=B.att;colsTo(B,A);
     ls.splice(R.ia+1,R.ib-R.ia);
   }
   render({id:A.id,off:ao});
@@ -700,7 +704,7 @@ function indentRange(R,dir){
   ls.slice(R.ia,R.ib+1).forEach(syncLine);const j=sub(R.ib);const grp=ls.slice(R.ia,j);
   if(dir>0&&(R.ia===0||grp[0].depth>ls[R.ia-1].depth))return;
   if(dir<0&&grp.some(l=>l.depth===0))return;
-  snap();grp.forEach(l=>l.depth+=dir);render({sel:[R.a,R.b]});
+  snap();if(!shiftDepth(ls,R.ia,j,dir)){hist.pop();return}render({sel:[R.a,R.b]});
 }
 function cycleRange(R){const ls=L(),f=ls[R.ia];const k={bullet:'pipe',pipe:'text',text:'bullet'}[f.kind];setKindRange(R,k)}
 function setKindRange(R,k){const ls=L(),lines=ls.slice(R.ia,R.ib+1);lines.forEach(syncLine);if(lines.every(l=>l.kind===k))return;snap();lines.forEach(l=>l.kind=k);render({sel:[R.a,R.b]})}
@@ -727,6 +731,7 @@ function hostEvents(){
   ed.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
   ed.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f){const ln=e.target.closest&&e.target.closest('.ln');ingestImage(f,ln?ln.dataset.id:null)}});
   ed.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('m-x');if(!h||!ED().contains(h))return;e.preventDefault();const tx=h.closest('.tx'),id=tx.closest('.ln').dataset.id;const p=document.createRange();p.selectNodeContents(tx);p.setEndBefore(h);const s0=p.toString().length;openMath({id,s:s0,e:s0+h.textContent.length,el:h})});
+  ed.addEventListener('mousedown',e=>{if(e.button||!e.target.classList.contains('pane'))return;const z=[...e.target.querySelectorAll('.ln')].pop();if(!z)return;e.preventDefault();const t=z.querySelector('.tx');setCaret(t,t.textContent.length)});
   ed.addEventListener('mousedown',e=>{if(!e.altKey)return;const tx=e.target.closest&&e.target.closest('.tx');if(!tx)return;e.preventDefault();const o=offAt(tx,e.clientX,e.clientY);if(o!=null)addMemo(tx.closest('.ln').dataset.id,o,o)});
   document.addEventListener('selectionchange',()=>{
     const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);if(!ED().contains(r.startContainer)||inNote(r.startContainer))return;
@@ -737,12 +742,27 @@ function hostEvents(){
 }
 function doKey(k){const ln=lineById(k.id);if(!ln)return;syncLine(ln);const el=elById(k.id);const sc=el?sel(el.querySelector('.tx')):null;const off=sc?sc[1]:ln.text.length;
   if(k.key==='Enter'){if(k.page)pageBreak(ln,off);else enter(ln,off)}else if(k.key==='Tab')indent(ln,k.shift?-1:1,off)}
+/* ---------- panes ---------- */
+const colsTo=(a,b)=>{if(a.cols&&b.depth===a.depth){b.cols=a.cols;delete a.cols}};
+const ownerIx=(ls,i)=>{const d=ls[i].depth;while(--i>=0)if(ls[i].depth<d)return i;return -1};
+/* the innermost pane a line sits in: owner index, end of the block, and where the next pane starts (or -1) */
+function paneOf(ls,i){let o=ownerIx(ls,i);while(o>=0&&!(ls[o].cols>1))o=ownerIx(ls,o);if(o<0)return null;let e=o+1,nx=-1,st=o+1;while(e<ls.length&&ls[e].depth>ls[o].depth){if(ls[e].cb&&ls[e].depth===ls[o].depth+1){if(e<=i)st=e;else if(nx<0)nx=e}e++}return{o,e,nx,st}}
+/* drop marks that no longer belong to a pane, and let the number of panes follow the marks */
+function paneFix(ls){const n=new Map();ls.forEach((l,i)=>{if(!l.cb)return;const o=ownerIx(ls,i);if(o<0||o===i-1||!(ls[o].cols>1)||l.depth!==ls[o].depth+1)delete l.cb;else n.set(o,(n.get(o)||0)+1)});ls.forEach((l,i)=>{if(!l.cols)return;const c=(n.get(i)||0)+1;if(c>1)l.cols=c;else delete l.cols})}
+const paneSig=ls=>ls.map((l,i)=>{if(!l.cb)return'';const o=ownerIx(ls,i);return l.id+(o>=0&&ls[o].cols>1&&ls[o].depth===l.depth-1?ls[o].id:'!')}).join();
+/* move lines a..b-1 one level; refused when that would tear a pane out of its bullet */
+function shiftDepth(ls,a,b,dir){const q=paneSig(ls);for(let k=a;k<b;k++)ls[k].depth+=dir;if(paneSig(ls)===q)return true;for(let k=a;k<b;k++)ls[k].depth-=dir;return false}
+function setCols(ls,p,v){const i=ls.indexOf(p),d=p.depth,blank=()=>mk('',d+1,ls[i+1]&&ls[i+1].depth===d+1?ls[i+1].kind:'bullet'),end=()=>{let e=i+1;while(e<ls.length&&ls[e].depth>d)e++;return e},marks=()=>{const q=[];for(let k=i+1;k<end();k++)if(ls[k].cb&&ls[k].depth===d+1)q.push(k);return q},bare=k=>{const l=ls[k];return!l.text&&!l.att&&!l.memos.length&&!l.cols};
+  let first=null;if(end()===i+1)ls.splice(i+1,0,first=blank());
+  let m=marks();while(m.length+1<v){const l=blank();l.cb=1;ls.splice(end(),0,l);first=first||l;m=marks()}
+  while(m.length+1>v){const k=m[m.length-1];if(bare(k)&&k+1===end())ls.splice(k,1);else delete ls[k].cb;m=marks()}
+  if(v>1)p.cols=v;else{delete p.cols;if(end()===i+2&&bare(i+1))ls.splice(i+1,1)}return first}
 function sub(i){const ls=L(),d=ls[i].depth;let j=i+1;while(j<ls.length&&ls[j].depth>d)j++;return j}
 function enter(ln,off){
   const ls=L(),i=ls.indexOf(ln);snap();
-  if(ln.att&&off>=ln.text.length){const nl0=mk('',ln.depth,ln.kind);ls.splice(i+1,0,nl0);render({id:nl0.id,off:0});return}
-  if(!ln.text&&(ln.kind!=='text'||ln.depth>0)){if(ln.depth>0){const j=sub(i);for(let k=i;k<j;k++)ls[k].depth--}else ln.kind='text';render({id:ln.id,off:0});return}
-  if(off===0&&ln.text){const e0=mk('',ln.depth,ln.kind);if(ln.pb){e0.pb=1;delete ln.pb}ls.splice(i,0,e0);render({id:ln.id,off:0});return}
+  if(ln.att&&off>=ln.text.length){const nl0=mk('',ln.depth,ln.kind);colsTo(ln,nl0);ls.splice(i+1,0,nl0);render({id:nl0.id,off:0});return}
+  if(!ln.text&&(ln.kind!=='text'||ln.depth>0)){if(ln.depth>0){if(!shiftDepth(ls,i,sub(i),-1)){const e1=mk('',ln.depth,ln.kind);ls.splice(sub(i),0,e1);render({id:e1.id,off:0});return}}else ln.kind='text';render({id:ln.id,off:0});return}
+  if(off===0&&ln.text){const e0=mk('',ln.depth,ln.kind);if(ln.pb){e0.pb=1;delete ln.pb}if(ln.cb){e0.cb=1;delete ln.cb}ls.splice(i,0,e0);render({id:ln.id,off:0});return}
   const nx=ls[i+1];let depth=ln.depth,kind=ln.kind;
   if(off>=ln.text.length&&nx&&nx.depth>ln.depth){depth=nx.depth;kind=nx.kind}
   const nl=mk(ln.text.slice(off),depth,kind);if(ln.ag&&depth===ln.depth)nl.ag=ln.ag;if(ln.att){nl.att=ln.att;delete ln.att}
@@ -750,14 +770,16 @@ function enter(ln,off){
   ln.memos=ln.memos.filter(m=>m.s<off).map(m=>({...m,e:Math.min(m.e,off)}));
   nl.st=sliceSt(ln.st,off,ln.text.length);ln.st=sliceSt(ln.st,0,off);
   ln.text=ln.text.slice(0,off);
-  ls.splice(i+1,0,nl);render({id:nl.id,off:0});
+  colsTo(ln,nl);ls.splice(i+1,0,nl);render({id:nl.id,off:0});
 }
-function indent(ln,dir,off){const ls=L(),i=ls.indexOf(ln);if(dir>0&&(i===0||ln.depth>ls[i-1].depth))return;if(dir<0&&ln.depth===0)return;snap();const j=sub(i);for(let k=i;k<j;k++)ls[k].depth+=dir;render({id:ln.id,off})}
+function indent(ln,dir,off){const ls=L(),i=ls.indexOf(ln);if(dir>0&&(i===0||ln.depth>ls[i-1].depth))return;if(dir<0&&ln.depth===0)return;snap();if(!shiftDepth(ls,i,sub(i),dir)){hist.pop();return false}render({id:ln.id,off});return true}
 function setKind(id,k){const ln=lineById(id);if(!ln||ln.kind===k)return;syncLine(ln);const el=elById(id),sc=el&&sel(el.querySelector('.tx'));snap();ln.kind=k;render({id,off:sc?sc[1]:0})}
 function cycle(id){const ln=lineById(id);if(ln)setKind(id,{bullet:'pipe',pipe:'text',text:'bullet'}[ln.kind])}
 /* Ctrl+Enter: what follows the caret starts on a new page (line.pb). Backspace at the start of that line takes the break out */
 function pageBreak(ln,off){
   const ls=L(),i=ls.indexOf(ln);let t=ln;
+  {const q=paneOf(ls,i);if(q){if(q.nx>=0){setCaret(txOf(ls[q.nx].id),ls[q.nx].text.length);return}   /* inside panes: on to the next one, and from the last one out below */
+    snap();const o=ls[q.o],nl=mk('',o.depth,o.kind);ls.splice(q.e,0,nl);render({id:nl.id,off:0});return}}
   if(off===0&&i>0&&!ln.pb&&!(ln.att&&!ln.text)){snap();ln.pb=1}
   else if(off===0&&ln.text){snap();const e=mk('',ln.depth,ln.kind);if(ln.pb)e.pb=1;ls.splice(i,0,e);ln.pb=1}
   else if(!ln.text&&!ln.att){snap();t=mk('',ln.depth,ln.kind);ls.splice(i+1,0,t);t.pb=1}
@@ -769,11 +791,14 @@ function backspace(id){
   if(ln.pb){snap();delete ln.pb;render({id,off:0});return}
   if(ln.att&&!ln.text){snap();delete ln.att;render({id,off:0});return}
   if(ln.text&&ln.kind!=='text'){snap();ln.kind='text';render({id,off:0});return}
-  if(ln.text&&ln.depth>0){indent(ln,-1,0);return}
+  if(ln.text&&ln.depth>0&&indent(ln,-1,0))return;
   if(i===0)return;
-  const pv0=ls[i-1];if(ln.att&&pv0.att)return;snap();const pv=pv0,pl=pv.text.length;if(ln.att)pv.att=ln.att;pv.text+=ln.text;pv.memos.push(...ln.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));pv.st=toRuns(stArr([...(pv.st||[]),...shiftSt(ln.st,pl)],pv.text.length));ls.splice(i,1);render({id:pv.id,off:pl});
+  {const q=paneOf(ls,i);if(q&&q.st===i){   /* first line of a pane: an empty one goes, and the pane with it when nothing else is in it */
+    if(ln.text||ln.att)return;const nx=ls[i+1];if(nx&&nx.depth>ln.depth)return;snap();if(nx&&nx.depth===ln.depth&&!nx.cb){if(ln.cb)nx.cb=1;ls.splice(i,1);render({id:nx.id,off:0});return}
+    ls.splice(i,1);const p=ls[i-1];render({id:p.id,off:p.text.length});return}}
+  const pv0=ls[i-1];if(ln.att&&pv0.att)return;snap();const pv=pv0,pl=pv.text.length;if(ln.att)pv.att=ln.att;pv.text+=ln.text;pv.memos.push(...ln.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));pv.st=toRuns(stArr([...(pv.st||[]),...shiftSt(ln.st,pl)],pv.text.length));colsTo(ln,pv);ls.splice(i,1);render({id:pv.id,off:pl});
 }
-function delForward(id){const ls=L(),ln=lineById(id),i=ls.indexOf(ln);if(i>=ls.length-1)return;syncLine(ln);snap();const nx=ls[i+1],pl=ln.text.length;if(nx.att&&ln.att)return;if(nx.att)ln.att=nx.att;ln.text+=nx.text;ln.memos.push(...nx.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));ln.st=toRuns(stArr([...(ln.st||[]),...shiftSt(nx.st,pl)],ln.text.length));ls.splice(i+1,1);render({id,off:pl})}
+function delForward(id){const ls=L(),ln=lineById(id),i=ls.indexOf(ln);if(i>=ls.length-1||ls[i+1].cb||ln.cols)return;syncLine(ln);snap();const nx=ls[i+1],pl=ln.text.length;if(nx.att&&ln.att)return;if(nx.att)ln.att=nx.att;ln.text+=nx.text;ln.memos.push(...nx.memos.map(m=>({...m,s:m.s+pl,e:m.e+pl})));ln.st=toRuns(stArr([...(ln.st||[]),...shiftSt(nx.st,pl)],ln.text.length));colsTo(nx,ln);ls.splice(i+1,1);render({id,off:pl})}
 /* Shift+arrow: the browser stops at a word memo, so the selection is carried to the next line here */
 function shiftArrow(key){const s=getSelection();if(!s.rangeCount||!s.focusNode)return false;const f=ptLine(s.focusNode,s.focusOffset);if(!f)return false;const ls=L(),i=ls.findIndex(l=>l.id===f.id),tx=txOf(f.id),n=tx.textContent.length,dir=key==='ArrowDown'||key==='ArrowRight'?1:-1,side=key==='ArrowLeft'||key==='ArrowRight';
   const go=(t,o)=>{const[a,b]=pos(t,o);s.extend(a,b);t.scrollIntoView({block:'nearest'});return true},nx=ls[i+dir];
@@ -785,7 +810,7 @@ function vertical(dir,id,tx){
   const s=getSelection();if(!s.rangeCount)return false;const r=s.getRangeAt(0).cloneRange();r.collapse(true);
   let cr=r.getClientRects()[0];const tr=tx.getBoundingClientRect();if(!cr)cr={left:tr.left,top:tr.top,bottom:tr.top+26};
   if(dir<0&&cr.top-tr.top>8)return false;if(dir>0&&tr.bottom-cr.bottom>8)return false;
-  const ls=L(),i=ls.findIndex(l=>l.id===id),t=ls[i+dir];if(!t)return false;
+  const ls=L(),i=ls.findIndex(l=>l.id===id);let t=ls[i+dir];if(t&&(dir>0?t:ls[i]).cb){let q=paneOf(ls,dir>0?i+1:i);t=ls[dir>0?q.e:q.o]}if(!t)return dir>0&&!!ls[i+1];
   const ttx=elById(t.id).querySelector('.tx'),rr=ttx.getBoundingClientRect();
   let o=offAt(ttx,Math.max(cr.left,rr.left+1),dir<0?rr.bottom-6:rr.top+6);if(o==null)o=cr.left<rr.left+2?0:t.text.length;
   setCaret(ttx,o);ttx.scrollIntoView({block:'nearest'});return true;
@@ -803,7 +828,7 @@ function onPaste(e,id){
   const ls=L(),i=ls.indexOf(ln);const add=parsed.slice(1).map(p=>mk(p.s,Math.max(0,ln.depth+Math.round((p.ind-base)/4)),p.kind||ln.kind));
   for(let k=0;k<add.length;k++){const pd=k?add[k-1].depth:ln.depth;add[k].depth=Math.min(add[k].depth,pd+1)}
   const lastL=add[add.length-1],lo=lastL.text.length;lastL.text+=after;lastL.memos=moved.map(m=>({...m,s:m.s-sc[1]+lo,e:m.e-sc[1]+lo}));lastL.st=[...(lastL.st||[]),...shiftSt(stA,lo)];
-  if(ln.att){lastL.att=ln.att;delete ln.att}ls.splice(i+1,0,...add);render({id:lastL.id,off:lo});
+  if(ln.att){lastL.att=ln.att;delete ln.att}colsTo(ln,lastL);ls.splice(i+1,0,...add);render({id:lastL.id,off:lo});
 }
 
 /* ---------- images & tables ---------- */
@@ -836,7 +861,7 @@ async function packImage(file){const url=URL.createObjectURL(file);try{const im=
 async function shrinkAll(mw,q){const ov={};for(const l of L()){if(l.att&&l.att.t==='img'&&!ov[l.att.iid]){try{const im=await loadImg(imgSrc(l.att.iid));ov[l.att.iid]=encImg(im,mw,q,true)}catch(e){}}}return ov}
 async function ingestImage(file,id){try{const u=await packImage(file);if(!id||!lineById(id))id=targetLine();addAtt(id,{t:'img',iid:imgPut(u)})}catch(e){toast(T('그림을 읽지 못했습니다.'))}}
 function addAtt(id,att){const ls=L(),ln=lineById(id);if(!ln)return;syncLine(ln);snap();let tg=ln;
-  if(ln.att){tg=mk('',ln.depth,'text');ls.splice(ls.indexOf(ln)+1,0,tg)}
+  if(ln.att){tg=mk('',ln.depth,'text');colsTo(ln,tg);ls.splice(ls.indexOf(ln)+1,0,tg)}
   tg.att=att;render({id:tg.id,off:tg.text.length});
   if(att.t==='tbl'){const el=elById(tg.id),c=el&&el.querySelector('.att td');if(c)c.focus()}}
 function mediaPaste(e,fid){const cd=e.clipboardData;if(!cd)return false;
@@ -865,7 +890,7 @@ function tblOp(id,op,r,c,fr,fc){const l=lineById(id);if(!l||!l.att||l.att.t!=='t
     if(op!=='hd'&&done&&a.cm)a.cm=a.cm.filter(m=>!(del&&m[k]===at)).map(m=>m[k]>at?{...m,[k]:m[k]+(del?-1:1)}:m)}
   const old=elById(id).querySelector('.att'),nu=buildAtt(l);old.replaceWith(nu);layoutLine(elById(id),l);persist();refreshPreview();
   const R=a.rows.length,C=a.rows[0].length,row=nu.querySelectorAll('tr')[Math.min(fr==null?r:fr,R-1)],t=row&&row.cells[Math.min(fc==null?c:fc,C-1)];if(t)t.focus()}
-function exitBelow(id){const ls=L(),i=ls.findIndex(x=>x.id===id),l=ls[i],nx=ls[i+1];if(nx){setCaret(txOf(nx.id),0);return}snap();const nl=mk('',l.depth,l.kind);ls.splice(i+1,0,nl);render({id:nl.id,off:0})}
+function exitBelow(id){const ls=L(),i=ls.findIndex(x=>x.id===id),l=ls[i],nx=ls[i+1];if(nx&&!nx.cb){setCaret(txOf(nx.id),0);return}snap();const nl=mk('',l.depth,l.kind);ls.splice(i+1,0,nl);render({id:nl.id,off:0})}
 function buildAtt(ln){const id=ln.id,a=ln.att,box=document.createElement('div');box.className='att';box.contentEditable='false';
   const ac=document.createElement('div');ac.className='ac';
   const cur=()=>{const l=lineById(id);return l&&l.att};
@@ -1043,12 +1068,16 @@ function inkOpen(){
 function inkNative(on){try{if(window.KhPen&&KhPen.setInking)KhPen.setInking(on)}catch(e){}}
 function inkClose(){if(INK.busy)return;inkNative(false);INK.el.classList.remove('on');$('main').classList.remove('inking');const b=$('#ed .ink-blank');if(b)b.remove();pgShow()}
 /* the note line the writing belongs after, and the depth that matches where it starts */
+/* beside other panes, only lines of the pane that was written in count */
+function inPane(el,X,Y){for(let p=el.closest('.pane');p;p=p.parentElement.closest('.pane')){const c=[...p.closest('.cg').getClientRects()].find(q=>X>=q.left-60&&X<=q.right+60);if(c&&Y<=c.bottom+4&&![...p.getClientRects()].some(q=>X>=q.left-(p.previousElementSibling?0:200)&&X<=q.right+(p.nextElementSibling?0:200)))return false}return true}
 function inkPlace(x,y){const c=INK.cv.getBoundingClientRect(),er=ED().getBoundingClientRect(),X=x+c.left,Y=y+c.top;let at=null,first=null;
   for(const l of L()){const el=elById(l.id);if(!el)continue;const tx=el.querySelector('.tx').getBoundingClientRect(),r=el.getBoundingClientRect();
-    if(r.left<er.left-4||r.left>er.right-4)continue;if(!first)first=l;if(tx.top+6<=Y)at=l}
+    if(r.left<er.left-4||r.left>er.right-4)continue;if(!first)first=l;if(tx.top+6<=Y&&inPane(el,X,Y))at=l}
   const ls=L();if(!first){at=ls[ls.length-1];return{id:at.id,before:false,depth:0}}
   if(!at)return{id:first.id,before:true,depth:0};
-  const d=(X-er.left-BASE/2)/IND,max=at.depth+1;                          /* far to the right means "next to the line above", not "very deep" */
+  const ae=elById(at.id),cg=ae.closest('.cg'),ar=cg&&[...cg.getClientRects()].pop(),q=cg&&paneOf(ls,ls.indexOf(at));
+  if(q&&q.e===ls.indexOf(at)+1&&Y>ar.bottom+12)return{id:at.id,before:false,depth:Math.max(0,Math.min(ls[q.o].depth,Math.round((X-er.left-BASE/2)/IND))),out:true};
+  const d=(X-ae.getBoundingClientRect().left+(+ae.dataset.m||0)-BASE/2)/IND,max=at.depth+1;                          /* far to the right means "next to the line above", not "very deep" */
   return{id:at.id,before:false,depth:d>max+1.5?at.depth:Math.max(0,Math.min(max,Math.round(d)))}}
 function inkBlob(){const st=INK.strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   st.forEach(s=>s.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}));
@@ -1063,11 +1092,12 @@ function inkParse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)ret
   return o.rows.map(r=>({level:Math.max(0,Math.min(8,r&&r.level|0)),kind:['bullet','pipe','text'].includes(r&&r.kind)?r.kind:'text',text:String(r&&r.text==null?'':r.text).replace(/\s*\n\s*/g,' ').trim(),memos:Array.isArray(r&&r.memos)?r.memos.filter(m=>m&&m.word&&m.note).map(m=>({word:String(m.word).trim(),note:String(m.note).replace(/\s*\n\s*/g,' ').trim()})):[]})).filter(r=>r.text||r.memos.length)}
 function inkInsert(rows,place){
   const ls=L(),ln=lineById(place.id)||ls[ls.length-1],i=ls.indexOf(ln);
-  const empty=!ln.text&&!ln.att&&!(ln.memos&&ln.memos.length);
+  const empty=!place.out&&!ln.text&&!ln.att&&!(ln.memos&&ln.memos.length);
   {const q=new Set(store.inkw||[]);for(const r of rows)for(const t of[r.text,...r.memos.map(m=>m.note)])for(const w of t.match(/[\uac00-\ud7a3]{2,}|[A-Za-z]{2,}/g)||[])if(!ikKnown||!(ikKnown.ko.has(w)||ikKnown.la.has(w)))q.add(w);store.inkw=[...q].slice(-4000)}
-  snap();const pv=empty||place.before?ls[i-1]:ln;let prev=pv?pv.depth:-1,lost=0;const base=Math.min(place.depth,prev+1);
+  snap();const pv=empty||place.before?ls[i-1]:ln;let prev=pv?pv.depth:-1,lost=0;const pq=place.out?null:paneOf(ls,i),base=Math.max(Math.min(place.depth,prev+1),pq?ls[pq.o].depth+1:0,ln.cols&&!place.before?ln.depth+1:0);if(pq&&pq.st===i)prev=ls[pq.o].depth;
   const add=rows.map(r=>{const d=Math.min(base+r.level,prev+1);prev=d;const l=mk(r.text,d,r.kind);
     r.memos.forEach(m=>{const s=(m.s>=0&&l.text.substr(m.s,m.word.length)===m.word)?m.s:l.text.indexOf(m.word);if(s<0){lost++;return}const e=s+m.word.length,w0=wordAt(l.text,s);l.memos.push({id:uid(),s,e,w:w0&&w0[0]===s&&w0[1]===e?1:0,note:m.note})});return l});
+  if(ln.cb&&(empty||place.before)){add[0].cb=1;delete ln.cb}
   if(empty)ls.splice(i,1,...add);else ls.splice(place.before?i:i+1,0,...add);
   render(null);const last=add[add.length-1];lastFocus=last.id;           /* no caret: it would open the keyboard over the page */
   const el=elById(last.id);if(el){const x=el.getBoundingClientRect().left-ED().getBoundingClientRect().left+ED().scrollLeft;pgGo(Math.floor((x+2)/pgStep()))}
@@ -1461,9 +1491,8 @@ fillMenus();
 function alignRange(R){L().slice(R.ia,R.ib+1).forEach(syncLine);const lab=L().slice(R.ia,R.ib+1).filter(l=>ALRE.test(l.text));
   if(!lab.length){toast(T("맞출 줄이 없습니다. '항목: 설명'처럼 쓴 줄을 여러 개 잡고 눌러 주세요."));return}
   snap();if(lab.every(l=>l.ag))lab.forEach(l=>{delete l.ag});else{const g=uid();lab.forEach(l=>{l.ag=g})}render({sel:[R.a,R.b]})}
-/* the bullet whose sub-items get columns: the caret's line, or its parent when that line has none */
-function colsLine(){const ls=L(),R=selRange(),td=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ed .ln'),id=R?R.a.id:td?td.dataset.id:lastFocus;let i=ls.findIndex(l=>l.id===id);if(i<0)return null;
-  if(i+1<ls.length&&ls[i+1].depth>ls[i].depth)return ls[i];const d=ls[i].depth;while(--i>=0)if(ls[i].depth<d)return ls[i];return null}
+/* the line the pane menu acts on: the one with the caret, at any level */
+function colsLine(){const R=selRange(),td=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ed .ln');return lineById(R?R.a.id:td?td.dataset.id:lastFocus)||L()[0]}
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3500)}
 $('#lhSel').addEventListener('change',e=>{store.lh=e.target.value;applyLh();layoutAll();saveNow()});
 $('#ffSel').addEventListener('change',e=>{store.ff=e.target.value;applyFf();layoutAll();saveNow()});
@@ -1492,8 +1521,8 @@ document.addEventListener('mousedown',e=>{if(!e.target.closest('.dd'))menus(null
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menus(null)});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='undo')return undo(false);
   if(a==='ink')return inkOpen();if(a==='imgclip')return imgClip();if(a==='imgfile'){imgTarget=targetLine();return $('#imgFile').click()}if(a==='tbl')return insTbl();
-  if(a==='color')return menus(a);if(a==='cols'){const p=colsLine();if(!p){menus(null);return toast(T('하위 항목이 있는 불렛에 커서를 두고 눌러 주세요.'))}$('#mCols').querySelectorAll('button').forEach(x=>{const on=+x.dataset.v===(p.cols||1);x.setAttribute('aria-pressed',on);x.style.fontWeight=on?700:400});return menus(a)}
-  if(a==='setcols'){menus(null);const p=colsLine(),v=+b.dataset.v;if(!p||(p.cols||1)===v)return;const R=selRange();L().forEach(syncLine);snap();if(v>1)p.cols=v;else delete p.cols;return render(R?{sel:[R.a,R.b]}:{id:p.id,off:p.text.length})}
+  if(a==='color')return menus(a);if(a==='cols'){const p=colsLine();$('#mCols').querySelectorAll('button').forEach(x=>{const on=+x.dataset.v===(p.cols||1);x.setAttribute('aria-pressed',on);x.style.fontWeight=on?700:400});return menus(a)}
+  if(a==='setcols'){menus(null);const p=colsLine(),v=+b.dataset.v;if((p.cols||1)===v)return;L().forEach(syncLine);snap();const f=setCols(L(),p,v);return render(f?{id:f.id,off:0}:{id:p.id,off:p.text.length})}
   if(a==='memo'){const td=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.att td');if(td){cellMemo(td);return}}
   {const k={bold:['b'],setc:['c',b.dataset.v]}[a],t=k&&cellTargets();if(t){menus(null);styleCells(t,...k);return}}
   let R=selRange();
@@ -1516,7 +1545,7 @@ $('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
   try{const j=JSON.parse(await f.text());const st=j&&j.store||j;if(!st||!Array.isArray(st.docs))throw 0;const ok=st.docs.filter(d=>d&&d.id&&Array.isArray(d.lines)).map(migrateDoc);
     if(st.imgs&&typeof st.imgs==='object')Object.assign(store.imgs,st.imgs);let add=0,upd=0;for(const d of ok){const k=store.docs.findIndex(x=>x.id===d.id);if(k<0){store.docs.push(d);add++}else if((d.updated||0)>=(store.docs[k].updated||0)){store.docs[k]=d;upd++}}
     saveNow();openDoc(store.cur);alertBk(LANG==='en'?'From the backup: '+add+' notes added, '+upd+' updated.':'백업에서 정리 '+add+'개를 새로 넣고 '+upd+'개를 바꿨습니다.')}catch(x){alertBk(T('이 파일은 kh_notebook 백업이 아닙니다.'))}});
-function migrateDoc(d){d.lines=(d.lines||[]).map(l=>({id:l.id||uid(),text:String(l.text||''),depth:Math.max(0,l.depth|0),kind:['bullet','pipe','text'].includes(l.kind)?l.kind:'bullet',memos:Array.isArray(l.memos)?l.memos:[],...(Array.isArray(l.st)?{st:l.st}:{}),...(l.ag?{ag:String(l.ag)}:{}),...(l.pb?{pb:1}:{}),...(l.cols===2||l.cols===3?{cols:l.cols}:{}),...(cleanAtt(l.att)?{att:cleanAtt(l.att)}:{})}));if(!d.lines.length)d.lines=[mk()];return d}
+function migrateDoc(d){d.lines=(d.lines||[]).map(l=>({id:l.id||uid(),text:String(l.text||''),depth:Math.max(0,l.depth|0),kind:['bullet','pipe','text'].includes(l.kind)?l.kind:'bullet',memos:Array.isArray(l.memos)?l.memos:[],...(Array.isArray(l.st)?{st:l.st}:{}),...(l.ag?{ag:String(l.ag)}:{}),...(l.pb?{pb:1}:{}),...(l.cols>1?{cols:l.cols|0}:{}),...(l.cb?{cb:1}:{}),...(cleanAtt(l.att)?{att:cleanAtt(l.att)}:{})}));if(!d.lines.length)d.lines=[mk()];d.lines.filter(l=>l.cols).forEach(l=>{const i=d.lines.indexOf(l),z=d.lines.slice(i+1);let e=z.findIndex(x=>x.depth<=l.depth);if(e<0)e=z.length;if(!z.slice(0,e).some(x=>x.cb&&x.depth===l.depth+1))setCols(d.lines,l,Math.min(3,l.cols))});return d}
 
 /* ---------- math editor ---------- */
 let mxCtx=null;
