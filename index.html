@@ -597,7 +597,7 @@ function noteEl(lid,m,cell){
     else if(e.key==='Backspace'&&!n.textContent){e.preventDefault();back(lid,m.id)}
   });
   n.addEventListener('blur',()=>setTimeout(()=>{const ln=lineById(lid);if(!ln)return;const mo=host(ln).find(x=>x.id===m.id);if(mo&&!mo.note.trim()){if(cell)ln.att.cm=ln.att.cm.filter(x=>x!==mo);else ln.memos=ln.memos.filter(x=>x!==mo);n.remove();const el=elById(lid);if(el)layoutLine(el,ln);persist();refreshPreview()}},0));
-  n.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s*\n\s*/g,' '))});
+  n.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,clipPlain(e.clipboardData).replace(/\s*\n\s*/g,' '))});
   return n;
 }
 function back(lid,mid){const ln=lineById(lid),el=elById(lid);if(!ln||!el)return;const q=ln.att&&(ln.att.cm||[]).find(x=>x.id===mid);if(q){const td=cellAt(lid,q.r,q.c);if(td){td.focus();const[n,o]=pos(td,q.e),r=document.createRange();r.setStart(n,o);r.collapse(true);const g=getSelection();g.removeAllRanges();g.addRange(r)}return}const mo=ln.memos.find(x=>x.id===mid);setCaret(el.querySelector('.tx'),mo?mo.e:ln.text.length)}
@@ -714,7 +714,28 @@ function indentRange(R,dir){
 }
 function cycleRange(R){const ls=L(),f=ls[R.ia];const k={bullet:'pipe',pipe:'text',text:'bullet'}[f.kind];setKindRange(R,k)}
 function setKindRange(R,k){const ls=L(),lines=ls.slice(R.ia,R.ib+1);lines.forEach(syncLine);if(lines.every(l=>l.kind===k))return;snap();lines.forEach(l=>l.kind=k);render({sel:[R.a,R.b]})}
-function selText(R){const ls=L();const lines=ls.slice(R.ia,R.ib+1);const base=Math.min(...lines.map(l=>l.depth));return lines.map((ln,k)=>{const i=R.ia+k,s=i===R.ia?R.a.o:0,e=i===R.ib?R.b.o:ln.text.length,t=ln.text.slice(s,e);if(i===R.ia&&s>0)return t;return '\t'.repeat(ln.depth-base)+(ln.kind==='bullet'?'- ':ln.kind==='pipe'?'├─ ':'')+t}).join('\n')}
+/* plain text of a selection. Memos follow their line as "↳ word: memo", except when only part of one line is taken */
+function selText(R){const f=selLines(R),one=f.length===1,part=one&&f[0].text!==L()[R.ia].text,base=Math.min(...f.map(l=>l.depth));
+  return f.map((l,k)=>{const tab='\t'.repeat(l.depth-base),q=[one||k===0&&R.a.o>0?l.text:tab+(l.kind==='bullet'?'- ':l.kind==='pipe'?'├─ ':'')+l.text];if(!part)for(const m of l.memos)if(m.note.trim())q.push(tab+'\t↳ '+l.text.slice(m.s,m.e)+': '+m.note.trim());return q.join('\n')}).join('\n')}
+/* the selected lines with everything that hangs on them: memos, styles, tables, pictures, panes */
+function selLines(R,cut){const ls=L(),all=R.ia===0&&R.a.o===0&&R.ib===ls.length-1&&R.b.o>=ls[R.ib].text.length;
+  return ls.slice(R.ia,R.ib+1).map((ln,k)=>{const i=R.ia+k,s=k?0:R.a.o,e=i===R.ib?Math.min(R.b.o,ln.text.length):ln.text.length,o={text:ln.text.slice(s,e),depth:ln.depth,kind:ln.kind,memos:ln.memos.filter(m=>m.s>=s&&m.e<=e).sort((a,b)=>a.s-b.s).map(m=>({s:m.s-s,e:m.e-s,w:m.w,note:m.note})),st:sliceSt(ln.st,s,e)};
+    if(ln.ag)o.ag=ln.ag;if(ln.cols)o.cols=ln.cols;if(ln.cb&&ownerIx(ls,i)>=R.ia)o.cb=ln.cb;
+    if(ln.att&&R.multi&&(cut?k>0&&i<R.ib:i<R.ib||all))o.att=JSON.parse(JSON.stringify(ln.att));return o})}
+const KHCLIP='application/x-kh-notebook';let lastClip=null;
+/* lines copied in this app; lastClip stands in where the system clipboard drops the private format */
+function clipLines(cd){let q=null;const t=(cd.getData('text/plain')||'').replace(/\r\n?/g,'\n');try{q=JSON.parse(cd.getData(KHCLIP)||'null')}catch(e){}if(!q&&lastClip&&t&&lastClip.t===t)q=lastClip.q;if(!Array.isArray(q)||!q.length)return null;
+  q=JSON.parse(JSON.stringify(q)).filter(l=>l&&typeof l==='object');q.forEach(l=>{l.depth=Math.max(0,l.depth|0);l.text=String(l.text||'').replace(/\n/g,' ');const n=l.text.length;l.memos=(Array.isArray(l.memos)?l.memos:[]).filter(m=>m&&m.s>=0&&m.s<=m.e&&m.e<=n).map(m=>({id:uid(),s:+m.s,e:+m.e,w:m.w?1:0,note:String(m.note||'')}))});
+  if(!q.length)return null;paneFix(q);const out=migrateDoc({lines:q}).lines;out.forEach(l=>{l.id=uid();if(l.att&&l.att.cm)l.att.cm.forEach(m=>m.id=uid())});return out}
+const clipPlain=cd=>{const q=clipLines(cd);return q?q.map(l=>l.text).join('\n'):cd.getData('text/plain')||''};
+function pasteLines(id,off,q){const ln=lineById(id),ls=L();syncLine(ln);snap();const i=ls.indexOf(ln),a=q[0],n0=ln.text.length,blank=!ln.text&&!ln.att&&!ln.memos.length,one=q.length===1,al=a.text.length,arr=stArr(ln.st,n0),ar=stArr(a.st,al);
+  const mv=(m,d)=>({...m,s:m.s+d,e:m.e+d}),after=ln.text.slice(off),tailM=ln.memos.filter(m=>m.s>=off&&(m.e>off||m.s===m.e)),headM=ln.memos.filter(m=>!tailM.includes(m));
+  if(one){headM.forEach(m=>{if(m.e>off)m.e+=al});ln.text=ln.text.slice(0,off)+a.text+after;ln.memos=[...headM,...a.memos.map(m=>mv(m,off)),...tailM.map(m=>mv(m,al))];arr.splice(off,0,...ar);ln.st=toRuns(arr);render({id,off:off+al});return}
+  headM.forEach(m=>m.e=Math.min(m.e,off));ln.text=ln.text.slice(0,off)+a.text;ln.memos=[...headM,...a.memos.map(m=>mv(m,off))];ln.st=toRuns([...arr.slice(0,off),...ar]);
+  if(blank){ln.kind=a.kind;if(a.ag)ln.ag=a.ag;if(a.cols&&!ln.cols)ln.cols=a.cols}
+  const pq=paneOf(ls,i),mn=pq?ownDep(ls,pq.o)+1:0,add=q.slice(1);let pd=ln.depth;add.forEach(l=>{l.depth=Math.min(pd+1,Math.max(mn,ln.depth+l.depth-a.depth));pd=l.depth});
+  const z=add[add.length-1],lo=z.text.length,zs=stArr(z.st,lo);z.text+=after;z.memos.push(...tailM.map(m=>mv(m,lo-off)));z.st=toRuns([...zs,...arr.slice(off)]);
+  if(ln.att&&!z.att){z.att=ln.att;delete ln.att}if(a.att&&!ln.att)ln.att=a.att;if(!(blank&&a.cols))colsTo(ln,z);ls.splice(i+1,0,...add);render({id:z.id,off:lo})}
 function hostEvents(){
   const ed=ED();ed.contentEditable='plaintext-only';if(ed.contentEditable!=='plaintext-only')ed.contentEditable='true';ed.spellcheck=false;
   ed.addEventListener('keydown',onKey);
@@ -730,8 +751,8 @@ function hostEvents(){
   ed.addEventListener('input',e=>{if(inNote(e.target))return;const R=selRange();if(R&&!R.multi)onInput(R.a.id);else{L().forEach(syncLine);layoutAll();persist();refreshPreview()}});
   ed.addEventListener('compositionstart',()=>{composing=true});
   ed.addEventListener('compositionend',e=>{composing=false;if(inNote(e.target))return;setTimeout(()=>{const q=getSelection(),n=q.anchorNode;if(!composing&&n&&n.nodeType===3&&n.data.slice(0,q.anchorOffset).endsWith('-->')){const R=selRange();if(R&&!R.multi)onInput(R.a.id)}},0);if(pending){const p=pending;setTimeout(()=>{if(pending===p){pending=null;doKey(p)}},12)}});
-  ed.addEventListener('paste',e=>{if(inNote(e.target))return;if(mediaPaste(e,null))return;const R=selRange();if(!R){e.preventDefault();return}if(!R.clean){e.preventDefault();if(!R.collapsed)deleteSel(R);const r2=selRange();if(!r2)return;const t=(e.clipboardData.getData('text/plain')||'');onPaste({preventDefault(){},clipboardData:{getData:()=>t}},r2.a.id);return}onPaste(e,R.a.id)});
-  const cp=(e,isCut)=>{if(inNote(e.target))return;const R=selRange();if(!R||R.collapsed)return;if(R.clean&&!isCut&&!txOf(R.a.id).querySelector('m-x'))return;e.preventDefault();L().slice(R.ia,R.ib+1).forEach(syncLine);e.clipboardData.setData('text/plain',selText(R));if(isCut)deleteSel(R)};
+  ed.addEventListener('paste',e=>{if(inNote(e.target))return;{const q=clipLines(e.clipboardData);if(q){e.preventDefault();let R=selRange();if(!R)return;if(!R.collapsed){deleteSel(R);R=selRange()}if(R)pasteLines(R.a.id,R.a.o,q);return}}if(mediaPaste(e,null))return;const R=selRange();if(!R){e.preventDefault();return}if(!R.clean){e.preventDefault();if(!R.collapsed)deleteSel(R);const r2=selRange();if(!r2)return;const t=(e.clipboardData.getData('text/plain')||'');onPaste({preventDefault(){},clipboardData:{getData:()=>t}},r2.a.id);return}onPaste(e,R.a.id)});
+  const cp=(e,isCut)=>{if(inNote(e.target))return;const R=selRange();if(!R||R.collapsed)return;e.preventDefault();L().slice(R.ia,R.ib+1).forEach(syncLine);const t=selText(R),q=selLines(R,isCut);lastClip={t,q};e.clipboardData.setData('text/plain',t);try{e.clipboardData.setData(KHCLIP,JSON.stringify(q))}catch(x){}if(isCut)deleteSel(R)};
   ed.addEventListener('copy',e=>cp(e,false));ed.addEventListener('cut',e=>cp(e,true));
   ed.addEventListener('dragstart',e=>{if(!inNote(e.target))e.preventDefault()});
   ed.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
@@ -842,12 +863,15 @@ function onPaste(e,id){
   const ln=lineById(id),el=elById(id);syncLine(ln);const sc=sel(el.querySelector('.tx'))||[ln.text.length,ln.text.length];snap();
   const before=ln.text.slice(0,sc[0]),after=ln.text.slice(sc[1]);
   const moved=ln.memos.filter(m=>m.s>=sc[1]),kept=ln.memos.filter(m=>m.e<=sc[0]);const stA=sliceSt(ln.st,sc[1],ln.text.length);ln.st=sliceSt(ln.st,0,sc[0]);
-  const parsed=rows.filter((r,k)=>k===0||r.trim()).map(r=>{const ind=(r.match(/^[\t ]*/)[0]).replace(/\t/g,'    ').length;let s=r.trim(),kind=null;const m=/^([-*•·]|[├└]─*|│)\s*/.exec(s);if(m){kind=/[├└│]/.test(m[1])?'pipe':'bullet';s=s.slice(m[0].length)}return{ind,s,kind}});
-  const base=parsed.slice(1).reduce((q,p)=>Math.min(q,p.ind),1e9);
-  ln.text=before+parsed[0].s;ln.memos=kept;
-  const ls=L(),i=ls.indexOf(ln);const add=parsed.slice(1).map(p=>mk(p.s,Math.max(0,ln.depth+Math.round((p.ind-base)/4)),p.kind||ln.kind));
+  let parsed=rows.filter((r,k)=>k===0||r.trim()).map(r=>{const ind=(r.match(/^[\t ]*/)[0]).replace(/\t/g,'    ').length;let s=r.trim(),kind=null;const m=/^([-*•·]|[├└]─*|│)\s*/.exec(s);if(m){kind=/[├└│]/.test(m[1])?'pipe':'bullet';s=s.slice(m[0].length)}return{ind,s,kind}});
+  parsed.forEach(p=>p.memos=[]);
+  parsed=parsed.filter((p,k)=>{if(!k||!p.s.startsWith('↳'))return true;let h=k-1;while(h>0&&parsed[h].memo)h--;const o=parsed[h],b=p.s.slice(1).trim();for(let c=b.indexOf(': ');c>0;c=b.indexOf(': ',c+1)){const w=b.slice(0,c),from=o.memos.filter(m=>o.s.slice(m.s,m.e)===w).reduce((x,m)=>Math.max(x,m.e),0),at=o.s.indexOf(w,from);if(at<0)continue;const w0=wordAt(o.s,at),e=at+w.length;o.memos.push({id:uid(),s:at,e,w:w0&&w0[0]===at&&w0[1]===e?1:0,note:b.slice(c+2).trim()});p.memo=true;return false}return true});
+  if(parsed.length===1){ln.text=before+parsed[0].s+after;const n=before.length,d=n+parsed[0].s.length-sc[1];ln.memos=[...kept,...parsed[0].memos.map(m=>({...m,s:m.s+n,e:m.e+n})),...moved.map(m=>({...m,s:m.s+d,e:m.e+d}))];ln.st=[...(ln.st||[]),...shiftSt(stA,n+parsed[0].s.length)];render({id,off:n+parsed[0].s.length});return}
+  const base=(parsed[0].kind?parsed:parsed.slice(1)).reduce((q,p)=>Math.min(q,p.ind),1e9);
+  ln.text=before+parsed[0].s;ln.memos=[...kept,...parsed[0].memos.map(m=>({...m,s:m.s+before.length,e:m.e+before.length}))];
+  const ls=L(),i=ls.indexOf(ln);const add=parsed.slice(1).map(p=>mk(p.s,Math.max(0,ln.depth+Math.round((p.ind-base)/4)),p.kind||ln.kind,p.memos));
   for(let k=0;k<add.length;k++){const pd=k?add[k-1].depth:ln.depth;add[k].depth=Math.min(add[k].depth,pd+1)}
-  const lastL=add[add.length-1],lo=lastL.text.length;lastL.text+=after;lastL.memos=moved.map(m=>({...m,s:m.s-sc[1]+lo,e:m.e-sc[1]+lo}));lastL.st=[...(lastL.st||[]),...shiftSt(stA,lo)];
+  const lastL=add[add.length-1],lo=lastL.text.length;lastL.text+=after;lastL.memos.push(...moved.map(m=>({...m,s:m.s-sc[1]+lo,e:m.e-sc[1]+lo})));lastL.st=[...(lastL.st||[]),...shiftSt(stA,lo)];
   if(ln.att){lastL.att=ln.att;delete ln.att}colsTo(ln,lastL);ls.splice(i+1,0,...add);render({id:lastL.id,off:lo});
 }
 
@@ -958,7 +982,7 @@ function buildAtt(ln){const id=ln.id,a=ln.att,box=document.createElement('div');
         else if(e.key==='Enter'){e.preventDefault();if(e.shiftKey){if(!document.execCommand('insertLineBreak'))document.execCommand('insertText',false,'\n')}else if(r<rs.length-1){const t=tb.rows[r+1].cells[c];t.focus();const g=getSelection(),rg=document.createRange();rg.selectNodeContents(t);rg.collapse(false);g.removeAllRanges();g.addRange(rg)}else exitBelow(id)}
         else if(e.key==='Escape'){e.preventDefault();setCaret(txOf(id),l.text.length)}});
       td.addEventListener('paste',e=>{const cd=e.clipboardData;const l=lineById(id);if(!cd||!l||!l.att)return;let g=clipTable(cd);
-        if(!g){const txt=cd.getData('text/plain')||'';if(!txt&&clipImage(cd)){mediaPaste(e,id);return}const u=txt.replace(/\r\n?/g,'\n').replace(/\n$/,'');if(!/[\t\n]/.test(u))return;g=u.split('\n').map(x=>x.split('\t'))}
+        if(!g){const txt=clipPlain(cd);if(!txt&&clipImage(cd)){mediaPaste(e,id);return}const u=txt.replace(/\r\n?/g,'\n').replace(/\n$/,'');if(!/[\t\n]/.test(u)){if(clipLines(cd)){e.preventDefault();document.execCommand('insertText',false,u)}return}g=u.split('\n').map(x=>x.split('\t'))}
         e.preventDefault();e.stopPropagation();fillGrid(id,r,c,g)});
       tr.appendChild(td)});
     tb.appendChild(tr)});
