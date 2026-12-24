@@ -58,3 +58,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - Or download `index.html` and open it in a browser.
 
 Notes are stored only in your own browser. Nothing is sent to a server.
+
+## License
+
+All rights reserved. Free to use for your own work; copying, modifying or redistributing the code needs permission. See [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.md).
