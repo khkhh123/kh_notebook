@@ -26,7 +26,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 
 - `android-app/` wraps this same `index.html` in an Android app (Capacitor). The `Handwriting` button there uses Google ML Kit Digital Ink Recognition, which runs on the device and needs no Claude account. The app reads the text; bullets (dots), tree branches (`├` / `└`) and word memos (an underlined word linked by an L-shaped line to a note) are found by shape rules in the app.
 - GitHub Actions builds `kh_notebook.apk` and attaches it to the `apk-latest` release (Actions tab, workflow `Build Android APK`; run it by hand with `Run workflow`). Download it on the tablet and install it (allow installs from the browser).
-- `apk-latest` builds are signed with a fixed key kept in this public repository, so a new APK installs over the old one. The key is for personal installs only.
+- `apk-latest` builds are signed with one private key, so a new APK installs over the old one. The key is kept in GitHub Actions secrets, not in this repository. APKs from before 2026-12-24 used another key: save a backup in the app, uninstall it, then install the new APK.
 - You write directly over the note. The text goes in after the note line just above the writing, and the starting position sets the indent. `+ Blank page` gives an empty page to write on, and `Undo` right after converting brings the handwriting back.
 - Hold the pen's side button while writing to erase.
 - Signs found by shape: `+`, `=`, and arrows drawn as a straight shaft with a head (`→`, `←`).
