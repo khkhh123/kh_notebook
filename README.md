@@ -45,6 +45,15 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - `Save backup` downloads all notes as one JSON file. `Load backup` restores notes from that file: a note that already exists is replaced only by a newer copy, and missing notes are added.
 - When the storage format changes, `migrateDoc` converts older notes on load, so notes from earlier versions keep working.
 
+## Saving to Google Drive (optional)
+
+- `Save to Drive` keeps all notes in your own Google Drive and merges them on every computer where you turn it on. After that it saves by itself, about 45 seconds after an edit and when you leave the tab. Nobody is asked for Drive access until they press the button.
+- If the same note was changed on two computers, the newer version stays and the older one is kept as a `(copy)`. Deleted notes are deleted everywhere.
+- Drive holds files named `kh_notebook-sync-….json`. The newest three are kept and older ones go to the trash. Each one also works with `Load backup`.
+- **In Claude:** it uses the Google Drive connector.
+- **On your own site:** the button is hidden until you add a client ID. In Google Cloud Console, enable the Google Drive API, set up the OAuth consent screen with the `drive.file` scope (only files this app made), create an OAuth client ID (web application) with your site (such as `https://USER.github.io`) as an authorized JavaScript origin, and put it in `GOOGLE_CLIENT_ID` in `index.html`. Never put a client secret there. Files saved this way and files saved from Claude are not shared with each other.
+- Not available in the Android app; use a backup file there.
+
 ## Sending to Notion
 
 - When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser only `Copy for Notion` works: it copies Markdown that you paste into Notion yourself.
@@ -58,7 +67,9 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **With a Claude account:** open the app as a claude.ai artifact to send notes straight to Notion.
 - Or download `index.html` and open it in a browser.
 
-Notes are stored only in your own browser. Nothing is sent to a server.
+- **With a PDF next to it:** https://khkhh123.github.io/kh_notebook/desk/ shows this app on the left and the [Flipback](https://github.com/khkhh123/kh_flipback_pdf) PDF viewer on the right. Drag the bar between them to resize. Notes are the same ones as at the address above.
+
+Notes are stored only in your own browser, unless you turn on saving to your own Google Drive.
 
 ## License
 
