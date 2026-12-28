@@ -7,6 +7,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 ## Features
 
 - **Outline editing:** Enter adds an item, Tab / Shift+Tab indents and outdents, Ctrl+. switches between bullet, pipe and plain text.
+- **Folding:** click the triangle that appears in place of the bullet, or press Ctrl+↑ / Ctrl+↓ (with Shift: everything). Folded items stay in backups and in what you send to Notion.
 - **Quick markers:** start a line with `- ` for a bullet or `| ` for a pipe item (drawn with `├─` / `└─`).
 - **Word memos:** put the cursor on a word and press Ctrl+M (or Alt+M, or Alt+click). An L-shaped arrow runs from under the word to the memo. Several memos on one line stack without overlapping, and each memo follows its word when the text changes.
 - **Multi-line selection:** select several lines to bold or color them, indent them, switch their kind, delete, copy or cut them.
