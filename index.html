@@ -1758,7 +1758,8 @@ $('#nq').addEventListener('input',drawList);
 function syncPick(){const n=doc().notion;$('#nsel').textContent=n?T('보낼 곳: ')+(n.no!=null?n.no+'. ':'')+n.title+(n.sentAt?T(' (마지막으로 보낸 때 ')+new Date(n.sentAt).toLocaleString(LANG==='en'?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':''):T('보낼 논문을 고르세요.');$('#nsend').disabled=!n||!mcp;$('#nchoice').hidden=true;if(papers)drawList()}
 $('#nsend').addEventListener('click',()=>send('auto'));
 $('#nchoice').addEventListener('click',e=>{const m=e.target.closest('button')&&e.target.closest('button').dataset.m;if(!m)return;$('#nchoice').hidden=true;if(m!=='cancel')send(m);else stat(T('보내지 않았습니다.'))});
-function snapHtml(ov){foldShow(true);layoutAll();const ed=$('#ed'),cl=ed.cloneNode(true);foldShow();layoutAll();
+/* laid out at the set page width even when the app itself sits in a narrow pane */
+function snapHtml(ov){const ed=$('#ed'),sl=ed.scrollLeft,W=Math.max(320,ed.clientWidth,(store.pw||880)-62);ed.style.width=W+'px';foldShow(true);layoutAll();const cl=ed.cloneNode(true);ed.style.width=cl.style.width='';foldShow();layoutAll();ed.scrollLeft=sl;
   const om=[...ed.querySelectorAll('m-x')],cm=[...cl.querySelectorAll('m-x')];
   cm.forEach((m,i)=>{const s=document.createElement('span');s.className='mxs';const sr=om[i]&&om[i].shadowRoot;s.innerHTML=sr?[...sr.childNodes].filter(n=>n.nodeName!=='LINK'&&n.nodeName!=='STYLE').map(n=>n.outerHTML||n.textContent).join(''):m.textContent;m.replaceWith(s)});
   cl.removeAttribute('contenteditable');cl.removeAttribute('tabindex');cl.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
@@ -1766,11 +1767,13 @@ function snapHtml(ov){foldShow(true);layoutAll();const ed=$('#ed'),cl=ed.cloneNo
   const lns=[...cl.querySelectorAll('.ln')];for(let k=lns.length-1;k>0;k--){if(lns[k].querySelector('.tx').textContent.trim()||lns[k].querySelector('.note')||lns[k].querySelector('.att'))break;lns[k].remove()}
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
   const f=FONTS.find(x=>x[0]===store.ff)||FONTS[0];const links=['https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',...f[3]].map(u=>'<link rel="stylesheet" href="'+u+'">').join('');
-  const ff=document.documentElement.style.getPropertyValue('--ff'),W=Math.max(320,ed.clientWidth);
+  const ff=document.documentElement.style.getPropertyValue('--ff');
   const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   return '<!doctype html><html lang="'+LANG+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(doc().title||'kh_notebook')+'</title>'+links+'<style>'+css+
-    '\nhtml,body{height:auto}body{display:block;margin:0;padding:14px 18px;overflow:auto;min-width:'+(W+36)+'px}#ed{padding-bottom:6px;width:'+W+'px;height:auto!important;columns:auto!important;overflow:visible!important}.ttl{font-family:var(--ff);font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px;max-width:'+W+'px}.mxs{display:inline-block}.mxs .katex{font-size:1.08em}</style></head><body'+(ff?' style="--ff:'+esc(ff)+'"':'')+'>'+(doc().title?'<div class="ttl">'+esc(doc().title)+'</div>':'')+cl.outerHTML+'</body></html>'}
-async function bodyFor(md){const nm=store.nm||'view';if(nm==='text')return md;
+    '\nhtml,body{height:auto}body{display:block;margin:0;padding:14px 18px;overflow:auto;min-width:'+(W+36)+'px;zoom:clamp(.4,tan(atan2(100vw - 18px,'+(W+36)+'px)),1)}#ed{padding-bottom:6px;width:'+W+'px;height:auto!important;columns:auto!important;overflow:visible!important}.ttl{font-family:var(--ff);font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px;max-width:'+W+'px}.mxs{display:inline-block}.mxs .katex{font-size:1.08em}</style></head><body'+(ff?' style="--ff:'+esc(ff)+'"':'')+'>'+(doc().title?'<div class="ttl">'+esc(doc().title)+'</div>':'')+cl.outerHTML+'</body></html>'}
+/* notes are wide: open the Notion page up to its full width; sending goes on if that is refused */
+async function wide(){try{await mcp.callTool('Notion','notion-update-page',{page_id:doc().notion.url,command:'update_properties',full_width:true},{cache:false})}catch(e){console.warn('full width',e)}}
+async function bodyFor(md){await wide();const nm=store.nm||'view';if(nm==='text')return md;
   stat(T('화면 그림을 만드는 중입니다.'));let h=snapHtml();if(h.length>190000&&hasImgs()){for(const[mw,q]of[[900,.7],[640,.55],[460,.45]]){h=snapHtml(await shrinkAll(mw,q));if(h.length<=190000)break}}if(h.length>190000)throw{code:'held_export',message:T('정리가 너무 길어 앱 화면으로 넣을 수 없습니다. 노션 글로 보내 주세요.')};
   const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   const r=await mcp.callTool('Notion','notion-create-attachment',{content:h,filename:'kh_notebook-'+ds+'.html'},{cache:false});
