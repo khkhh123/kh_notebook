@@ -27,7 +27,8 @@ body.drag iframe{pointer-events:none}
 /* Both apps run as they are, from their own pages. Change these two addresses to use other copies. */
 const SITE='https://khkhh123.github.io/',NOTE=/^https?:$/.test(location.protocol)?'../':SITE+'kh_notebook/',PAPER=SITE+'kh_flipback_pdf/';
 const $=i=>document.getElementById(i),d=$('desk'),bar=$('bar'),ko=/^ko/i.test(navigator.language||''),K='kh-desk-split';let v=50;
-$('left').src=NOTE;$('right').src=PAPER;
+/* the browser may keep an old copy for ten minutes; a new address each time always gets the latest version */
+const now='?t='+Date.now();$('left').src=NOTE+now;$('right').src=PAPER+now;
 const name=(e,a,b)=>{e.title=ko?a:b;e.setAttribute('aria-label',e.title)};
 name(bar,'끌어서 너비 조절, 더블클릭하면 반반','Drag to resize, double-click for equal halves');name($('b-r'),'논문만 크게','Paper only');name($('b-l'),'노트만 크게','Notes only');
 try{const s=localStorage.getItem(K);if(s!==null&&isFinite(+s))v=+s}catch{}
