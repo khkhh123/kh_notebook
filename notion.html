@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>kh_notebook · Notion</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;text-align:center;word-break:keep-all}</style></head><body><p id="m"></p>
+<script>
+/* Notion sends people back here after signing in. The token goes into this browser only, and the address is cleared at once */
+{const q=new URLSearchParams(location.hash.slice(1)),ko=/^ko/i.test(navigator.language||'');history.replaceState(null,'',location.pathname);let ok=false;
+try{const st=localStorage.getItem('kh-notion-state');localStorage.removeItem('kh-notion-state');if(st&&st===q.get('state')){if(q.get('token')){localStorage.setItem('kh-notion',JSON.stringify({token:q.get('token'),name:q.get('name')||''}));ok=true}else localStorage.setItem('kh-notion',JSON.stringify({error:(q.get('error')||'?').slice(0,60),t:Date.now()}))}}catch(e){}
+document.getElementById('m').textContent=ok?(ko?'노션에 연결했습니다. 이 창은 닫아도 됩니다.':'Connected to Notion. You can close this window.'):(ko?'노션 연결이 끝나지 않았습니다. 이 창을 닫고 다시 로그인해 주세요.':'The connection did not finish. Close this window and sign in again.');
+if(ok)setTimeout(()=>window.close(),900)}
+</script></body></html>

@@ -7,7 +7,7 @@
 <p>시행일: 2026년 12월 29일</p>
 <p>이 방침은 <a href="https://khkhh123.github.io/kh_notebook/">kh_notebook</a>, <a href="https://khkhh123.github.io/kh_flipback_pdf/">Flipback</a>, 그리고 둘을 나란히 띄우는 <a href="https://khkhh123.github.io/kh_notebook/desk/">책상 페이지</a>에 적용됩니다.</p>
 <h2>요약</h2>
-<p>개발자는 사용자의 노트, PDF, 메모, Google 계정 정보를 수집하거나 볼 수 없습니다. 자료를 받는 개발자 서버가 없습니다.</p>
+<p>개발자는 사용자의 노트, PDF, 메모, Google 계정 정보를 수집하거나 볼 수 없습니다. Drive에 저장할 때는 개발자 서버를 거치지 않습니다. 노션으로 보낼 때만 개발자의 전달 서버를 거치며, 그 서버는 내용을 저장하거나 기록하지 않습니다.</p>
 <h2>저장되는 곳</h2>
 <ul><li>노트, 연 PDF, 메모, 읽던 위치, 화면 설정은 사용자의 브라우저 안에 저장됩니다.</li>
 <li>사용자가 <b>Drive 저장 켜기</b>를 누르고 Google에 로그인한 경우에만, 같은 자료가 사용자 본인의 Google Drive에도 저장됩니다. 브라우저와 Google 사이에서 직접 전송됩니다.</li></ul>
@@ -17,8 +17,13 @@
 <li>Google 로그인 토큰은 약 1시간 동안 유효하며, 열려 있는 브라우저 탭에만 보관됩니다.</li>
 <li>Google 사용자 데이터를 다른 사람에게 넘기거나 팔지 않고, 광고나 인공지능 학습에 쓰지 않습니다.</li>
 <li>Google API에서 받은 정보의 사용은 제한적 사용 요건을 포함한 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 서비스 사용자 데이터 정책</a>을 따릅니다.</li></ul>
+<h2>노션으로 보내기</h2>
+<ul><li>사용자가 <b>노션 로그인</b>을 하고 보내기를 누른 경우에만 해당합니다. 노션은 웹 페이지에서 직접 오는 요청을 받지 않아서, 요청이 개발자가 Cloudflare Workers에서 운영하는 <a href="https://github.com/khkhh123/kh_notebook/blob/main/worker/notion.js">전달 서버</a>를 거쳐 노션으로 갑니다.</li>
+<li>이때 보내는 정리의 내용(글, 그림), 고른 데이터베이스와 페이지의 정보, 노션 접근 토큰이 서버를 지나갑니다. 서버는 이것을 저장하거나 기록하지 않고 전달만 합니다.</li>
+<li>노션 접근 토큰은 사용자의 브라우저에만 보관됩니다. 앱에서 로그아웃하면 지워지고, 노션 설정의 연결 목록에서 접근 권한을 해제할 수 있습니다.</li>
+<li>로그인할 때 사용자가 선택한 페이지와 데이터베이스에만 접근합니다.</li></ul>
 <h2>외부 서비스</h2>
-<p>페이지는 GitHub Pages에서 제공되고, PDF와 수식 표시에 필요한 프로그램은 공개 배포 서버(cdnjs, jsDelivr)에서 받습니다. Drive를 켜면 Google의 로그인 프로그램도 받습니다. 이 서비스들은 접속할 때 IP 주소 같은 일반 접속 정보를 받을 수 있습니다. 노트와 PDF 내용은 GitHub이나 배포 서버로 보내지 않습니다.</p>
+<p>페이지는 GitHub Pages에서 제공되고, PDF와 수식 표시에 필요한 프로그램은 공개 배포 서버(cdnjs, jsDelivr)에서 받습니다. Drive를 켜면 Google의 로그인 프로그램도 받습니다. 이 서비스들은 접속할 때 IP 주소 같은 일반 접속 정보를 받을 수 있습니다. 노트와 PDF 내용은 GitHub이나 배포 서버(cdnjs, jsDelivr)로 보내지 않습니다.</p>
 <h2>삭제와 접근 해제</h2>
 <ul><li>브라우저에 있는 자료는 앱에서 지우거나 이 사이트의 브라우저 데이터를 삭제하면 없어집니다.</li>
 <li>Drive에 있는 파일은 본인 Google Drive에서 직접 지울 수 있습니다.</li>
@@ -30,7 +35,7 @@
 <p>Effective December 29, 2026</p>
 <p>This policy covers <a href="https://khkhh123.github.io/kh_notebook/">kh_notebook</a>, <a href="https://khkhh123.github.io/kh_flipback_pdf/">Flipback</a> and the <a href="https://khkhh123.github.io/kh_notebook/desk/">page that shows them side by side</a>.</p>
 <h2>In short</h2>
-<p>The developer does not collect, and cannot see, your notes, PDFs, memos or Google account details. There is no developer server that receives them.</p>
+<p>The developer does not collect, and cannot see, your notes, PDFs, memos or Google account details. Saving to Drive does not pass through any developer server. Only sending to Notion passes through the developer's relay, which does not store or log the contents.</p>
 <h2>Where your data is kept</h2>
 <ul><li>Notes, opened PDFs, memos, your reading position and display settings are kept in your own browser.</li>
 <li>Only if you press <b>Save to Drive</b> and sign in to Google are they also saved in your own Google Drive. They travel directly between your browser and Google.</li></ul>
@@ -40,6 +45,11 @@
 <li>The Google sign-in token is valid for about an hour and is kept only in the open browser tab.</li>
 <li>Google user data is not sold or passed to others, and is not used for advertising or for training AI.</li>
 <li>Use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</li></ul>
+<h2>Sending to Notion</h2>
+<ul><li>This applies only if you <b>sign in to Notion</b> and press send. Notion does not accept requests made directly from a web page, so they go to Notion through a <a href="https://github.com/khkhh123/kh_notebook/blob/main/worker/notion.js">relay</a> that the developer runs on Cloudflare Workers.</li>
+<li>The contents of the note you send (text and images), details of the database and page you picked, and your Notion access token pass through it. The relay only passes them on and does not store or log them.</li>
+<li>The Notion access token is kept only in your browser. Logging out in the app deletes it, and you can remove the app's access from the connections list in your Notion settings.</li>
+<li>Only the pages and databases you select when signing in can be accessed.</li></ul>
 <h2>Other services</h2>
 <p>The pages are served by GitHub Pages, and the libraries that show PDFs and equations come from public delivery networks (cdnjs, jsDelivr). If you turn on Drive, Google's sign-in library is loaded too. These services may receive ordinary connection details such as your IP address. The contents of your notes and PDFs are not sent to GitHub or the delivery networks.</p>
 <h2>Deleting data and removing access</h2>
