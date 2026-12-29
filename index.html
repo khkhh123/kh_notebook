@@ -205,19 +205,17 @@ html.app #keys.open{display:flex}
 #gView select,#gView input{min-height:26px;border-color:transparent;background:var(--panel);border-radius:5px}
 #gView select:hover,#gView input:hover{border-color:var(--rule)}
 #gView #ffSel{max-width:130px}#gView #lhSel,#gView #inSel{max-width:104px}#gView input{width:52px}
-/* no boxes: a thin line between groups. The line at the start of a row is clipped away */
-.grp{border:0;border-radius:0;padding:0 5px;position:relative}
-.grp::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--rule)}
-#tools{gap:0;margin-left:-6px;clip-path:inset(0 -100vw -100vh 2px)}
-#tools .grp{display:contents}
-.hd{display:flex;align-items:center;position:relative;padding-left:5px}
-.hd::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--rule)}
+/* a slim box around each group */
+.grp{border:1px solid var(--rule);border-radius:6px;padding:0 2px}
+#tools{gap:3px 4px}
+.hd{display:flex;align-items:center}
+#gView{gap:0 2px;padding-right:2px}
 .hd>i{font-style:normal;font-size:11.5px;color:var(--mute);padding:0 4px;white-space:nowrap}
 .dd{display:flex}
 #tools label{padding:0 3px}
 html.app .hd>i,html.app #tools #gView{display:none}
 html.app #gIns .hd>i{display:block}
-html.app.set #tools #gView{display:contents}
+html.app.set #tools #gView{display:flex}
 #kb{position:relative}
 #keysBtn{border-color:transparent;background:none;color:var(--mute)}
 html:not(.app) #keys{display:none}
