@@ -1945,11 +1945,11 @@ const PDF=(()=>{
   return{
     want(){const p=doc().paper;if(p&&!quiet&&!(now&&now.key===p.key))send({open:{key:p.key,name:p.name}})},
     bar(group){const p=doc().paper,mate=now&&store.docs.find(d=>d.paper&&d.paper.key===now.key);
-      if(p){const x=btn('×',()=>{delete doc().paper;saveNow();nav()},KO('PDF와 짝 풀기','Unpair the PDF'));group('▤',out?btn(p.name,()=>send({open:{key:p.key,name:p.name}}),KO('이 노트의 PDF 열기','Open the PDF of this note')):p.name,x)}
+      if(p){const x=btn('×',()=>{delete doc().paper;saveNow();nav()},KO('PDF와 pair 풀기','Unpair the PDF'));group('▤',out?btn(p.name,()=>send({open:{key:p.key,name:p.name}}),KO('이 노트의 PDF 열기','Open the PDF of this note')):p.name,x)}
       if(!now||p&&p.key===now.key||mate&&mate.id===store.cur)return;
       if(mate)return group('▤ '+now.name,btn(dt(mate),()=>go(chain(mate.id)),KO('이 PDF의 노트','The note of this PDF')));
       const fresh=btn(KO('새 노트로','New note'),()=>{const d=newDoc();d.title=now.title||now.name.replace(/\.pdf$/i,'');d.paper={key:now.key,name:now.name};store.docs.push(d);quiet=true;openDoc(d.id);quiet=false});
-      group('▤ '+now.name,...(p?[fresh]:[btn(KO('이 노트와 짝짓기','Pair with this note'),pair),fresh]))},
+      group('▤ '+now.name,...(p?[fresh]:[btn(KO('이 노트와 pair','Pair with this note'),pair),fresh]))},
     async init(){
       if(window.claude&&window.claude.use){let e=null;try{e=await window.claude.use('embed')}catch(x){}if(!e||!e.emit)return;const i=typeof e.input==='function'?e.input():e.input;if(i==null)return;out=m=>e.emit(m);const all=v=>(v&&Array.isArray(v.msgs)?v.msgs:[]).forEach(heard);if(e.onInput)e.onInput(all);all(i)}
       else if(parent!==self){try{if(parent.location.origin!==location.origin)return}catch(x){return}out=m=>parent.postMessage(m,location.origin);addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin)heard(e.data)})}
