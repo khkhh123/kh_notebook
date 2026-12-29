@@ -57,14 +57,14 @@ A web note app for outlining papers while you read them. It is a single file (`i
 
 ## Sending to Notion
 
-- When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser only `Copy for Notion` works: it copies Markdown that you paste into Notion yourself.
+- When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser an `Export PDF` button takes its place.
 - Open `Send to Notion`, press `Connect DB` (or `Change DB`) and paste the link of your Notion database. The database needs a title property. A number property (such as `No.` or `연번`) and a checkbox (such as `Done` or `정리 완료`) are used when they exist.
 - Pick a page and press `Put in My notes`. The notes go under the page's `# My notes` heading (or `# 내 정리`), above the next `---` divider. If the page has no such section, one is added at the end of the page. Nothing else on the page is changed.
 - Word memos are written below their line as `↳ word: memo`. Bold and colors carry over.
 
 ## Try it
 
-- **No account needed:** https://khkhh123.github.io/kh_notebook/ (GitHub Pages). Everything works except sending straight to Notion; use `Copy for Notion` and paste instead.
+- **No account needed:** https://khkhh123.github.io/kh_notebook/ (GitHub Pages). `Export PDF` takes the place of sending to Notion.
 - **With a Claude account:** open the app as a claude.ai artifact to send notes straight to Notion.
 - Or download `index.html` and open it in a browser.
 
