@@ -117,6 +117,18 @@ m-x:hover{background:light-dark(#eef2ff,#1d2440)}
 #mx[hidden]{display:none}
 #mxIn{width:100%;min-height:40px;border:1px solid var(--rule);border-radius:6px;padding:0 10px;background:var(--bg);font:15px ui-monospace,Menlo,Consolas,monospace}
 #mxPrev{min-height:48px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--rule);border-radius:6px;padding:6px;font-size:1.15em;overflow-x:auto}
+#dvp{position:fixed;inset:0;z-index:70;background:#0006;display:flex;align-items:center;justify-content:center;padding:12px}
+#dvp>div{width:min(520px,100%);max-height:min(620px,100%);background:var(--bg);border:1px solid var(--ink);border-radius:8px;box-shadow:0 8px 28px #0003;padding:16px;display:flex;flex-direction:column;gap:10px}
+#dvp h2{font-size:18px;margin:0;line-height:1.3}
+#dvp .cr{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:14px}
+#dvp .cr button{border:0;padding:0 6px;font-size:14px;text-decoration:underline}
+#dvp input{width:100%;min-height:36px;border:1px solid var(--rule);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px}
+#dvp .ls{flex:1 1 280px;min-height:120px;overflow:auto;border:1px solid var(--rule);border-radius:6px}
+#dvp .ls button{display:block;width:100%;min-height:40px;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+#dvp .ls button:hover{background:var(--panel)}
+#dvp .ls p{margin:0;padding:12px;font-size:14px;color:var(--mute)}
+#dvp .ft button{min-height:36px;padding:0 12px;font-size:14px}
+#drvDir{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 #mx .hint{font-size:13px;color:var(--mute);margin:0}
 #mx label{font-size:14px;display:flex;gap:6px;align-items:center}
 #keys{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding:8px max(16px,2vw);display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -226,7 +238,7 @@ html.app .ink-bar button,.ink-bar button{min-height:32px;padding:0 10px;font-siz
   <button id="del" class="sm">삭제</button>
   <button id="bkOut" class="sm" title="모든 정리를 파일 하나로 저장">백업 저장</button>
   <button id="bkIn" class="sm" title="백업 파일에서 정리 불러오기">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
-  <button id="drvBtn" class="sm" hidden title="내 Google Drive에 노트를 저장하고, 다른 컴퓨터에서 이어 씁니다. 켠 뒤에는 자동으로 저장됩니다."></button><button id="drvOff" class="sm" hidden></button>
+  <button id="drvBtn" class="sm" hidden title="내 Google Drive에 노트를 저장하고, 다른 컴퓨터에서 이어 씁니다. 켠 뒤에는 자동으로 저장됩니다."></button><button id="drvDir" class="sm" hidden></button><button id="drvOff" class="sm" hidden></button>
   <span class="sp"></span>
   <label id="ffz">글꼴 <select id="ffSel" aria-label="본문 글꼴"></select></label>
   <label id="lhz">줄 간격 <select id="lhSel" aria-label="줄 간격"></select></label>
@@ -312,7 +324,7 @@ const EN={"내 Google Drive에 노트를 저장하고, 다른 컴퓨터에서 �
 let LANG=(()=>{try{const st=JSON.parse(localStorage.getItem('gaejo-memo-v1')||'null');if(st&&(st.lang==='en'||st.lang==='ko'))return st.lang;if(st&&Array.isArray(st.docs)&&st.docs.length)return /^ko/i.test(navigator.language||'')?'ko':'en'}catch(e){}return 'en'})();
 const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
 const KEYS_EN="<span><kbd>Enter</kbd> new item</span><span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> indent</span><span><kbd>Ctrl+.</kbd> switch bullet / pipe / text</span><span><kbd>Ctrl+↑</kbd>/<kbd>Ctrl+↓</kbd> fold / unfold sub-items (with <kbd>Shift</kbd>: all)</span><span>Start a line with <kbd>- </kbd> bullet, <kbd>| </kbd> pipe</span><span>Word memo: put the cursor on a word, <kbd>Ctrl+M</kbd> or <kbd>Alt</kbd>+click</span><span><kbd>Enter</kbd> in a memo goes back to the text</span><span><kbd>Ctrl+B</kbd> bold (the word under the cursor if nothing is selected)</span><span>Select several lines to <kbd>Tab</kbd>, style, delete or copy them</span><span><kbd>Alt+=</kbd> equation (or type $...$ in the text)</span><span>Image / table: <kbd>Ctrl+V</kbd> in the text (screenshots, Excel and web tables). In a table <kbd>Tab</kbd> next cell, <kbd>Enter</kbd> cell below</span><span><kbd>PageDown</kbd>/<kbd>PageUp</kbd> or mouse wheel: turn the page</span><span><kbd>Ctrl+Enter</kbd> continue on a new page</span><span><kbd>--&gt;</kbd> arrow →</span><span><kbd>Ctrl+Z</kbd> undo</span><span style=\"opacity:.6\">version 12-28</span>";
-const I18N_SKIP='#drvBtn,#drvOff,#lhSel,#ffSel,#ed,#nprev,#nlist,#docs,#nstat,#dbname,#dbchg,#nsel,#samp,#del,#keys,#keysKo,#mColor,#mCols,#fsSel,#mxPrev,#lang,script,style,m-x';
+const I18N_SKIP='#drvBtn,#drvOff,#drvDir,#dvp,#lhSel,#ffSel,#ed,#nprev,#nlist,#docs,#nstat,#dbname,#dbchg,#nsel,#samp,#del,#keys,#keysKo,#mColor,#mCols,#fsSel,#mxPrev,#lang,script,style,m-x';
 const _orig=new Map(),_origA=new Map();
 function i18nStatic(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const nodes=[];
@@ -1643,7 +1655,10 @@ const DV=(()=>{
   const conn=m=>({
     async list(){const v=val(await m.callTool(DR,'search_files',{query:"title contains '"+PRE+"' and owner = 'me'",orderBy:'modifiedTime desc',pageSize:50,excludeContentSnippets:true},{cache:false}));return(v&&v.files||[]).map(f=>({id:f.id,name:String(f.title||'')}))},
     async get(id){const r=await m.callTool(DR,'download_file_content',{fileId:id},{cache:false}),v=val(r),c=(r.content||[]).find(x=>x.resource&&x.resource.blob),b=c?c.resource.blob:v&&(v.content||v.blob||v.data);if(typeof b!=='string')throw{code:'no_content'};return un64(b)},
-    async put(name,text){await m.callTool(DR,'create_file',{title:name,textContent:text,contentMimeType:'application/json',disableConversionToGoogleType:true})},
+    async put(name,text,dir){await m.callTool(DR,'create_file',{title:name,textContent:text,contentMimeType:'application/json',disableConversionToGoogleType:true,...(dir?{parentId:dir}:{})})},
+    async folders(at,w){const out=[];let pageToken;for(let k=0;k<4;k++){const v=val(await m.callTool(DR,'search_files',{query:"mimeType = 'application/vnd.google-apps.folder' and "+(w?"title contains '"+w.replace(/[\\']/g,'\\$&')+"'":"parentId = '"+(at||'root')+"'"),pageSize:100,excludeContentSnippets:true,...(pageToken?{pageToken}:{})},{cache:false}))||{};
+      out.push(...(v.files||[]).filter(f=>!f.capabilities||f.capabilities.canAddChildren!==false).map(f=>({id:f.id,name:String(f.title||'')})));pageToken=v.nextPageToken;if(!pageToken||w)break}return out},
+    async mkdir(name,at){const v=val(await m.callTool(DR,'create_file',{title:name,contentMimeType:'application/vnd.google-apps.folder',...(at?{parentId:at}:{})}));return v&&v.id},
     async trash(id){await m.callTool(DR,'trash_file',{fileId:id})}});
   /* plain web page: Google's own sign-in, limited to files this app made (drive.file) */
   const js=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=()=>no({code:'network'});document.head.appendChild(x)});
@@ -1652,7 +1667,9 @@ const DV=(()=>{
   const rest=()=>{const go=async(u,o={})=>{const r=await fetch('https://www.googleapis.com/'+u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tok.v}});if(r.status===401)tok=null;if(!r.ok)throw{code:'http_'+r.status};return r};return{auth,
     async list(){const r=await go('drive/v3/files?'+new URLSearchParams({q:"name contains '"+PRE+"' and trashed = false",orderBy:'modifiedTime desc',pageSize:'50',fields:'files(id,name)'}));return(await r.json()).files||[]},
     async get(id){return(await go('drive/v3/files/'+encodeURIComponent(id)+'?alt=media')).text()},
-    async put(name,text){const b='kh'+uid();await go('upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,mimeType:'application/json'})+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+text+'\r\n--'+b+'--'})},
+    async folders(at,w){const e=x=>x.replace(/[\\']/g,'\\$&'),r=await go('drive/v3/files?'+new URLSearchParams({q:"mimeType = 'application/vnd.google-apps.folder' and trashed = false and "+(w?"name contains '"+e(w)+"'":"'"+e(at||'root')+"' in parents"),pageSize:'200',fields:'files(id,name)'}));return(await r.json()).files||[]},
+    async mkdir(name,at){const r=await go('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',...(at?{parents:[at]}:{})})});return(await r.json()).id},
+    async put(name,text,dir){const b='kh'+uid();await go('upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,mimeType:'application/json',...(dir?{parents:[dir]}:{})})+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+text+'\r\n--'+b+'--'})},
     async trash(id){await go('drive/v3/files/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'})}}};
   const body=d=>JSON.stringify([d.title,d.lines.map(l=>({...l,id:0,fd:0,memos:l.memos.map(m=>({...m,id:0}))}))]);
   const same=(a,b)=>body(a)===body(b);
@@ -1675,32 +1692,66 @@ const DV=(()=>{
     if(!store.docs.length)store.docs.push(newDoc());
     if(!store.docs.some(d=>d.id===store.cur)){store.cur=[...store.docs].sort((a,b)=>b.updated-a.updated)[0].id;hit=true}
     if(hit){hist=[];fut=[];$('#title').value=doc().title||'';render(null);syncPick();mark(doc())}docList();return n}
-  const why=c=>c==='needs_reauth'||c==='server_not_connected'||c==='selection_required'?ks('claude.ai 설정의 커넥터에서 Google Drive 연결을 확인해 주세요.','Check the Google Drive connector in claude.ai settings.'):/too_large|413/.test(String(c))?ks('노트가 너무 커서 Drive로 옮길 수 없습니다. 백업 저장을 써 주세요.','The notes are too large for Drive. Use Save backup instead.'):ks('Drive에 저장하지 못했습니다. 노트는 이 브라우저에 그대로 있습니다.','Could not save to Drive. Your notes are still in this browser.')+' ['+String(c||'?').slice(0,80)+']';
+  const why=c=>c==='lost'?ks('Drive에 저장해 둔 파일이 없습니다. 저장할 폴더를 다시 골라 주세요. 노트는 이 브라우저에 그대로 있습니다.','The saved file is no longer in Drive. Choose a folder again. Your notes are still in this browser.'):c==='needs_reauth'||c==='server_not_connected'||c==='selection_required'?ks('claude.ai 설정의 커넥터에서 Google Drive 연결을 확인해 주세요.','Check the Google Drive connector in claude.ai settings.'):/too_large|413/.test(String(c))?ks('노트가 너무 커서 Drive로 옮길 수 없습니다. 백업 저장을 써 주세요.','The notes are too large for Drive. Use Save backup instead.'):ks('Drive에 저장하지 못했습니다. 노트는 이 브라우저에 그대로 있습니다.','Could not save to Drive. Your notes are still in this browser.')+' ['+String(c||'?').slice(0,80)+']';
+  const dirName=()=>st.dir&&st.dir.id?st.dir.name:ks('내 드라이브','My Drive');
+  /* folder picker: resolves to {id,name} (id '' is My Drive) or null */
+  function pick(){return new Promise(done=>{const mkE=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(t==='button')e.type='button';return e},back=document.activeElement;
+    const w=mkE('div'),b=mkE('div'),cr=mkE('div','','cr'),q=mkE('input'),ls=mkE('div','','ls'),ft=mkE('div','','row ft'),nw=mkE('button',ks('새 폴더','New folder')),no=mkE('button',ks('취소','Cancel')),ok=mkE('button','','pri');
+    w.id='dvp';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',ks('Drive에서 저장할 폴더 고르기','Choose a Drive folder to save in'));q.type='search';q.placeholder=ks('폴더 이름으로 찾고 Enter','Folder name, then Enter');q.setAttribute('aria-label',q.placeholder);
+    const sp=mkE('span');sp.style.flex='1';ft.append(nw,sp,no,ok);b.append(mkE('h2',ks('Drive에서 저장할 폴더 고르기','Choose a Drive folder to save in')),cr,q,ls,ft);w.append(b);document.body.append(w);
+    let path=[{id:'',name:ks('내 드라이브','My Drive')}],n=0;const here=()=>path[path.length-1];
+    const end=v=>{n=-1;w.remove();document.removeEventListener('keydown',esc,true);if(back&&back.focus)back.focus({preventScroll:true});done(v)};
+    const esc=e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();end(null)}};document.addEventListener('keydown',esc,true);
+    const say=t=>ls.replaceChildren(mkE('p',t));
+    async function show(word){const id=++n;cr.replaceChildren();path.forEach((p,k)=>{if(k)cr.append(mkE('span','›'));const a=mkE('button',p.name);a.onclick=()=>{path=path.slice(0,k+1);q.value='';show()};cr.append(a)});
+      ok.textContent=ks("'"+here().name+"'에 저장","Save in '"+here().name+"'");say(ks('폴더를 불러오는 중입니다.','Loading folders.'));
+      try{const fs=(await via.folders(here().id,word)).sort((x,y)=>x.name.localeCompare(y.name,'ko',{numeric:true}));if(id!==n)return;
+        if(!fs.length)return say(word?ks('맞는 폴더가 없습니다.','No matching folders.'):ks('이 안에 폴더가 없습니다. 여기에 저장하거나 새 폴더를 만드세요.','No folders in here. Save here or make a new one.'));
+        ls.replaceChildren(...fs.map(f=>{const a=mkE('button','📁 '+f.name);a.title=f.name;a.onclick=()=>{path=word?[path[0],f]:[...path,f];q.value='';show()};return a}))}
+      catch(e){console.warn('drive: folders',e);if(id===n)say(ks('폴더를 불러오지 못했습니다.','Could not load folders.')+' ['+String(e&&(e.code||e.message)||'?').slice(0,80)+']')}}
+    q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();show(q.value.trim())}});
+    nw.onclick=()=>{const i=mkE('input');i.placeholder=ks('새 폴더 이름을 쓰고 Enter','Name of the new folder, then Enter');i.setAttribute('aria-label',i.placeholder);nw.disabled=true;b.insertBefore(i,ft);i.focus();
+      i.addEventListener('keydown',async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const t=i.value.trim();if(!t||i.disabled)return;i.disabled=true;
+        try{let id=await via.mkdir(t,here().id);if(!id){const f=(await via.folders(here().id)).find(f=>f.name===t);id=f&&f.id}if(n<0)return;if(id)path=[...path,{id,name:t}];i.remove();nw.disabled=false;show();ok.focus()}
+        catch(x){console.warn('drive: mkdir',x);i.disabled=false;say(ks('폴더를 만들지 못했습니다.','Could not make the folder.')+' ['+String(x&&(x.code||x.message)||'?').slice(0,80)+']')}})};
+    no.onclick=()=>end(null);ok.onclick=()=>end(here());w.addEventListener('mousedown',e=>{if(e.target===w)end(null)});show();q.focus()})}
+  let picking=false;
+  async function choose(){if(picking||busy||!via)return;picking=true;try{if(via.auth)await via.auth(true);const f=await pick();if(f){const mv=!st.on||(st.dir&&st.dir.id||'')!==f.id;st.dir={id:f.id,name:f.name,at:Date.now()};st.on=1;st.lost=0;if(mv)st.mv=1;keep();picking=false;await sync(true)}}catch(e){alertBk(why(e&&(e.code||e.message)))}picking=false;paint()}
   const settle=()=>{L().forEach(syncLine);saveNow()};
   const free=async()=>{while(composing)await new Promise(r=>setTimeout(r,400))};
   async function sync(tap){if(!via||!st.on||busy)return;busy=true;clearTimeout(timer);timer=0;state='busy';paint();
     try{if(via.auth)await via.auth(tap);
       const fs=(await via.list()).filter(f=>NAME.test(f.name)).sort((a,b)=>NAME.exec(b.name)[1]-NAME.exec(a.name)[1]);let n=0;
+      if(!fs.length&&st.at&&Date.now()-st.at>3e5&&!st.mv){st.lost=1;keep();throw{code:'lost'}}st.lost=0;
       for(const f of fs.filter(f=>!st.seen.includes(f.name)).slice(0,KEEP)){let j=null;const t=await via.get(f.id);try{j=JSON.parse(t).store}catch(e){}if(!j||!Array.isArray(j.docs)){console.warn('drive: unreadable',f.name);continue}
-        await free();settle();n+=merge(j);st.seen.push(f.name)}
+        await free();settle();n+=merge(j);if(j.dir&&typeof j.dir.id==='string'&&+j.dir.at>(st.dir&&st.dir.at||0))st.dir={id:j.dir.id,name:String(j.dir.name||''),at:+j.dir.at};st.seen.push(f.name)}
       await free();settle();const ds=mine(),gn=JSON.stringify(store.gone||{});
-      if(ds.length||gn!=='{}')if(!fs.length||gn!==st.gn||ds.some(d=>st.sy[d.id]!==d.updated)){
+      if(ds.length||gn!=='{}')if(!fs.length||st.mv||gn!==st.gn||ds.some(d=>st.sy[d.id]!==d.updated)){
         dirty=false;const o=storeObj(),used=new Set(ds.flatMap(d=>d.lines.map(l=>l.att&&l.att.iid)).filter(Boolean)),imgs={};used.forEach(k=>{if(o.imgs[k])imgs[k]=o.imgs[k]});
         const ver=ds.map(d=>[d.id,d.updated]),name=PRE+'-'+Date.now()+'-'+uid()+'.json';
-        await via.put(name,JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store:{docs:ds,imgs,gone:store.gone||{}}}));
-        st.seen.push(name);ver.forEach(([a,b])=>st.sy[a]=b);st.gn=gn;
-        for(const f of fs.slice(KEEP-1))if(st.seen.includes(f.name))try{await via.trash(f.id)}catch(e){console.warn('drive: trash',e)}}
-      st.seen=st.seen.slice(-40);keep();last=Date.now();state='ok';if(tap)alertBk(ks('Drive에 저장했습니다.','Saved to Drive.')+(n?ks(' 가져온 정리 '+n+'개.',' '+n+' notes brought in.'):''))}
+        await via.put(name,JSON.stringify({app:'kh_notebook',v:1,saved:new Date().toISOString(),store:{docs:ds,imgs,gone:store.gone||{},...(st.dir?{dir:st.dir}:{})}}),st.dir&&st.dir.id);
+        const mv=st.mv;st.mv=0;st.at=Date.now();st.seen.push(name);ver.forEach(([a,b])=>st.sy[a]=b);st.gn=gn;
+        for(const f of mv?fs:fs.slice(KEEP-1))if(st.seen.includes(f.name))try{await via.trash(f.id)}catch(e){console.warn('drive: trash',e)}}
+      st.seen=st.seen.slice(-40);keep();last=Date.now();state='ok';if(tap)alertBk(ks("Drive의 '"+dirName()+"'에 저장했습니다.","Saved in '"+dirName()+"' on Drive.")+(n?ks(' 가져온 정리 '+n+'개.',' '+n+' notes brought in.'):''))}
     catch(e){const c=e&&(e.code||e.message);console.warn('drive',e);state=c==='tap'?'tap':'bad';if(tap)alertBk(why(c))}
     busy=false;paint();if(dirty&&state==='ok')later()}
+  let why0='';const find=()=>look=look||(async()=>{let m=null;why0='';if(window.claude&&window.claude.use){try{m=await window.claude.use('mcp')}catch(e){why0=String(e&&(e.code||e.message)||e).slice(0,80)}}else why0='no claude';via=m?conn(m):GOOGLE_CLIENT_ID?rest():null;if(!via)look=null;paint()})();
   const later=()=>{if(!timer&&st.on&&via)timer=setTimeout(()=>sync(false),45000)};
-  function paint(){const b=$('#drvBtn'),o=$('#drvOff');if(!b)return;b.hidden=!via;o.hidden=!via||!st.on;o.textContent=T('Drive 끄기');b.disabled=busy;
-    b.textContent=!st.on?T('Drive 저장 켜기'):state==='busy'?T('Drive 저장 중'):state==='bad'?T('Drive 저장 다시 하기'):state==='tap'?T('Drive 이어서 저장'):T('Drive 저장됨')+(last?' '+new Date(last).toLocaleTimeString(LANG==='en'?'en-US':'ko-KR',{hour:'2-digit',minute:'2-digit'}):'')}
-  $('#drvBtn').addEventListener('click',()=>{st.on=1;keep();sync(true)});
+  /* inside Claude the button always shows; if the connection is missing, pressing it says why */
+  let look=null,asked=false;const inC=()=>!window.Capacitor&&!!(window.claude||/claude/.test(location.hostname));
+  function paint(){const b=$('#drvBtn'),o=$('#drvOff');if(!b)return;b.hidden=!via&&!inC();o.hidden=b.hidden||!st.on;o.textContent=T('Drive 끄기');{const d=$('#drvDir');d.hidden=o.hidden||!via;d.disabled=busy;d.textContent='📁 '+dirName();d.title=ks('Drive 저장 폴더 바꾸기','Change the Drive folder')}b.disabled=busy||asked;
+    b.textContent=asked?ks('Drive 연결 확인 중','Checking Drive'):st.on&&!via?T('Drive 저장 다시 하기'):!st.on?T('Drive 저장 켜기'):state==='busy'?T('Drive 저장 중'):state==='bad'?T('Drive 저장 다시 하기'):state==='tap'?T('Drive 이어서 저장'):T('Drive 저장됨')+(last?' '+new Date(last).toLocaleTimeString(LANG==='en'?'en-US':'ko-KR',{hour:'2-digit',minute:'2-digit'}):'')}
+  $('#drvBtn').addEventListener('click',async()=>{if(!via){asked=true;paint();const r=await Promise.race([find(),new Promise(k=>setTimeout(()=>k('slow'),20000))]);asked=false;
+    if(!via){paint();alertBk(r==='slow'?ks('Claude가 아직 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요.','Claude has not answered yet. Try again in a moment.')+' [slow]':ks('이 화면에서는 Claude의 커넥터를 쓸 수 없습니다. 새로고침한 뒤 다시 눌러 주세요.','Connectors are not available in this view. Reload the page and try again.')+' ['+(why0||'null')+']');return}}
+    if(st.on)return st.lost?choose():sync(true);
+    /* first time: carry on from what another computer already saved, otherwise ask for a folder */
+    asked=true;paint();let had=false;try{if(via.auth)await via.auth(true);had=(await via.list()).some(f=>NAME.test(f.name))}catch(e){asked=false;paint();return alertBk(why(e&&(e.code||e.message)))}
+    asked=false;paint();if(!had)return choose();st.on=1;keep();sync(true)});
+  $('#drvDir').addEventListener('click',choose);
   $('#drvOff').addEventListener('click',()=>{st.on=0;clearTimeout(timer);timer=0;state='';keep();paint();alertBk(ks('자동 저장을 껐습니다. Drive에 있는 파일은 그대로 있습니다.','Turned off. Files already in Drive stay there.'))});
   document.addEventListener('visibilitychange',()=>{if(!st.on||!via)return;if(document.hidden){if(dirty)sync(false)}else if(Date.now()-last>60000)sync(false)});
   return{paint,touch(){dirty=true;later()},sync,
-    async init(){if(INKN||window.Capacitor)return;let m=null;if(window.claude&&window.claude.use){try{m=await window.claude.use('mcp')}catch(e){}}via=m?conn(m):GOOGLE_CLIENT_ID?rest():null;paint();if(via&&st.on)sync(false)}}})();
+    async init(){if(window.Capacitor)return;paint();await find();if(via&&st.on&&!busy)sync(false)}}})();
 
 /* ---------- math editor ---------- */
 let mxCtx=null;
