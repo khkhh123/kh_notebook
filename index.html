@@ -1662,9 +1662,13 @@ const DV=(()=>{
     async trash(id){await m.callTool(DR,'trash_file',{fileId:id})}});
   /* plain web page: Google's own sign-in, limited to files this app made (drive.file) */
   const js=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=()=>no({code:'network'});document.head.appendChild(x)});
-  const auth=async tap=>{if(tok&&tok.end>Date.now())return;if(!tap)throw{code:'tap'};if(!(window.google&&google.accounts&&google.accounts.oauth2))await js('https://accounts.google.com/gsi/client');
-    tok=await new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>r.access_token?ok({v:r.access_token,end:Date.now()+(r.expires_in-60)*1e3}):no({code:r.error||'denied'}),error_callback:e=>no({code:e&&e.type||'denied'})}).requestAccessToken())};
-  const rest=()=>{const go=async(u,o={})=>{const r=await fetch('https://www.googleapis.com/'+u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tok.v}});if(r.status===401)tok=null;if(!r.ok)throw{code:'http_'+r.status};return r};return{auth,
+  /* one login per tab, shared with Flipback on the side-by-side page */
+  const TK='kh-google-token',shared=()=>{try{const k=JSON.parse(sessionStorage.getItem(TK)||'null');return k&&k.id===GOOGLE_CLIENT_ID&&k.end>Date.now()?k:null}catch(e){return null}};
+  const auth=async tap=>{tok=shared();if(tok)return;if(!tap)throw{code:'tap'};if(!(window.google&&google.accounts&&google.accounts.oauth2))await js('https://accounts.google.com/gsi/client');
+    tok=await new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{const g=google.accounts.oauth2;if(!r.access_token)return no({code:r.error||'denied'});if(g.hasGrantedAllScopes&&!g.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'))return no({code:'scope'});ok({id:GOOGLE_CLIENT_ID,v:r.access_token,end:Date.now()+(r.expires_in-60)*1e3})},error_callback:e=>no({code:e&&e.type||'denied'})}).requestAccessToken());
+    try{sessionStorage.setItem(TK,JSON.stringify(tok))}catch(e){}};
+  addEventListener('storage',e=>{if(e.key===TK&&e.newValue&&via&&via.auth&&st.on)sync(false)});
+  const rest=()=>{const go=async(u,o={})=>{const r=await fetch('https://www.googleapis.com/'+u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tok.v}});if(r.status===401){tok=null;try{sessionStorage.removeItem(TK)}catch(e){}throw{code:'tap'}}if(!r.ok)throw{code:'http_'+r.status};return r};return{auth,
     async list(){const r=await go('drive/v3/files?'+new URLSearchParams({q:"name contains '"+PRE+"' and trashed = false",orderBy:'modifiedTime desc',pageSize:'50',fields:'files(id,name)'}));return(await r.json()).files||[]},
     async get(id){return(await go('drive/v3/files/'+encodeURIComponent(id)+'?alt=media')).text()},
     async folders(at,w){const e=x=>x.replace(/[\\']/g,'\\$&'),r=await go('drive/v3/files?'+new URLSearchParams({q:"mimeType = 'application/vnd.google-apps.folder' and trashed = false and "+(w?"name contains '"+e(w)+"'":"'"+e(at||'root')+"' in parents"),pageSize:'200',fields:'files(id,name)'}));return(await r.json()).files||[]},
