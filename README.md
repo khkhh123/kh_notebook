@@ -18,7 +18,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Columns:** put the cursor on any bullet, at any level, and pick 2 or 3 in the Columns menu. It gets panes side by side, each written on its own. "Whole note" in the same menu splits the top level as well. Drag a border to change the widths (double-click for equal widths). Ctrl+Enter goes to the next pane, and from the last pane to a new line below; Backspace in an empty pane removes it. Notion gets the panes one after another as an ordinary list.
 - **Pages instead of scrolling:** the note is shown as a fixed-size page. Turn pages with PageUp / PageDown, the mouse wheel or the ◀ ▶ buttons. Drag the left or right edge of the page to change its width (double-click to reset).
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
-- **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Paste image`, `Image file` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
+- **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Image` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
 - **Language:** the app opens in English. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).
@@ -42,7 +42,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 
 ## Backup
 
-- `Save backup` downloads all notes as one JSON file. `Load backup` restores notes from that file: a note that already exists is replaced only by a newer copy, and missing notes are added.
+- `Backup` downloads all notes as one JSON file. `Restore` restores notes from that file: a note that already exists is replaced only by a newer copy, and missing notes are added.
 - When the storage format changes, `migrateDoc` converts older notes on load, so notes from earlier versions keep working.
 
 ## Saving to Google Drive (optional)
@@ -50,21 +50,21 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - `Save to Drive` keeps all notes in your own Google Drive and merges them on every computer where you turn it on. After that it saves by itself, about 45 seconds after an edit and when you leave the tab. Nobody is asked for Drive access until they press the button.
 - The first time, you choose the Drive folder to save in (or make a new one). The 📁 button shows the folder and changes it; other computers follow. With your own client ID, Google only lets the app see folders it made itself, so make a new one there.
 - If the same note was changed on two computers, the newer version stays and the older one is kept as a `(copy)`. Deleted notes are deleted everywhere.
-- Drive holds files named `kh_notebook-sync-….json`. The newest three are kept and older ones go to the trash. Each one also works with `Load backup`.
+- Drive holds files named `kh_notebook-sync-….json`. The newest three are kept and older ones go to the trash. Each one also works with `Restore`.
 - **In Claude:** it uses the Google Drive connector.
 - **On your own site:** the button is hidden until you add a client ID. In Google Cloud Console, enable the Google Drive API, set up the OAuth consent screen with the `drive.file` scope (only files this app made), create an OAuth client ID (web application) with your site (such as `https://USER.github.io`) as an authorized JavaScript origin, and put it in `GOOGLE_CLIENT_ID` in `index.html`. Never put a client secret there. Files saved this way and files saved from Claude are not shared with each other.
 - Not available in the Android app; use a backup file there.
 
 ## Sending to Notion
 
-- When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser, sign in to Notion first; requests go through a relay that stores nothing (`worker/notion.js`). On your own site, set up your own relay and put its address in `RELAY` in `index.html`. There is also `Export PDF`.
+- When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser, sign in to Notion first; requests go through a relay that stores nothing (`worker/notion.js`). On your own site, set up your own relay and put its address in `RELAY` in `index.html`. There is also `PDF`.
 - Open `Send to Notion`, press `Connect DB` (or `Change DB`) and paste the link of your Notion database. The database needs a title property. A number property (such as `No.` or `연번`) and a checkbox (such as `Done` or `정리 완료`) are used when they exist.
 - Pick a page and press `Put in My notes`. The notes go under the page's `# My notes` heading (or `# 내 정리`), above the next `---` divider. If the page has no such section, one is added at the end of the page. Nothing else on the page is changed.
 - Word memos are written below their line as `↳ word: memo`. Bold and colors carry over.
 
 ## Try it
 
-- **No account needed:** https://khkhh123.github.io/kh_notebook/ (GitHub Pages). Sending to Notion and `Export PDF` work too.
+- **No account needed:** https://khkhh123.github.io/kh_notebook/ (GitHub Pages). Sending to Notion and `PDF` work too.
 - **With a Claude account:** open the app as a claude.ai artifact to send notes straight to Notion.
 - Or download `index.html` and open it in a browser.
 
