@@ -2099,7 +2099,7 @@ function start(data){
   if(!store.docs.some(d=>d.id===store.cur))store.cur=store.docs[0].id;
   loadKatex();hostEvents();applyFs();applyLang();applyFf();applyLh();$('#nmode').value=store.nm||'view';$('#title').value=doc().title||'';docList();render();mark(doc());DV.init();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutAll);
-  const ro=new ResizeObserver(()=>layoutAll());ro.observe($('#ed'));
+  const ro=new ResizeObserver(()=>{fitTitle();layoutAll()});ro.observe($('#ed'));
   window.claude?.hot?.snapshot?.(()=>{L().forEach(syncLine);return{store}});
   addEventListener('pagehide',saveNow);
 }
