@@ -1643,7 +1643,7 @@ function migrateDoc(d){d.lines=(d.lines||[]).map(l=>({id:l.id||uid(),text:String
 
 /* ---------- Google Drive: only for people who turn it on ---------- */
 /* Outside Claude the button shows only with an OAuth client ID of your own (see README). A client ID is public; never put a client secret here. */
-const GOOGLE_CLIENT_ID='';
+const GOOGLE_CLIENT_ID='1051650568420-8c5vuv85lkneujmiitrki7tdhvpsvr7t.apps.googleusercontent.com';
 const DV=(()=>{
   const PRE='kh_notebook-sync',DR='Google Drive',K='kh-drive',KEEP=3,NAME=/^kh_notebook-sync-(\d+)-\w+\.json$/;
   let st={on:0,seen:[],sy:{},gn:'{}'},via=null,busy=false,timer=0,dirty=false,last=0,state='',tok=null;
