@@ -51,6 +51,7 @@ Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M
 ### Features
 
 - **Outline editing:** Enter adds an item, Tab / Shift+Tab indents and outdents, Ctrl+. switches between bullet, pipe and plain text.
+- **Numbered lists:** Type `1. `, `1) `, `(1) ` or `① ` at the start of a line, or press `1. Number` (Ctrl+/). Pressing again changes the style of the whole list: 1. → 1) → (1) → ①. Numbers follow as you add and remove lines.
 - **Folding:** click the triangle that appears in place of the bullet, or press Ctrl+↑ / Ctrl+↓ (with Shift: everything). Folded items stay in backups and in what you send to Notion.
 - **Quick markers:** start a line with `- ` for a bullet or `| ` for a pipe item (drawn with `├─` / `└─`).
 - **Word memos:** put the cursor on a word and press Ctrl+M (or Alt+M, or Alt+click). An L-shaped arrow runs from under the word to the memo. Several memos on one line stack without overlapping, and each memo follows its word when the text changes.
