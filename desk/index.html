@@ -35,6 +35,9 @@ try{const s=localStorage.getItem(K);if(s!==null&&isFinite(+s))v=+s}catch{}
 /* a hidden side stays loaded, so its place and contents are kept */
 function set(n,keep){v=n<8?0:n>92?100:n;d.style.setProperty('--l',v+'fr');d.style.setProperty('--r',100-v+'fr');d.classList.toggle('l',v===100);d.classList.toggle('r',v===0);bar.setAttribute('aria-valuenow',Math.round(v));if(keep)try{localStorage.setItem(K,v)}catch{}}
 set(v);
+/* Ctrl+\ on either side: that side takes the whole width, and again the split as it was */
+let was=v>0&&v<100?v:50;
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.kh!==1||!e.data.wide)return;const l=e.source===$('left').contentWindow,r=e.source===$('right').contentWindow;if(!l&&!r)return;const full=l?100:0;if(v===full)set(was,1);else{if(v>0&&v<100)was=v;set(full,1)}});
 const tall=()=>getComputedStyle(bar).flexDirection==='row';let on=false;
 bar.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;on=true;bar.setPointerCapture(e.pointerId);document.body.classList.add('drag')});
 bar.addEventListener('pointermove',e=>{if(!on)return;const r=d.getBoundingClientRect();set(tall()?(e.clientY-r.top)/r.height*100:(e.clientX-r.left)/r.width*100)});
