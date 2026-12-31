@@ -2,9 +2,57 @@
 
 English | [한국어](README.ko.md)
 
-A web note app for outlining papers while you read them. It is a single file (`index.html`, plain HTML, CSS and JavaScript) that opens straight in the browser. The screen can be shown in English or Korean.
+A web notebook for outlining papers as you read them. **Memos hang right under the word they are about.**
 
-## Features
+![Adding a memo to a word, then editing the line while the memo follows its word](docs/note_en.gif)
+
+**[Try it now](https://khkhh123.github.io/kh_notebook/)** · **[With a PDF beside it](https://khkhh123.github.io/kh_notebook/desk/)** · **[Tree version (linked notes, PDF pairs)](https://khkhh123.github.io/kh_notebook/tree/)**
+
+Nothing to install and no sign-up. Notes stay in your own browser, and in your own Google Drive if you turn that on.
+
+## Why it exists
+
+When you take notes on a paper, the remark is often about one word, not the whole sentence: "where does this number come from?", "is this assumption right?" On paper you draw an arrow under the word and write there. In a note app the remark ends up in a margin comment or in brackets. This app brings the paper way back.
+
+## How it differs from a usual note app
+
+| | Usual note app | kh_notebook |
+|---|---|---|
+| A memo on a word | Comment in the margin or a separate panel | Right under the word, joined by an arrow. It follows the word when you edit the line |
+| How items relate | Indentation only | Indentation plus `├─` `└─` branches |
+| Long notes | Endless scrolling | Pages you turn, like paper |
+| Reading beside the paper | Arrange two windows yourself | Note and PDF on one screen |
+| Where it is saved | The service's servers, with an account | Your browser and your own Google Drive |
+
+There is no editing together with other people. It is made for one person reading and taking notes.
+
+## With a PDF beside it
+
+This notebook is on the left. On the right is [Flipback](https://github.com/khkhh123/kh_flipback_pdf), a PDF viewer you flip through like paper.
+
+![Notes on the left, the paper on the right](docs/desk_en.png)
+
+## Tree version
+
+One paper often belongs to several topics, but a folder can hold it in only one place. In the tree version you write a paper's note once and link it from every topic it belongs to. When you open a note below, the notes above stay visible on the left and notes on the same level become tabs. Pair a PDF with its note, and opening one opens the other.
+
+![Going from a topic note to a paper note, switching tabs and viewing the whole structure](docs/tree_en.gif)
+
+Notes in the tree version are kept apart from the plain version.
+
+## Try it
+
+- **Notes only:** https://khkhh123.github.io/kh_notebook/
+- **With a PDF beside it:** https://khkhh123.github.io/kh_notebook/desk/
+- **Tree version:** https://khkhh123.github.io/kh_notebook/tree/
+
+Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M` for a memo on the word at the cursor. Everything else is below.
+
+---
+
+## Details
+
+### Features
 
 - **Outline editing:** Enter adds an item, Tab / Shift+Tab indents and outdents, Ctrl+. switches between bullet, pipe and plain text.
 - **Folding:** click the triangle that appears in place of the bullet, or press Ctrl+↑ / Ctrl+↓ (with Shift: everything). Folded items stay in backups and in what you send to Notion.
@@ -20,32 +68,21 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Image` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
-- **Language:** the app opens in English. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
+- **Language:** the app opens in Korean in a Korean browser and in English everywhere else. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).
 
-## Android app (Galaxy Tab and other Android tablets)
-
-- `android-app/` wraps this same `index.html` in an Android app (Capacitor). The `Handwriting` button there uses Google ML Kit Digital Ink Recognition, which runs on the device and needs no Claude account. The app reads the text; bullets (dots), tree branches (`├` / `└`) and word memos (an underlined word linked by an L-shaped line to a note) are found by shape rules in the app.
-- GitHub Actions builds `kh_notebook.apk` and attaches it to the `apk-latest` release (Actions tab, workflow `Build Android APK`; run it by hand with `Run workflow`). Download it on the tablet and install it (allow installs from the browser).
-- `apk-latest` builds are signed with one private key, so a new APK installs over the old one. The key is kept in GitHub Actions secrets, not in this repository. APKs from before 2026-12-24 used another key: save a backup in the app, uninstall it, then install the new APK.
-- You write directly over the note. The text goes in after the note line just above the writing, and the starting position sets the indent. `+ Blank page` gives an empty page to write on, and `Undo` right after converting brings the handwriting back.
-- Hold the pen's side button while writing to erase.
-- Signs found by shape: `+`, `=`, and arrows drawn as a straight shaft with a head (`→`, `←`).
-- Each written word is read by the Korean and the English model with the preceding text as context. The app then picks among the candidates, preferring dictionary words and words already in your notes. The English list (`words-en.txt`) comes from SCOWL; its notice is in `android-app/web-extra/`.
-- The first conversion downloads the Korean and English handwriting models, so it needs an internet connection once.
-
-## Equations
+### Equations
 
 - Open the equation box with the `∑ Equation` button or `Alt+=`, or type `$...$` directly in the text.
 - Word-style input: `(a+b)/2` becomes a fraction, and `x^2`, `P_fc`, `sqrt(x)`, `\alpha`, `<=` are converted as you type. Turn on `Raw LaTeX` to keep the input as it is.
 - Click an equation to edit it again. In Notion it becomes an inline `$...$` equation.
 
-## Backup
+### Backup
 
 - `Backup` downloads all notes as one JSON file. `Restore` restores notes from that file: a note that already exists is replaced only by a newer copy, and missing notes are added.
 - When the storage format changes, `migrateDoc` converts older notes on load, so notes from earlier versions keep working.
 
-## Saving to Google Drive (optional)
+### Saving to Google Drive (optional)
 
 - Click the notebook name at the top left to open another notebook or make a new one. Each is saved on its own, and `Open from Drive` lists the notebooks saved in Drive.
 - `Save to Drive` keeps all notes in your own Google Drive and merges them on every computer where you turn it on. After that it saves by itself, about 45 seconds after an edit and when you leave the tab. Nobody is asked for Drive access until they press the button.
@@ -56,23 +93,33 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - **On your own site:** the button is hidden until you add a client ID. In Google Cloud Console, enable the Google Drive API, set up the OAuth consent screen with the `drive.file` scope (only files this app made), create an OAuth client ID (web application) with your site (such as `https://USER.github.io`) as an authorized JavaScript origin, and put it in `GOOGLE_CLIENT_ID` in `index.html`. Never put a client secret there. Files saved this way and files saved from Claude are not shared with each other.
 - Not available in the Android app; use a backup file there.
 
-## Sending to Notion
+### Sending to Notion
 
 - When the app runs as a claude.ai artifact, it uses the Notion connector (`window.claude.use("mcp")`) to put your notes into a page of a Notion database. In any other browser, sign in to Notion first; requests go through a relay that stores nothing (`worker/notion.js`). On your own site, set up your own relay and put its address in `RELAY` in `index.html`. There is also `PDF`.
 - Open `Send to Notion`, press `Connect DB` (or `Change DB`) and paste the link of your Notion database. The database needs a title property. A number property (such as `No.` or `연번`) and a checkbox (such as `Done` or `정리 완료`) are used when they exist.
 - Pick a page and press `Put in My notes`. The notes go under the page's `# My notes` heading (or `# 내 정리`), above the next `---` divider. If the page has no such section, one is added at the end of the page. Nothing else on the page is changed.
 - Word memos are written below their line as `↳ word: memo`. Bold and colors carry over.
 
-## Try it
+### Android app (Galaxy Tab and other Android tablets)
 
-- **No account needed:** https://khkhh123.github.io/kh_notebook/ (GitHub Pages). Sending to Notion and `PDF` work too.
-- **With a Claude account:** open the app as a claude.ai artifact to send notes straight to Notion.
-- Or download `index.html` and open it in a browser.
+- `android-app/` wraps this same `index.html` in an Android app (Capacitor). The `Handwriting` button there uses Google ML Kit Digital Ink Recognition, which runs on the device and needs no Claude account. The app reads the text; bullets (dots), tree branches (`├` / `└`) and word memos (an underlined word linked by an L-shaped line to a note) are found by shape rules in the app.
+- GitHub Actions builds `kh_notebook.apk` and attaches it to the `apk-latest` release (Actions tab, workflow `Build Android APK`; run it by hand with `Run workflow`). Download it on the tablet and install it (allow installs from the browser).
+- `apk-latest` builds are signed with one private key, so a new APK installs over the old one. The key is kept in GitHub Actions secrets, not in this repository. APKs from before 2026-12-24 used another key: save a backup in the app, uninstall it, then install the new APK.
+- You write directly over the note. The text goes in after the note line just above the writing, and the starting position sets the indent. `+ Blank page` gives an empty page to write on, and `Undo` right after converting brings the handwriting back.
+- Hold the pen's side button while writing to erase.
+- Signs found by shape: `+`, `=`, and arrows drawn as a straight shaft with a head (`→`, `←`).
+- Each written word is read by the Korean and the English model with the preceding text as context. The app then picks among the candidates, preferring dictionary words and words already in your notes. The English list (`words-en.txt`) comes from SCOWL; its notice is in `android-app/web-extra/`.
+- The first conversion downloads the Korean and English handwriting models, so it needs an internet connection once.
 
-- **With a PDF next to it:** https://khkhh123.github.io/kh_notebook/desk/ shows this app on the left and the [Flipback](https://github.com/khkhh123/kh_flipback_pdf) PDF viewer on the right. Drag the bar between them to resize. Notes are the same ones as at the address above.
-- **Tree version:** https://khkhh123.github.io/kh_notebook/tree/ links notes to each other, shows the whole structure, and pairs a PDF with its note. Its notes are kept apart from the plain version.
+### What is in this repository
 
-Notes are stored only in your own browser, unless you turn on saving to your own Google Drive.
+- The app is a single file, `index.html`. You can also download it and open it in a browser.
+- `desk/` is the side-by-side page, `tree/` the tree version, `worker/` the Notion relay and `android-app/` the Android app.
+- Opened as a claude.ai artifact, it uses Claude's Notion and Google Drive connectors.
+
+## Privacy
+
+[Privacy policy](https://khkhh123.github.io/kh_notebook/privacy.html)
 
 ## License
 
