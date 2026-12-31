@@ -268,14 +268,14 @@ function turn(d,by){ /* 폭 맞춤에서는 쪽 안을 먼저 내려가고, 끝�
   const max=desk.scrollHeight-desk.clientHeight,y=desk.scrollTop;
   if(tall()&&(d>0?y<max-2:y>2)){desk.scrollTop+=d*by;return}
   const p=align(cur+d*step());if(p!==cur){go(p);if(d<0&&tall())desk.scrollTop=1e6}}
-let acc=0,last=0;desk.addEventListener('scroll',()=>lens(),{passive:true});
+let acc=0,last=0,need=50;desk.addEventListener('scroll',()=>lens(),{passive:true});
 desk.addEventListener('wheel',e=>{
   if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoom*Math.exp(-(e.deltaMode?e.deltaY*40:e.deltaY)*(Math.abs(e.deltaY)<40?.01:.002)),e.clientX,e.clientY);return}const max=desk.scrollHeight-desk.clientHeight,d=Math.sign(e.deltaY),now=performance.now();if(!d)return;
-  if(!hold&&tall()&&(d>0?desk.scrollTop<max-2:desk.scrollTop>2)){last=now;return}
-  e.preventDefault();if(now-last>250||Math.sign(acc)!==d)acc=0;
-  const wait=tall()&&!hold?300:50;if(now-last<wait&&tall()&&!hold){last=now;return}
-  acc+=e.deltaMode?e.deltaY*40:e.deltaY;if(!tall()||hold)last=now;
-  if(Math.abs(acc)>=50){acc=0;last=now;if(hold)nudge(d);else turn(d,0)}},{passive:false});
+  if(!hold&&tall()&&(d>0?desk.scrollTop<max-2:desk.scrollTop>2)){last=now;acc=0;need=150;return}
+  /* 쪽 끝에 닿은 채 계속 굴리면 조금 더 굴린 만큼(150px) 뒤에, 쉬었다 굴리면 바로 넘김 */
+  e.preventDefault();if(now-last>250){acc=0;need=50}else if(Math.sign(acc)!==d)acc=0;
+  acc+=e.deltaMode?e.deltaY*40:e.deltaY;last=now;
+  if(Math.abs(acc)>=(tall()&&!hold?need:50)){acc=0;need=150;if(hold)nudge(d);else turn(d,0)}},{passive:false});
 const at=x=>{const r=strip.getBoundingClientRect();return clamp(Math.floor((x-r.left)/r.width*src.n),0,src.n-1)};
 strip.addEventListener('pointerdown',e=>{if(hold)return;$('tip').hidden=true;strip.setPointerCapture(e.pointerId);mx=e.clientX;start('strip');hold.t=performance.now();peek(at(mx))});
 strip.addEventListener('pointerup',()=>{if(hold?.kind==='strip')end(!hold.moved&&performance.now()-hold.t<300)});
