@@ -8,6 +8,8 @@ A web notebook for outlining papers as you read them. **Memos hang right under t
 
 **[Try it now](https://khkhh123.github.io/kh_notebook/)** · **[With a PDF beside it](https://khkhh123.github.io/kh_notebook/desk/)** · **[Tree version (linked notes, PDF pairs)](https://khkhh123.github.io/kh_notebook/tree/)**
 
+> **Made for a computer.** The layout is designed for a wide 16:9 monitor (1920×1080 or larger). A phone screen is too narrow to use it properly, so watch the demo above and open it on a computer.
+
 Nothing to install and no sign-up. Notes stay in your own browser, and in your own Google Drive if you turn that on.
 
 ## Why it exists

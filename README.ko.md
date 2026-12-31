@@ -8,6 +8,8 @@
 
 **[바로 써 보기](https://khkhh123.github.io/kh_notebook/)** · **[PDF와 나란히 쓰기](https://khkhh123.github.io/kh_notebook/desk/)** · **[트리 버전 (노트 링크, PDF pair)](https://khkhh123.github.io/kh_notebook/tree/)**
 
+> **PC용입니다.** 가로로 넓은 16:9 모니터(1920×1080 이상)에서 쓰는 것을 기준으로 만들었습니다. 휴대폰에서는 화면이 좁아 제대로 쓰기 어려우니, 위 영상으로 먼저 보시고 PC에서 열어 주세요.
+
 설치도 가입도 필요 없습니다. 쓴 내용은 내 브라우저에만 저장되고, 원하면 내 Google Drive에도 저장할 수 있습니다.
 
 ## 왜 만들었나
