@@ -2,59 +2,53 @@
 
 English | [한국어](README.ko.md)
 
-A web notebook for outlining papers as you read them. **Memos hang right under the word they are about.**
+Notes on a paper that stay tied to the place they came from. **Your notes on the left, the paper on the right.**
 
-![Adding a memo to a word, then editing the line while the memo follows its word](docs/note_en.gif)
+![Skimming a paper, taking notes beside it, linking words in the note to a sentence in the paper, and going down through connected notes](docs/intro_en.gif)
 
-**[Try it now](https://khkhh123.github.io/kh_notebook/)** · **[With a PDF beside it](https://khkhh123.github.io/kh_notebook/desk/)** · **[Tree version (linked notes, PDF pairs)](https://khkhh123.github.io/kh_notebook/tree/)**
+## **[▶ Try it now](https://khkhh123.github.io/kh_notebook/tree/)**
+
+Nothing to install and no sign-up. Notes and PDFs stay in your own browser, and in your own Google Drive if you turn that on. Need a PDF to test with? [Sample paper](https://khkhh123.github.io/kh_flipback_pdf/docs/sample-paper.pdf)
 
 > **Made for a computer.** The layout is designed for a wide 16:9 monitor (1920×1080 or larger). On laptop screens the menus fold away to make room. A phone screen is too narrow to use it properly, so watch the demo above and open it on a computer.
 
-Nothing to install and no sign-up. Notes stay in your own browser, and in your own Google Drive if you turn that on.
-
 ## Why it exists
 
-When you take notes on a paper, the remark is often about one word, not the whole sentence: "where does this number come from?", "is this assumption right?" On paper you draw an arrow under the word and write there. In a note app the remark ends up in a margin comment or in brackets. This app brings the paper way back.
+- **Notes and paper live apart.** Later you have to search the paper again for where a remark came from.
+- **A quick look ahead loses your place.** With a printed paper you keep a finger in the page, flip ahead and come straight back.
+- **It is hard to comment on a single word.** On paper you draw an arrow under it. In a note app the remark ends up in the margin or in brackets.
+- **One paper belongs to several topics.** A folder holds it in only one.
 
-## How it differs from a usual note app
+## How it differs
 
-| | Usual note app | kh_notebook |
+| | Usually | kh_notebook |
 |---|---|---|
+| Finding where a remark came from | Write down the page number and look it up | Link words in your note to a sentence or figure. Hold the link to see the place; let go and you are back on your page |
+| A quick look ahead | Scroll, then find your place again | Hold `Space` to skim, let go to return |
 | A memo on a word | Comment in the margin or a separate panel | Right under the word, joined by an arrow. It follows the word when you edit the line |
-| How items relate | Indentation only | Indentation plus `├─` `└─` branches |
-| Reading beside the paper | Arrange two windows yourself | Note and PDF on one screen |
+| A paper in several topics | Put it in one folder or copy it | Write the note once and link it from every topic. Going down keeps the notes above on the left |
 
-## With a PDF beside it
+## Your first few minutes
 
-This notebook is on the left. On the right is [Flipback](https://github.com/khkhh123/kh_flipback_pdf), a PDF viewer you flip through like paper.
-
-![Notes on the left, the paper on the right](docs/desk_en.png)
-
-## Tree version
-
-One paper often belongs to several topics, but a folder can hold it in only one place. In the tree version you write a paper's note once and link it from every topic it belongs to. When you open a note below, the notes above stay visible on the left and notes on the same level become tabs. Pair a PDF with its note, and opening one opens the other.
-
-![Going from a topic note to a paper note, switching tabs and viewing the whole structure](docs/tree_en.gif)
-
-### Link a line of your note to a place in the paper
-
-Drag over a sentence in the paper, or draw a box around a figure, and a link is added to that line of your note. Hold the link to see the place; let go and you are back on the page you were reading. Click the mark on the paper to go to the note line.
-
-![Linking a sentence and a figure to note lines, then holding a link to see the place](docs/spot_en.gif)
-
-Notes in the tree version are kept apart from the plain version.
-
-## Try it
-
-- **Notes only:** https://khkhh123.github.io/kh_notebook/
-- **With a PDF beside it:** https://khkhh123.github.io/kh_notebook/desk/
-- **Tree version:** https://khkhh123.github.io/kh_notebook/tree/
-
-Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M` for a memo on the word at the cursor. Everything else is below.
+1. Drop a PDF on the right.
+2. Take notes on the left: `Enter` for a new item, `Tab` to indent, `Ctrl+M` for a memo on the word at the cursor.
+3. Select words in your note, drag over a sentence in the paper and press `Link to note`. For a figure, hold Alt and draw a box.
+4. Select words in your note and press `Ctrl+K` to connect them to another note. `Tree` shows how the notes connect.
 
 ---
 
 ## Details
+
+### Using the parts separately
+
+| | Address |
+|---|---|
+| Notes and paper together (the page above) | https://khkhh123.github.io/kh_notebook/tree/ |
+| Notes only | https://khkhh123.github.io/kh_notebook/ |
+| PDF viewer only ([Flipback](https://github.com/khkhh123/kh_flipback_pdf)) | https://khkhh123.github.io/kh_flipback_pdf/ |
+| Earlier version (side by side, without links or tree) | https://khkhh123.github.io/kh_notebook/desk/ |
+
+`Notes only` and the earlier version share the same notes. Notes on the page that has both are kept apart.
 
 ### Features
 
@@ -73,8 +67,8 @@ Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Image` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **One side only:** beside a PDF, `Ctrl+\` shows only the side you are on. Press it again to go back.
-- **Place links (tree version):** put the caret on a note line, drag over text in the paper or Alt+drag to draw a box, then press the button that appears to link it. A short click on the link stays at the place; then Backspace returns and Delete removes the link.
-- **Links on words (tree version):** select words in your note and press `Ctrl+K` to link them to another note, or link from the paper to tie them to that place. With nothing selected, the link is added to the line.
+- **Place links (notes and paper together):** put the caret on a note line, drag over text in the paper or Alt+drag to draw a box, then press the button that appears to link it. A short click on the link stays at the place; then Backspace returns and Delete removes the link.
+- **Links on words (notes and paper together):** select words in your note and press `Ctrl+K` to link them to another note, or link from the paper to tie them to that place. With nothing selected, the link is added to the line.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
 - **Language:** the app opens in Korean in a Korean browser and in English everywhere else. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).
@@ -122,7 +116,7 @@ Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M
 ### What is in this repository
 
 - The app is a single file, `index.html`. You can also download it and open it in a browser.
-- `desk/` is the side-by-side page, `tree/` the tree version, `worker/` the Notion relay and `android-app/` the Android app.
+- `tree/` is the page with notes and paper together, `desk/` its earlier version, `worker/` the Notion relay and `android-app/` the Android app.
 - Opened as a claude.ai artifact, it uses Claude's Notion and Google Drive connectors.
 
 ## Privacy
