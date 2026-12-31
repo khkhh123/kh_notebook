@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>논문 읽기 책상 (시험판)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Notes on the left, the paper on the right: kh_notebook and Flipback side by side.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d8d5cf,#1d1c1b);--ink:light-dark(#1b1a18,#ece9e4);--bar:light-dark(#f7f6f3,#292827);--hot:light-dark(#c9351c,#ff765c)}
+*{box-sizing:border-box;min-width:0;min-height:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
+#desk{height:100%;display:grid;grid-template-columns:minmax(0,var(--l,50fr)) 14px minmax(0,var(--r,50fr))}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+#bar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:col-resize;touch-action:none;background:var(--bar)}
+#bar:hover,#bar:focus-visible{background:var(--hot);outline:0}
+#bar button{width:14px;height:44px;padding:0;border:0;background:none;color:inherit;font:14px/1 sans-serif;cursor:pointer}
+#bar button:hover,#bar button:focus-visible{background:var(--ink);color:var(--bar);outline:0}
+#bar i{width:4px;height:44px;border-radius:2px;background:currentColor;opacity:.45}
+#desk.l #right,#desk.r #left{visibility:hidden}
+body.drag iframe{pointer-events:none}
+@media(max-width:700px) and (orientation:portrait){#desk{grid-template-columns:none;grid-template-rows:minmax(0,var(--l,50fr)) 22px minmax(0,var(--r,50fr))}#bar{flex-direction:row;cursor:row-resize}#bar i{width:44px;height:4px}#bar button{width:44px;height:22px;rotate:90deg}}
+</style></head><body>
+<main id="desk">
+<iframe id="left" title="kh_notebook" allow="clipboard-read; clipboard-write"></iframe>
+<div id="bar" role="separator" tabindex="0" aria-orientation="vertical"><button id="b-r">◂</button><i></i><button id="b-l">▸</button></div>
+<iframe id="right" title="Flipback" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+</main>
+<script>
+{
+/* Both apps run as they are, from their own pages. Change these two addresses to use other copies. */
+/* Test version: copies built from the tree branches of kh_notebook and kh_flipback_pdf. Notes are kept apart from the main version */
+const NOTE='note/',PAPER='pdf/';
+const $=i=>document.getElementById(i),d=$('desk'),bar=$('bar'),ko=/^ko/i.test(navigator.language||''),K='kh-desk-split';let v=50;
+/* the browser may keep an old copy for ten minutes; a new address each time always gets the latest version */
+const now='?t='+Date.now();$('left').src=NOTE+now;$('right').src=PAPER+now;
+/* pairing: what one side says is passed to the other. Both come from this site */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.kh!==1)return;const[l,r]=[$('left').contentWindow,$('right').contentWindow],to=e.source===l?r:e.source===r?l:null;if(to)to.postMessage(e.data,location.origin)});
+const name=(e,a,b)=>{e.title=ko?a:b;e.setAttribute('aria-label',e.title)};
+name(bar,'끌어서 너비 조절, 더블클릭하면 반반','Drag to resize, double-click for equal halves');name($('b-r'),'논문만 크게','Paper only');name($('b-l'),'노트만 크게','Notes only');
+try{const s=localStorage.getItem(K);if(s!==null&&isFinite(+s))v=+s}catch{}
+/* a hidden side stays loaded, so its place and contents are kept */
+function set(n,keep){v=n<8?0:n>92?100:n;d.style.setProperty('--l',v+'fr');d.style.setProperty('--r',100-v+'fr');d.classList.toggle('l',v===100);d.classList.toggle('r',v===0);bar.setAttribute('aria-valuenow',Math.round(v));if(keep)try{localStorage.setItem(K,v)}catch{}}
+set(v);
+const tall=()=>getComputedStyle(bar).flexDirection==='row';let on=false;
+bar.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;on=true;bar.setPointerCapture(e.pointerId);document.body.classList.add('drag')});
+bar.addEventListener('pointermove',e=>{if(!on)return;const r=d.getBoundingClientRect();set(tall()?(e.clientY-r.top)/r.height*100:(e.clientX-r.left)/r.width*100)});
+const off=()=>{if(on){on=false;document.body.classList.remove('drag');set(v,1)}};
+bar.addEventListener('pointerup',off);bar.addEventListener('pointercancel',off);
+bar.addEventListener('dblclick',e=>{if(e.target.tagName!=='BUTTON')set(50,1)});
+$('b-r').onclick=()=>set(v===100?50:0,1);$('b-l').onclick=()=>set(v===0?50:100,1);
+bar.addEventListener('keydown',e=>{const k={ArrowLeft:-4,ArrowUp:-4,ArrowRight:4,ArrowDown:4}[e.key];if(k){e.preventDefault();set(Math.max(0,Math.min(100,v+k)),1)}});
+}
+</script>
+</body></html>
