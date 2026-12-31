@@ -1,13 +1,62 @@
 /* Relay between kh_notebook and the Notion API, for Cloudflare Workers.
-   Notion does not accept calls from a web page, so this passes them on. It stores nothing and logs nothing:
+   Notion does not accept calls from a web page, so this passes them on. It stores and logs nothing of what it passes on:
    each person's Notion token stays in their own browser and comes along with every call.
    Set two values under Settings > Variables and Secrets, never in this file:
-   NOTION_CLIENT_ID (text) and NOTION_CLIENT_SECRET (secret). */
+   NOTION_CLIENT_ID (text) and NOTION_CLIENT_SECRET (secret).
+
+   It also adds up anonymous usage counts (optional): /count takes them, /stats shows them.
+   For that, bind a D1 database under the name DB and set the secret STATS_KEY (12 characters or more).
+   What is kept: day, app, feature, how many times, and for page openings the country. No IP address, no ID, no text. */
 const SITE = 'https://khkhh123.github.io';
 const BACK = SITE + '/kh_notebook/notion.html';
 const API = 'https://api.notion.com/v1/';
 const VERSION = '2025-09-03';
 const ALLOWED = /^(search|users\/me|(pages|blocks|databases|data_sources|file_uploads)(\/[A-Za-z0-9_\-\/]*)?)$/;
+
+const APPS = ['notebook', 'tree', 'flipback'];
+const EVENTS = {
+  open: '열기', beside: '나란히 화면에서 열기', drive: 'Drive 저장 켜기', drive_open: 'Drive에서 열기',
+  memo: '단어 메모', fold: '접기', color: '글자 색', columns: '다단', image: '그림', table: '표', math: '수식',
+  page_new: '새 페이지', book_new: '새 노트북', backup: '백업 저장', restore: '백업 불러오기', notion: '노션으로 보내기', pdf: 'PDF (노트: 추출, 뷰어: 열기)',
+  link: '노트 링크', tree_view: '구조 보기', pair: 'PDF pair',
+  skim: 'Space로 넘겨 보기', skim_stay: 'Space로 넘기다 머물기', strip: '아래 띠로 넘겨 보기', strip_stay: '아래 띠에서 머물기',
+  finger: '손가락 끼우기', finger_look: '끼운 쪽 보기', finger_look_stay: '끼운 쪽에 머물기', note: '메모지', mode_one: '한 쪽', mode_two: '두 쪽', mode_width: '폭 맞춤'
+};
+const day = (back = 0) => new Date(Date.now() + 9 * 36e5 - back * 864e5).toISOString().slice(0, 10); /* Korean time */
+const TABLE = 'CREATE TABLE IF NOT EXISTS counts (day TEXT, app TEXT, event TEXT, country TEXT, n INTEGER, PRIMARY KEY (day, app, event, country))';
+
+async function count(req, env) {
+  if (req.method !== 'POST' || req.headers.get('Origin') !== SITE) return new Response('not allowed', { status: 403 });
+  const ok = new Response(null, { status: 204 });
+  if (!env.DB) return ok;
+  const text = await req.text();
+  let v;
+  try { v = text.length < 2000 && JSON.parse(text); } catch { return ok; }
+  if (!v || !APPS.includes(v.app) || !v.c || typeof v.c !== 'object') return ok;
+  const cc = String(req.cf && req.cf.country || ''), rows = Object.entries(v.c).filter(([k, n]) => Object.hasOwn(EVENTS, k) && Number.isInteger(n) && n > 0).map(([k, n]) => [k, k === 'open' ? 1 : Math.min(n, 500)]);
+  if (!rows.length) return ok;
+  const put = () => env.DB.batch(rows.map(([k, n]) => env.DB.prepare('INSERT INTO counts VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET n = n + ?5').bind(day(), v.app, k, k === 'open' && /^[A-Z]{2}$/.test(cc) ? cc : '', n)));
+  try { await put(); } catch { try { await env.DB.prepare(TABLE).run(); await put(); } catch { /* a lost count is no harm */ } }
+  return ok;
+}
+
+async function stats(req, env) {
+  const page = (body, status = 200) => new Response('<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>사용 횟수</title><style>:root{color-scheme:light dark}body{font:15px/1.6 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border-bottom:1px solid #8885;padding:4px 14px 4px 0;text-align:left}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}input,button{font:inherit;padding:6px 10px}</style>' + body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const form = '<h1>사용 횟수</h1><form method="post"><input type="password" name="key" aria-label="STATS_KEY" placeholder="STATS_KEY" autocomplete="current-password" autofocus> <button>보기</button></form>';
+  if (!env.DB) return page('<p>D1 데이터베이스가 아직 연결되지 않았습니다 (이름: DB).</p>');
+  if (!env.STATS_KEY || env.STATS_KEY.length < 12) return page('<p>STATS_KEY를 12자 이상으로 넣어 주세요.</p>');
+  if (req.method !== 'POST') return page(form);
+  if ((await req.formData()).get('key') !== env.STATS_KEY) return page(form + '<p>맞지 않습니다.</p>', 403);
+  await env.DB.prepare(TABLE).run();
+  const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results, from = day(29);
+  const table = (head, rows) => rows.length ? '<table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table>' : '<p>아직 없습니다.</p>';
+  const grid = (rows, key, name) => [...new Set(rows.map(r => r[key]))].map(k => [name(k), ...APPS.map(a => (rows.find(r => r[key] === k && r.app === a) || { n: 0 }).n)]);
+  const ev = await q("SELECT event, app, SUM(n) n FROM counts WHERE day >= ?1 GROUP BY event, app ORDER BY n DESC", from);
+  const co = await q("SELECT country, app, SUM(n) n FROM counts WHERE day >= ?1 AND event = 'open' GROUP BY country, app ORDER BY n DESC", from);
+  const da = await q("SELECT day, app, SUM(n) n FROM counts WHERE day >= ?1 AND event = 'open' GROUP BY day, app ORDER BY day DESC", from);
+  const land = c => { try { return c ? new Intl.DisplayNames(['ko'], { type: 'region' }).of(c) : '모름'; } catch { return c; } };
+  return page('<h1>사용 횟수</h1><p>' + from + ' – ' + day() + ' (최근 30일, 한국 시간). 사람 수가 아니라 횟수입니다.</p><h2>기능별</h2>' + table(['기능', ...APPS], grid(ev, 'event', k => EVENTS[k] || k)) + '<h2>나라별 열기</h2>' + table(['나라', ...APPS], grid(co, 'country', land)) + '<h2>날짜별 열기</h2>' + table(['날짜', ...APPS], grid(da, 'day', d => d)));
+}
 
 const back = o => Response.redirect(BACK + '#' + new URLSearchParams(o), 302);
 
@@ -16,6 +65,9 @@ export default {
     const url = new URL(req.url), here = url.origin + '/callback';
 
     if (url.pathname === '/') return new Response('kh_notebook Notion relay: ' + (env.NOTION_CLIENT_ID && env.NOTION_CLIENT_SECRET ? 'ready' : 'the two Notion values are not set yet'));
+
+    if (url.pathname === '/count') return count(req, env);
+    if (url.pathname === '/stats') return stats(req, env);
 
     if (url.pathname === '/login') {
       const state = url.searchParams.get('state') || '';

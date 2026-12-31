@@ -22,8 +22,6 @@ When you take notes on a paper, the remark is often about one word, not the whol
 | How items relate | Indentation only | Indentation plus `├─` `└─` branches |
 | Reading beside the paper | Arrange two windows yourself | Note and PDF on one screen |
 
-There is no editing together with other people. It is made for one person reading and taking notes.
-
 ## With a PDF beside it
 
 This notebook is on the left. On the right is [Flipback](https://github.com/khkhh123/kh_flipback_pdf), a PDF viewer you flip through like paper.
@@ -117,7 +115,7 @@ Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M
 
 ## Privacy
 
-[Privacy policy](https://khkhh123.github.io/kh_notebook/privacy.html)
+[Privacy policy](https://khkhh123.github.io/kh_notebook/privacy.html) · Feature use is counted anonymously and can be turned off in the app.
 
 ## License
 

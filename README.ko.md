@@ -22,8 +22,6 @@
 | 항목의 관계 | 들여쓰기만 | 들여쓰기에 더해 `├─` `└─` 가지로 묶음 |
 | 논문과 함께 보기 | 창 두 개를 직접 배치 | 한 화면에 노트와 PDF |
 
-여러 사람이 함께 고치는 기능은 없습니다. 혼자 읽고 정리하는 데 맞춘 앱입니다.
-
 ## PDF와 나란히
 
 왼쪽은 이 노트, 오른쪽은 종이처럼 넘겨 보는 PDF 뷰어 [Flipback](https://github.com/khkhh123/kh_flipback_pdf)입니다.
@@ -117,7 +115,7 @@
 
 ## 개인정보
 
-[개인정보처리방침](https://khkhh123.github.io/kh_notebook/privacy.html)
+[개인정보처리방침](https://khkhh123.github.io/kh_notebook/privacy.html) · 기능별 사용 횟수를 익명으로 세며, 앱에서 끌 수 있습니다.
 
 ## 라이선스
 
