@@ -190,6 +190,21 @@ const keep=()=>mem.set('flip-pos:'+docKey,{p:hold?hold.from:cur,marks,notes,base
 function save(){for(const n of notes)n.id||=newId();const c=content();seen=Date.now();if(c!==sig){sig=c;dirty=true;later()}else if(ref&&ready){clearTimeout(posT);posT=setTimeout(pushPos,4000)}keep()}
 
 /* 훑어보기 */
+/* ---------- usage counts ---------- */
+/* Only on the author's own site: how many times each feature was used, added up in memory and sent when the page is left.
+   No ID, no text, no titles or file names. It can be switched off, and browsers that ask not to be tracked are left out. */
+const COUNT=(()=>{
+  const TO='https://kh-notion.wkdrlarudgh3.workers.dev/count',K='kh-count-off',APP='flipback',here=location.origin==='https://khkhh123.github.io'&&!window.Capacitor&&!window.claude,ask=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';let c={},redraw=null;
+  addEventListener('storage',e=>{if(e.key===K&&redraw)redraw()});
+  const off=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return true}},on=()=>here&&!ask&&!off();
+  const add=k=>{if(on())c[k]=(c[k]||0)+1},send=()=>{const b=c;c={};if(on()&&Object.keys(b).length)try{navigator.sendBeacon(TO,JSON.stringify({app:APP,c:b}))}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});addEventListener('pagehide',send);
+  add('open');if(parent!==self)add('beside');
+  /* the switch, shown with the shortcuts */
+  const box=(tag,en)=>{const e=document.createElement(tag),b=document.createElement('button'),a=document.createElement('a'),t=document.createTextNode('');e.className='cnt';if(!here){e.hidden=true;return e}
+    const draw=()=>{t.nodeValue=ask?en?'Usage counts are off, as your browser asks. ':'브라우저 설정에 따라 사용 횟수를 세지 않습니다. ':(en?'Anonymous usage counts: ':'익명 사용 횟수 집계: ')+(off()?en?'off ':'꺼짐 ':en?'on ':'켜짐 ');b.textContent=off()?en?'Turn on':'켜기':en?'Turn off':'끄기'};
+    b.type='button';b.hidden=ask;b.onclick=()=>{try{if(off())localStorage.removeItem(K);else localStorage.setItem(K,'1')}catch(x){}c={};draw()};a.href='https://khkhh123.github.io/kh_notebook/privacy.html'+(en?'#en-counts':'#counts');a.target='_blank';a.rel='noopener';a.textContent=en?'What is counted':'무엇을 세나요';draw();redraw=draw;e.append(t,b,' ',a);return e};
+  return{add,box}})();
 function start(kind){
   if(hold)return;hold={kind,from:cur,y:desk.scrollTop,left:desk.scrollLeft,ax:null,lx:mx,ly:my,off:0,fit:!!shift};
   anchor();desk.classList.add('hold');peek(cur)}
@@ -211,11 +226,11 @@ function move(){
 function nudge(d){const p=align(shown+d*step());if(p!==shown)peek(p);anchor()}
 function setFit(v){shift=v;if(!hold||hold.fit===v||!tall())return;if(v)hold.keep=[desk.scrollLeft,desk.scrollTop];hold.fit=v;peek(shown);if(!v)[desk.scrollLeft,desk.scrollTop]=hold.keep||[hold.left,hold.y];anchor()}
 function end(stay,ratio=0){
-  if(!hold)return;const h=hold,p=shown,y=desk.scrollTop;hold=null;end.t=performance.now();desk.classList.remove('hold');clearTimeout(peek.t);
+  if(!hold)return;const h=hold,p=shown,y=desk.scrollTop;hold=null;if(p!==h.from){const k=h.kind==='Space'?'skim':h.kind==='strip'?'strip':h.kind==='pad'?'':'finger_look';if(k){COUNT.add(k);if(stay)COUNT.add(k+'_stay')}}end.t=performance.now();desk.classList.remove('hold');clearTimeout(peek.t);
   if(stay&&(p!==h.from||Math.abs(y-h.y)>20)){past.push({p:h.from,y:h.y});cur=p;show(p);if(h.fit)desk.scrollTop=tall()?ratio*desk.scrollHeight-desk.clientHeight/3:0;save()}
   else{cur=h.from;show(cur);desk.scrollLeft=h.left;desk.scrollTop=h.y}}
-function finger(){const k=marks.indexOf(cur);if(k>=0)marks.splice(k,1);else if(marks.length<9)marks.push(cur);else return say(t('nine'));save();show(cur)}
-function setMode(m){end();mode=m;mem.set('flip-mode',m);document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hi.clear();cur=align(cur);show(cur);desk.scrollTop=0}
+function finger(){const k=marks.indexOf(cur);if(k>=0)marks.splice(k,1);else if(marks.length<9){marks.push(cur);COUNT.add('finger')}else return say(t('nine'));save();show(cur)}
+function setMode(m){if(m!==mode)COUNT.add('mode_'+m);end();mode=m;mem.set('flip-mode',m);document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hi.clear();cur=align(cur);show(cur);desk.scrollTop=0}
 
 let used=null;
 addEventListener('keydown',e=>{
@@ -299,7 +314,7 @@ function dragNote(e,n,tap){
     if(over(mx,my)){if(!hold)start('pad');const p=align(at(mx));if(p!==shown)peek(p)}else if(hold?.kind==='pad')end()};
   const off=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',no);el.classList.remove('lift');g.remove();drag=null;if(hold?.kind==='pad')end()};
   const no=()=>{off();show(shown)};
-  const add=q=>{q.ts=Date.now();let m=n;if(m)Object.assign(m,q);else notes.push(m={t:'',...q});nver++;off();changed();if(!n)write(m)};
+  const add=q=>{q.ts=Date.now();let m=n;if(m)Object.assign(m,q);else{notes.push(m={t:'',...q});COUNT.add('note')}nver++;off();changed();if(!n)write(m)};
   const up=e=>{
     if(!moved){off();if(tap)tap();else add({p:cur,s:1});return}
     if(over(e.clientX,e.clientY))return add({p:at(e.clientX),s:1});
@@ -313,6 +328,7 @@ $('ncopy').onclick=()=>navigator.clipboard.writeText($('name').textContent+'\n'+
 /* 열기 */
 function say(m,stay,undo){$('msg').textContent=m;$('msg').hidden=!m;if(undo){const b=document.createElement('button');b.textContent=t('undo');b.style.marginLeft='10px';b.onclick=()=>{undo();say('')};$('msg').append(b)}clearTimeout(say.t);if(m&&!stay)say.t=setTimeout(()=>$('msg').hidden=true,5000)}
 function use(s,name,k){
+  if(k!=='demo')COUNT.add('pdf');
   detach();
   end();if(zoom>1){zoom=1;$('z-fit').textContent='100%';desk.classList.remove('big')}gen++;const old=src;src=s;docKey=k;lo=[];hi.clear();past=[];$('name').textContent=name;$('name').title=name;
   const touch=matchMedia('(pointer:coarse)').matches,[a,b]=s.sizes[0],px=Math.min((touch?25e6:70e6)/s.n,3.2e6),fit=Math.min((desk.clientWidth-64)/a,(desk.clientHeight-28)/b)*dpr();
@@ -320,7 +336,7 @@ function use(s,name,k){
   const m=mem.get('flip-pos:'+k);marks=(m?.marks||[]).filter(i=>i<s.n);notes=(m?.notes||[]).filter(n=>n.p<s.n).map(n=>n.s==null?{...n,s:n.x===.93?1:0}:n);base=m?.base||0;dirty=!!m?.dirty;seen=m?.seen||0;for(const n of notes)n.id||=newId();sig=content();els.clear();nver++;countNotes();strip.replaceChildren(...Array.from({length:s.n},()=>document.createElement('i')));
   cur=align(m?.p||0);show(cur);desk.scrollTop=0;old?.close?.();$('sync').textContent=''}
 let lib;const load=()=>lib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=CDN+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{lib=null;no(Error('lib'))};document.head.append(s)});
-let maps;class CMaps{async fetch({name}){maps||=fetch('../../../kh_flipback_pdf/cmaps.json').then(r=>r.json());const b=atob((await maps)[name]);return{cMapData:Uint8Array.from(b,c=>c.charCodeAt(0)),compressionType:1}}}
+let maps;class CMaps{async fetch({name}){maps||=fetch("../../../kh_flipback_pdf/cmaps.json").then(r=>r.json());const b=atob((await maps)[name]);return{cMapData:Uint8Array.from(b,c=>c.charCodeAt(0)),compressionType:1}}}
 let opening=0,opened=false;
 async function open(f,quiet){
   if(!f)return;opened=true;const id=++opening;say(t('opening'),true);
@@ -524,7 +540,7 @@ if(gUse){
     if(mem.get('flip-gd')&&token()){if(dirty)await push();mem.set('flip-gd',0);unsub?.();unsub=ref=remote=null;ready=pushing=gUp=false;cdb=cas=null;clearTimeout(pushT);clearTimeout(posT);$('mine').hidden=$('lib').hidden=true;document.querySelector('#tip p').textContent=t('tipP');state('local');gBtn();return say(t('gStop'))}
     if(!$('gpick').hidden)return;
     try{await login();if(!mem.get('flip-gd'))try{await store3()[2].spot()}catch(e){if(e?.code!=='nofolder')throw e;if(!await changeDir())return}
-      mem.set('flip-gd',1);gStart()}catch(e){console.warn(e);if(e?.code!=='popup_closed')say(t('gFail')(e?.code||e?.message||'?'))}};
+      COUNT.add('drive'),mem.set('flip-gd',1);gStart()}catch(e){console.warn(e);if(e?.code!=='popup_closed')say(t('gFail')(e?.code||e?.message||'?'))}};
   $('gdir').onclick=()=>{if($('gpick').hidden)changeDir().catch(e=>{console.warn(e);say(t('gFail')(e?.code||e?.message||'?'))})};
   addEventListener('storage',e=>{if(e.key===TK)e.newValue?gStart():gBtn()});
   gStart()}
@@ -570,7 +586,7 @@ async function picker(){
 $('gdrive').onclick=()=>{$('tip').hidden=$('lib').hidden=true;if(!mcp)return picker();$('drive').hidden=false;$('q').focus();list()};
 $('find').onsubmit=e=>{e.preventDefault();list()};$('dclose').onclick=()=>{$('drive').hidden=true;desk.focus()};
 function setLang(n){lang=n;document.documentElement.lang=n?'en':'ko';document.title=n?'Flipback':'Flipback';$('lang').textContent=n?'한국어':'EN';$('q').placeholder=t('q');$('pad').title=t('memoTip');countNotes();$('q').ariaLabel=t('q');$('wrap').dataset.drop=t('drop');
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));state(state.k);tipText();gBtn();$('keys').replaceChildren(...KEYS.flatMap(k=>k[n].map((x,i)=>{const e=document.createElement(i?'dd':'dt');e.textContent=x;return e})));
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelector('#tip .cnt')?.remove();$('close').before(COUNT.box('p',!!n));state(state.k);tipText();gBtn();$('keys').replaceChildren(...KEYS.flatMap(k=>k[n].map((x,i)=>{const e=document.createElement(i?'dd':'dt');e.textContent=x;return e})));
   if(docKey==='demo')use(demo,t('demo'),'demo');else show(shown)}
 $('lang').onclick=()=>{setLang(lang?0:1);mem.set('flip-lang',lang)};
 $('z-in').onclick=()=>setZoom(zoom*1.25);$('z-out').onclick=()=>setZoom(zoom/1.25);$('z-fit').onclick=()=>setZoom(1);

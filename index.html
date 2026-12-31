@@ -370,7 +370,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 /* Only on the author's own site: how many times each feature was used, added up in memory and sent when the page is left.
    No ID, no text, no titles or file names. It can be switched off, and browsers that ask not to be tracked are left out. */
 const COUNT=(()=>{
-  const TO='https://kh-notion.wkdrlarudgh3.workers.dev/count',K='kh-count-off',APP='notebook',here=location.origin==='https://khkhh123.github.io'&&!window.Capacitor&&!window.claude,ask=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';let c={};
+  const TO='https://kh-notion.wkdrlarudgh3.workers.dev/count',K='kh-count-off',APP='notebook',here=location.origin==='https://khkhh123.github.io'&&!window.Capacitor&&!window.claude,ask=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';let c={},redraw=null;
+  addEventListener('storage',e=>{if(e.key===K&&redraw)redraw()});
   const off=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return true}},on=()=>here&&!ask&&!off();
   const add=k=>{if(on())c[k]=(c[k]||0)+1},send=()=>{const b=c;c={};if(on()&&Object.keys(b).length)try{navigator.sendBeacon(TO,JSON.stringify({app:APP,c:b}))}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});addEventListener('pagehide',send);
@@ -378,7 +379,7 @@ const COUNT=(()=>{
   /* the switch, shown with the shortcuts */
   const box=(tag,en)=>{const e=document.createElement(tag),b=document.createElement('button'),a=document.createElement('a'),t=document.createTextNode('');e.className='cnt';if(!here){e.hidden=true;return e}
     const draw=()=>{t.nodeValue=ask?en?'Usage counts are off, as your browser asks. ':'브라우저 설정에 따라 사용 횟수를 세지 않습니다. ':(en?'Anonymous usage counts: ':'익명 사용 횟수 집계: ')+(off()?en?'off ':'꺼짐 ':en?'on ':'켜짐 ');b.textContent=off()?en?'Turn on':'켜기':en?'Turn off':'끄기'};
-    b.type='button';b.hidden=ask;b.onclick=()=>{try{if(off())localStorage.removeItem(K);else localStorage.setItem(K,'1')}catch(x){}c={};draw()};a.href='https://khkhh123.github.io/kh_notebook/privacy.html'+(en?'#en-counts':'#counts');a.target='_blank';a.rel='noopener';a.textContent=en?'What is counted':'무엇을 세나요';draw();e.append(t,b,' ',a);return e};
+    b.type='button';b.hidden=ask;b.onclick=()=>{try{if(off())localStorage.removeItem(K);else localStorage.setItem(K,'1')}catch(x){}c={};draw()};a.href='https://khkhh123.github.io/kh_notebook/privacy.html'+(en?'#en-counts':'#counts');a.target='_blank';a.rel='noopener';a.textContent=en?'What is counted':'무엇을 세나요';draw();redraw=draw;e.append(t,b,' ',a);return e};
   return{add,box}})();
 
 /* ---------- language ---------- */
