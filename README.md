@@ -20,9 +20,7 @@ When you take notes on a paper, the remark is often about one word, not the whol
 |---|---|---|
 | A memo on a word | Comment in the margin or a separate panel | Right under the word, joined by an arrow. It follows the word when you edit the line |
 | How items relate | Indentation only | Indentation plus `├─` `└─` branches |
-| Long notes | Endless scrolling | Pages you turn, like paper |
 | Reading beside the paper | Arrange two windows yourself | Note and PDF on one screen |
-| Where it is saved | The service's servers, with an account | Your browser and your own Google Drive |
 
 There is no editing together with other people. It is made for one person reading and taking notes.
 
