@@ -69,6 +69,7 @@
 - `index.html`을 내려받아 브라우저로 열어도 됩니다.
 
 - **논문 PDF와 나란히:** https://khkhh123.github.io/kh_notebook/desk/ 를 열면 왼쪽에 이 앱, 오른쪽에 [Flipback](https://github.com/khkhh123/kh_flipback_pdf) PDF 뷰어가 뜹니다. 가운데 막대를 끌면 너비가 바뀝니다. 노트는 위 주소에서 쓴 것과 같습니다.
+- **트리 버전:** https://khkhh123.github.io/kh_notebook/tree/ 에서는 노트끼리 링크로 잇고, 전체 구조를 보고, PDF와 노트를 pair로 묶습니다. 노트는 기존 버전과 따로 저장됩니다.
 
 작성 내용은 내 브라우저에만 저장됩니다. Drive 저장을 켠 경우에만 내 Google Drive에도 저장됩니다.
 

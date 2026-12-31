@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>논문 읽기 책상 (시험판)</title>
-<meta name="robots" content="noindex">
+<title>kh_notebook tree + Flipback</title>
 <meta name="description" content="Notes on the left, the paper on the right: kh_notebook and Flipback side by side.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d8d5cf,#1d1c1b);--ink:light-dark(#1b1a18,#ece9e4);--bar:light-dark(#f7f6f3,#292827);--hot:light-dark(#c9351c,#ff765c)}
@@ -26,7 +25,7 @@ body.drag iframe{pointer-events:none}
 <script>
 {
 /* Both apps run as they are, from their own pages. Change these two addresses to use other copies. */
-/* Test version: copies built from the tree branches of kh_notebook and kh_flipback_pdf. Notes are kept apart from the main version */
+/* The tree version: copies built from the tree branches of kh_notebook and kh_flipback_pdf. Notes are kept apart from the plain version */
 const NOTE='note/',PAPER='pdf/';
 const $=i=>document.getElementById(i),d=$('desk'),bar=$('bar'),ko=/^ko/i.test(navigator.language||''),K='kh-desk-split';let v=50;
 /* the browser may keep an old copy for ten minutes; a new address each time always gets the latest version */

@@ -70,6 +70,7 @@ A web note app for outlining papers while you read them. It is a single file (`i
 - Or download `index.html` and open it in a browser.
 
 - **With a PDF next to it:** https://khkhh123.github.io/kh_notebook/desk/ shows this app on the left and the [Flipback](https://github.com/khkhh123/kh_flipback_pdf) PDF viewer on the right. Drag the bar between them to resize. Notes are the same ones as at the address above.
+- **Tree version:** https://khkhh123.github.io/kh_notebook/tree/ links notes to each other, shows the whole structure, and pairs a PDF with its note. Its notes are kept apart from the plain version.
 
 Notes are stored only in your own browser, unless you turn on saving to your own Google Drive.
 
