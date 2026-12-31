@@ -102,6 +102,7 @@ main>*{flex:none}
 .note{position:absolute;left:0;top:0;font-size:.875em;line-height:1.375;color:var(--memo);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:0 3px;min-width:36px;outline:none;border-radius:3px}
 .note:focus{background:light-dark(#eef2ff,#1d2440)}
 .note:empty::before{content:"메모";color:var(--mute)}
+html[lang=en] .note:empty::before{content:"memo"}
 .tx span[data-b]{font-weight:700}
 [data-c=red]{color:light-dark(#c62828,#ff8a80)}[data-c=blue]{color:light-dark(#1559c0,#8ab4ff)}[data-c=green]{color:light-dark(#2e7d32,#81c784)}[data-c=orange]{color:light-dark(#d84f00,#ffb74d)}[data-c=purple]{color:light-dark(#7b1fa2,#d6a4e6)}[data-c=gray]{color:light-dark(#6b6b66,#a2a29b)}
 .sep{width:1px;align-self:stretch;background:var(--rule);margin:4px 2px}
