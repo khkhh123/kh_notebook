@@ -500,7 +500,7 @@ async function tellNote(auto,doc){if(!out)return;const k=docKey;tell({auto:!!aut
 async function heard(m){
   if(!m||m.kh!==1||m.from!=='note'||heardN.has(m.n))return;heardN.add(m.n);if(m.hello)return tell({auto:true});
   if(m.spots){if(m.spots.key===docKey&&Array.isArray(m.spots.list)){linked=m.spots.list.filter(q=>q&&Array.isArray(q.r));putSpots()}return}
-  if(m.show){if(Math.abs(Date.now()-m.at)<15000)showSpot(m.show);return}if(m.let)return leave(!!m.let.stay);
+  if(m.show){if(Math.abs(Date.now()-m.at)<15000)showSpot(m.show);return}if(m.let)return leave(!!m.let.stay);if(m.back){if(Math.abs(Date.now()-m.back)<15000)back();return}
   const k=m.open?.key;if(typeof k!=='string'||k===docKey)return;const name=String(m.open.name||'').slice(0,200);
   if(cdb)try{const v=(await cdb.collection('papers').limit(500).get()).docs.find(x=>x.id===rowId(k))?.data();if(v?.asset){asked=true;return fromCloud(v)}}catch(e){console.warn(e)}
   say(t('needPdf')(name))}

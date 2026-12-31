@@ -73,7 +73,7 @@ Three keys are enough to start: `Enter` for a new item, `Tab` to indent, `Ctrl+M
 - **Handwriting (claude.ai artifact only):** the `Handwriting` button opens a pen canvas. Write with a pen or stylus and press `Convert`; Claude reads the page and adds it as bullets (`-`), pipes (`|`) and word memos (an underlined word linked by an L-shaped line to a note). It is hidden where Claude is not available, such as the GitHub Pages copy.
 - **Images and tables:** paste a screenshot or a table copied from Excel or the web with Ctrl+V, or use `Image` and `Table`. Tables and images can be centered. In a table, drag or Shift+click to select several cells, then copy, cut or clear them. Images are not copied as Notion text; use the app-view send mode for them.
 - **One side only:** beside a PDF, `Ctrl+\` shows only the side you are on. Press it again to go back.
-- **Place links (tree version):** put the caret on a note line, drag over text in the paper or Alt+drag to draw a box, then press the button that appears to link it. A short click on the link stays at the place; Backspace returns.
+- **Place links (tree version):** put the caret on a note line, drag over text in the paper or Alt+drag to draw a box, then press the button that appears to link it. A short click on the link stays at the place; then Backspace returns and Delete removes the link.
 - **Undo / redo:** Ctrl+Z / Ctrl+Shift+Z.
 - **Language:** the app opens in Korean in a Korean browser and in English everywhere else. The `EN` / `한국어` button at the top switches the screen language, and the example note switches with it until you edit it.
 - **Storage:** everything is saved in the browser's localStorage (key `gaejo-memo-v1`, kept for compatibility with older notes).
