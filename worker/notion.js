@@ -18,7 +18,7 @@ const EVENTS = {
   open: '열기', beside: '나란히 화면에서 열기', drive: 'Drive 저장 켜기', drive_open: 'Drive에서 열기',
   memo: '단어 메모', fold: '접기', color: '글자 색', columns: '다단', image: '그림', table: '표', math: '수식',
   page_new: '새 페이지', book_new: '새 노트북', backup: '백업 저장', restore: '백업 불러오기', notion: '노션으로 보내기', pdf: 'PDF (노트: 추출, 뷰어: 열기)',
-  number: '숫자 목차', link: '노트 링크', tree_view: '구조 보기', pair: 'PDF pair',
+  number: '숫자 목차', link: '노트 링크', tree_view: '구조 보기', pair: 'PDF pair', spot: '논문 위치 연결', spot_look: '연결한 위치 보기',
   skim: 'Space로 넘겨 보기', skim_stay: 'Space로 넘기다 머물기', strip: '아래 띠로 넘겨 보기', strip_stay: '아래 띠에서 머물기',
   finger: '손가락 끼우기', finger_look: '끼운 쪽 보기', finger_look_stay: '끼운 쪽에 머물기', note: '메모지', mode_one: '한 쪽', mode_two: '두 쪽', mode_width: '폭 맞춤'
 };

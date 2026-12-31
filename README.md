@@ -8,7 +8,7 @@ A web notebook for outlining papers as you read them. **Memos hang right under t
 
 **[Try it now](https://khkhh123.github.io/kh_notebook/)** · **[With a PDF beside it](https://khkhh123.github.io/kh_notebook/desk/)** · **[Tree version (linked notes, PDF pairs)](https://khkhh123.github.io/kh_notebook/tree/)**
 
-> **Made for a computer.** The layout is designed for a wide 16:9 monitor (1920×1080 or larger). A phone screen is too narrow to use it properly, so watch the demo above and open it on a computer.
+> **Made for a computer.** The layout is designed for a wide 16:9 monitor (1920×1080 or larger). On laptop screens the menus fold away to make room. A phone screen is too narrow to use it properly, so watch the demo above and open it on a computer.
 
 Nothing to install and no sign-up. Notes stay in your own browser, and in your own Google Drive if you turn that on.
 
@@ -35,6 +35,12 @@ This notebook is on the left. On the right is [Flipback](https://github.com/khkh
 One paper often belongs to several topics, but a folder can hold it in only one place. In the tree version you write a paper's note once and link it from every topic it belongs to. When you open a note below, the notes above stay visible on the left and notes on the same level become tabs. Pair a PDF with its note, and opening one opens the other.
 
 ![Going from a topic note to a paper note, switching tabs and viewing the whole structure](docs/tree_en.gif)
+
+### Link a line of your note to a place in the paper
+
+Drag over a sentence in the paper, or draw a box around a figure, and a link is added to that line of your note. Hold the link to see the place; let go and you are back on the page you were reading. Click the mark on the paper to go to the note line.
+
+![Linking a sentence and a figure to note lines, then holding a link to see the place](docs/spot_en.gif)
 
 Notes in the tree version are kept apart from the plain version.
 
