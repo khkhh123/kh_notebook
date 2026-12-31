@@ -262,7 +262,7 @@ addEventListener('keydown',e=>{
   else if(c==='Backspace'){e.preventDefault();back()}
   else if(c==='KeyF'&&!e.repeat)finger()});
 addEventListener('keyup',e=>{if(e.key==='Shift')setFit(false);if(e.code==='Space'&&!e.target.closest?.('#drive,#lib,.note'))e.preventDefault();if(used===e.code||used==='Escape')used=null;if(hold?.kind===e.code)end()});
-addEventListener('blur',()=>{end();used=null;shift=false});
+addEventListener('blur',()=>{if(hold?.kind!=='spot')end(); /* a look asked for by the note ends when the note says so */ used=null;shift=false});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&hold?.kind!=='strip')return;mx=e.clientX;my=e.clientY;if(hold?.kind==='Space')move();else if(hold?.kind==='strip'){hold.moved||=Math.abs(mx-hold.x0)>4;const p=align(at(mx));if(p!==shown)peek(p)}});
 desk.addEventListener('pointerdown',e=>{if(hold&&hold.kind!=='strip'){e.preventDefault();used=hold.kind;const r=cv.getBoundingClientRect();end(true,clamp((e.clientY-r.top)/r.height,0,1))}});
 const tall=()=>mode==='width'||zoom>1;
