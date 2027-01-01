@@ -2,11 +2,13 @@
 
 English | [한국어](README.ko.md)
 
+> **Moved to [first-author-note](https://github.com/khkhh123/first-author-note).** This repository keeps the notes-only app, the Android app and the Notion relay.
+
 Notes on a paper that stay tied to the place they came from. (Formerly kh_notebook.) **Your notes on the left, the paper on the right.**
 
 ![Skimming a paper, taking notes beside it, linking words in the note to a sentence in the paper, and going down through connected notes](docs/intro_en.gif)
 
-## **[▶ Try it now](https://khkhh123.github.io/kh_notebook/tree/)**
+## **[▶ Try it now](https://khkhh123.github.io/first-author-note/)**
 
 Nothing to install and no sign-up. Notes and PDFs stay in your own browser, and in your own Google Drive if you turn that on. Need a PDF to test with? [Sample paper](https://khkhh123.github.io/kh_flipback_pdf/docs/sample-paper.pdf)
 
@@ -43,7 +45,7 @@ Nothing to install and no sign-up. Notes and PDFs stay in your own browser, and 
 
 | | Address |
 |---|---|
-| Notes and paper together (the page above) | https://khkhh123.github.io/kh_notebook/tree/ |
+| Notes and paper together (the page above) | https://khkhh123.github.io/first-author-note/ |
 | Notes only | https://khkhh123.github.io/kh_notebook/ |
 | PDF viewer only ([Flipback](https://github.com/khkhh123/kh_flipback_pdf)) | https://khkhh123.github.io/kh_flipback_pdf/ |
 | Earlier version (side by side, without links or tree) | https://khkhh123.github.io/kh_notebook/desk/ |
@@ -116,7 +118,7 @@ Nothing to install and no sign-up. Notes and PDFs stay in your own browser, and 
 ### What is in this repository
 
 - The app is a single file, `index.html`. You can also download it and open it in a browser.
-- `tree/` is the page with notes and paper together, `desk/` its earlier version, `worker/` the Notion relay and `android-app/` the Android app.
+- `tree/` forwards to the new address, `desk/` is the earlier side-by-side page, `worker/` the Notion relay and `android-app/` the Android app.
 - Opened as a claude.ai artifact, it uses Claude's Notion and Google Drive connectors.
 
 ## Privacy

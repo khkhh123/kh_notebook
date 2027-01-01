@@ -2,11 +2,13 @@
 
 [English](README.md) | 한국어
 
+> **새 저장소로 옮겼습니다: [first-author-note](https://github.com/khkhh123/first-author-note).** 이 저장소에는 노트만 쓰는 앱, 안드로이드 앱, 노션 전달 서버가 남아 있습니다.
+
 **제1저자의 논문 노트.** 논문을 읽으며 쓴 메모를, 논문의 그 자리와 이어 둡니다. (예전 이름: kh_notebook) **왼쪽은 노트, 오른쪽은 논문입니다.**
 
 ![논문을 훑어보고, 옆에 정리하고, 노트의 글자를 논문의 문장에 연결하고, 이어진 노트를 따라 내려가는 모습](docs/intro_ko.gif)
 
-## **[▶ 바로 써 보기](https://khkhh123.github.io/kh_notebook/tree/)**
+## **[▶ 바로 써 보기](https://khkhh123.github.io/first-author-note/)**
 
 설치도 가입도 필요 없습니다. 노트와 PDF는 내 브라우저에만 저장되고, 원하면 내 Google Drive에도 저장할 수 있습니다. 시험용 PDF가 필요하면 [예시 논문](https://khkhh123.github.io/kh_flipback_pdf/docs/sample-paper.pdf)을 쓰세요.
 
@@ -43,7 +45,7 @@
 
 | | 주소 |
 |---|---|
-| 노트와 논문 함께 (위의 페이지) | https://khkhh123.github.io/kh_notebook/tree/ |
+| 노트와 논문 함께 (위의 페이지) | https://khkhh123.github.io/first-author-note/ |
 | 노트만 | https://khkhh123.github.io/kh_notebook/ |
 | PDF 뷰어만 ([Flipback](https://github.com/khkhh123/kh_flipback_pdf)) | https://khkhh123.github.io/kh_flipback_pdf/ |
 | 이전 버전 (링크와 구조 없이 나란히 보기만) | https://khkhh123.github.io/kh_notebook/desk/ |
@@ -116,7 +118,7 @@
 ### 구성
 
 - 앱은 파일 하나(`index.html`)입니다. 내려받아 브라우저로 열어도 됩니다.
-- `tree/`는 노트와 논문을 함께 쓰는 페이지, `desk/`는 그 이전 버전, `worker/`는 노션 전달 서버, `android-app/`은 안드로이드 앱입니다.
+- `tree/`는 새 주소로 넘기는 페이지, `desk/`는 그 이전 버전, `worker/`는 노션 전달 서버, `android-app/`은 안드로이드 앱입니다.
 - claude.ai 아티팩트로 열면 Claude의 Notion, Google Drive 커넥터를 씁니다.
 
 ## 개인정보
