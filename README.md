@@ -1,8 +1,8 @@
-# kh_notebook
+# First Author
 
 English | [한국어](README.ko.md)
 
-Notes on a paper that stay tied to the place they came from. **Your notes on the left, the paper on the right.**
+Notes on a paper that stay tied to the place they came from. (Formerly kh_notebook.) **Your notes on the left, the paper on the right.**
 
 ![Skimming a paper, taking notes beside it, linking words in the note to a sentence in the paper, and going down through connected notes](docs/intro_en.gif)
 
@@ -21,7 +21,7 @@ Nothing to install and no sign-up. Notes and PDFs stay in your own browser, and 
 
 ## How it differs
 
-| | Usually | kh_notebook |
+| | Usually | First Author |
 |---|---|---|
 | Finding where a remark came from | Write down the page number and look it up | Link words in your note to a sentence or figure. Hold the link to see the place; let go and you are back on your page |
 | A quick look ahead | Scroll, then find your place again | Hold `Space` to skim, let go to return |
