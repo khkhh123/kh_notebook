@@ -15,7 +15,7 @@ const ALLOWED = /^(search|users\/me|(pages|blocks|databases|data_sources|file_up
 
 const APPS = ['notebook', 'tree', 'flipback'];
 const EVENTS = {
-  open: '열기', beside: '나란히 화면에서 열기', drive: 'Drive 저장 켜기', drive_open: 'Drive에서 열기',
+  open: '열기', phone: '휴대폰에서 열기', sample: '예시 논문 열기', beside: '나란히 화면에서 열기', drive: 'Drive 저장 켜기', drive_open: 'Drive에서 열기',
   memo: '단어 메모', fold: '접기', color: '글자 색', columns: '다단', image: '그림', table: '표', math: '수식',
   page_new: '새 페이지', book_new: '새 노트북', backup: '백업 저장', restore: '백업 불러오기', notion: '노션으로 보내기', pdf: 'PDF (노트: 추출, 뷰어: 열기)',
   number: '숫자 목차', link: '노트 링크', tree_view: '구조 보기', pair: 'PDF pair', spot: '논문 위치 연결', spot_look: '연결한 위치 보기',

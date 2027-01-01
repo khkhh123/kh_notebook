@@ -394,7 +394,7 @@ const COUNT=(()=>{
   const off=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return true}},on=()=>here&&!ask&&!off();
   const add=k=>{if(on())c[k]=(c[k]||0)+1},send=()=>{const b=c;c={};if(on()&&Object.keys(b).length)try{navigator.sendBeacon(TO,JSON.stringify({app:APP,c:b}))}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});addEventListener('pagehide',send);
-  add('open');if(parent!==self)add('beside');
+  add('open');if(Math.min(screen.width,screen.height)<600)add('phone');if(parent!==self)add('beside');
   /* the switch, shown with the shortcuts */
   const box=(tag,en)=>{const e=document.createElement(tag),b=document.createElement('button'),a=document.createElement('a'),t=document.createTextNode('');e.className='cnt';if(!here){e.hidden=true;return e}
     const draw=()=>{t.nodeValue=ask?en?'Usage counts are off, as your browser asks. ':'브라우저 설정에 따라 사용 횟수를 세지 않습니다. ':(en?'Anonymous usage counts: ':'익명 사용 횟수 집계: ')+(off()?en?'off ':'꺼짐 ':en?'on ':'켜짐 ');b.textContent=off()?en?'Turn on':'켜기':en?'Turn off':'끄기'};
