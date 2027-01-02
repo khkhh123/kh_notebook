@@ -27,6 +27,9 @@ const EVENTS = {
 };
 const day = (back = 0) => new Date(Date.now() + 9 * 36e5 - back * 864e5).toISOString().slice(0, 10); /* Korean time */
 const TABLE = 'CREATE TABLE IF NOT EXISTS counts (day TEXT, app TEXT, event TEXT, country TEXT, n INTEGER, PRIMARY KEY (day, app, event, country))';
+/* the same totals by hour, for the graph: only openings and papers, without the country, for 60 days */
+const hour = (back = 0) => new Date(Date.now() + 9 * 36e5 - back * 36e5).toISOString().slice(0, 13);
+const HOURS = 'CREATE TABLE IF NOT EXISTS hours (hour TEXT, app TEXT, event TEXT, n INTEGER, PRIMARY KEY (hour, app, event))', HOURLY = ['open', 'phone', 'pdf', 'sample'];
 
 async function count(req, env) {
   if (req.method !== 'POST' || req.headers.get('Origin') !== SITE) return new Response('not allowed', { status: 403 });
@@ -38,8 +41,8 @@ async function count(req, env) {
   if (!v || !APPS.includes(v.app) || !v.c || typeof v.c !== 'object') return ok;
   const cc = String(req.cf && req.cf.country || ''), rows = Object.entries(v.c).filter(([k, n]) => Object.hasOwn(EVENTS, k) && Number.isInteger(n) && n > 0).map(([k, n]) => [k, k === 'open' ? 1 : Math.min(n, 500)]);
   if (!rows.length) return ok;
-  const put = () => env.DB.batch(rows.map(([k, n]) => env.DB.prepare('INSERT INTO counts VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET n = n + ?5').bind(day(), v.app, k, k === 'open' && /^[A-Z]{2}$/.test(cc) ? cc : '', n)));
-  try { await put(); } catch { try { await env.DB.prepare(TABLE).run(); await put(); } catch { /* a lost count is no harm */ } }
+  const put = () => env.DB.batch(rows.map(([k, n]) => env.DB.prepare('INSERT INTO counts VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET n = n + ?5').bind(day(), v.app, k, k === 'open' && /^[A-Z]{2}$/.test(cc) ? cc : '', n)).concat(rows.filter(([k]) => HOURLY.includes(k)).map(([k, n]) => env.DB.prepare('INSERT INTO hours VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET n = n + ?4').bind(hour(), v.app, k, n))));
+  try { await put(); } catch { try { await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(HOURS)]); await put(); } catch { /* a lost count is no harm */ } }
   return ok;
 }
 
@@ -73,6 +76,19 @@ async function shot(id, env) {
   return r ? new Response(new Uint8Array(r.img), { headers: { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'private, no-store' } }) : new Response('not found', { status: 404 });
 }
 
+/* One bar for each hour or day, PC below and phone above. Touch, hover or the arrow keys read a bar out */
+function bars(title, cols, every, note = '') {
+  const max = Math.max(4, ...cols.map(c => c.pc + c.phone + c.mix)), step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000].find(x => max / x <= 4) || Math.ceil(max / 4), top = Math.ceil(max / step) * step;
+  const say = c => c.tip + ': 열기 ' + (c.pc + c.phone + c.mix) + (c.mix ? '' : ' (PC ' + c.pc + ', 휴대폰 ' + c.phone + ')') + ' · 논문 ' + c.paper;
+  const seg = (k, n) => n ? '<i class="' + k + '" style="height:' + n / top * 100 + '%"></i>' : '';
+  const key = '<p class="key"><i class="pc"></i>PC <i class="ph"></i>휴대폰' + (cols.some(c => c.mix) ? ' <i class="mx"></i>구분 전' : '') + '</p>';
+  let grid = '';
+  for (let y = 0; y <= top; y += step) grid += '<b style="bottom:' + y / top * 100 + '%"><span>' + y + '</span></b>';
+  return '<section><h2>' + title + '</h2>' + key + '<p class="read" aria-live="polite">막대를 누르면 숫자가 나옵니다.' + note + '</p><div class="plot" tabindex="0" role="group" aria-label="' + title + '. 좌우 화살표로 읽기">' + grid + '<div class="cols">' + cols.map(c => '<div data-s="' + say(c) + '">' + seg('ph', c.phone) + seg('pc', c.pc) + seg('mx', c.mix) + '</div>').join('') + '</div></div><div class="ax">' + cols.map((c, i) => '<div>' + (every(c, i) ? '<span>' + c.label + '</span>' : '') + '</div>').join('') + '</div><details><summary>표로 보기</summary><table><tr><th>때</th><th>PC</th><th>휴대폰</th><th>논문</th></tr>' + (cols.filter(c => c.pc + c.phone + c.mix + c.paper).reverse().map(c => '<tr><td>' + c.tip + '</td><td>' + (c.mix ? '합계 ' + c.mix : c.pc) + '</td><td>' + (c.mix ? '' : c.phone) + '</td><td>' + c.paper + '</td></tr>').join('') || '<tr><td>아직 없습니다.</td></tr>') + '</table></details></section>';
+}
+const LOOK = ':root{--pc:light-dark(#257de0,#338ced);--ph:light-dark(#f47230,#e76624);--mx:light-dark(#999,#777);--dim:light-dark(#666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);background:light-dark(#fff,#191919);color:light-dark(#191919,#efefef)}section{margin:0 0 32px}section h2{margin-bottom:2px}.key,.read{margin:0;font-size:14px;color:var(--dim)}.read{min-height:1.6em;color:inherit;font-variant-numeric:tabular-nums}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.key i+i,.key i:not(:first-child){margin-left:10px}i.pc{background:var(--pc)}i.ph{background:var(--ph)}i.mx{background:var(--mx)}.plot{position:relative;height:180px;margin:12px 0 0 30px;touch-action:pan-y;outline-offset:4px}.plot b{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}.plot b span{position:absolute;right:calc(100% + 6px);top:-.8em;font:12px/1.6 system-ui;color:var(--dim)}.cols{position:absolute;inset:0;display:flex}.cols>div{flex:1;min-width:0;padding:0 1px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0}.cols>div.on{background:light-dark(#0001,#fff2)}.cols i{display:block;width:100%;max-width:24px;box-sizing:border-box;border-top:2px solid light-dark(#fff,#191919);background-clip:padding-box}.cols i:first-child{border-top:0;border-radius:3px 3px 0 0}.ax{display:flex;margin:4px 0 8px 30px;height:20px;font-size:12px;color:var(--dim)}.ax div{flex:1;min-width:0;display:flex;justify-content:center}.ax span{white-space:nowrap}summary{cursor:pointer;font-size:14px;color:var(--dim)}';
+const READ = '<script>document.querySelectorAll("section").forEach(s=>{const p=s.querySelector(".plot"),c=[...s.querySelectorAll(".cols>div")],r=s.querySelector(".read");let n=-1;const go=i=>{i=Math.max(0,Math.min(c.length-1,i));if(i===n)return;c[n]&&c[n].classList.remove("on");n=i;c[n].classList.add("on");r.textContent=c[n].dataset.s};const at=e=>{const b=p.getBoundingClientRect();go(Math.floor((e.clientX-b.left)/b.width*c.length))};p.addEventListener("pointermove",at);p.addEventListener("pointerdown",at);p.addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(n<0?c.length-1:n+d)}})})</scr' + 'ipt>';
+
 async function stats(req, env) {
   const page = (body, status = 200) => new Response('<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>사용 횟수</title><style>:root{color-scheme:light dark}body{font:15px/1.6 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border-bottom:1px solid #8885;padding:4px 14px 4px 0;text-align:left}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}input,button{font:inherit;padding:6px 10px}</style>' + body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   const form = '<h1>사용 횟수</h1><form method="post"><input type="password" name="key" aria-label="STATS_KEY" placeholder="STATS_KEY" autocomplete="current-password" autofocus> <button>보기</button></form>';
@@ -80,15 +96,24 @@ async function stats(req, env) {
   if (!env.STATS_KEY || env.STATS_KEY.length < 12) return page('<p>STATS_KEY를 12자 이상으로 넣어 주세요.</p>');
   if (req.method !== 'POST') return page(form);
   if ((await req.formData()).get('key') !== env.STATS_KEY) return page(form + '<p>맞지 않습니다.</p>', 403);
-  await env.DB.prepare(TABLE).run();
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(HOURS), env.DB.prepare('DELETE FROM hours WHERE hour < ?1').bind(hour(60 * 24))]);
   const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results, from = day(29);
   const table = (head, rows) => rows.length ? '<table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table>' : '<p>아직 없습니다.</p>';
   const grid = (rows, key, name) => [...new Set(rows.map(r => r[key]))].map(k => [name(k), ...APPS.map(a => (rows.find(r => r[key] === k && r.app === a) || { n: 0 }).n)]);
   const ev = await q("SELECT event, app, SUM(n) n FROM counts WHERE day >= ?1 GROUP BY event, app ORDER BY n DESC", from);
   const co = await q("SELECT country, app, SUM(n) n FROM counts WHERE day >= ?1 AND event = 'open' GROUP BY country, app ORDER BY n DESC", from);
   const da = await q("SELECT day, app, SUM(n) n FROM counts WHERE day >= ?1 AND event = 'open' GROUP BY day, app ORDER BY day DESC", from);
+  /* the side-by-side page opens as tree and flipback at once, so it is counted by its note side; papers open in flipback */
+  const pick = (rows, k, v) => { const g = (a, e) => (rows.find(r => r[k] === v && r.app === a && r.event === e) || { n: 0 }).n, open = g('tree', 'open'), phone = Math.min(open, g('tree', 'phone')); return { open, phone, paper: g('flipback', 'pdf') + g('flipback', 'sample') }; };
+  const hr = await q("SELECT hour, app, event, n FROM hours WHERE hour >= ?1", hour(47));
+  const dd = await q("SELECT day, app, event, SUM(n) n FROM counts WHERE day >= ?1 GROUP BY day, app, event", from);
+  const nice = d => Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8, 10)) + '일';
+  const perHour = Array.from({ length: 48 }, (_, i) => { const h = hour(47 - i), x = pick(hr, 'hour', h), t = Number(h.slice(11)); return { ...x, t, pc: x.open - x.phone, mix: 0, label: t ? t + '시' : nice(h), tip: nice(h) + ' ' + t + '시' }; });
+  const perDay = Array.from({ length: 30 }, (_, i) => { const d = day(29 - i), x = pick(dd, 'day', d), old = d < '2027-01-02'; return { ...x, pc: old ? 0 : x.open - x.phone, phone: old ? 0 : x.phone, mix: old ? x.open : 0, label: Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)), tip: nice(d) }; });
+  const first = await env.DB.prepare('SELECT MIN(hour) h FROM hours').first(), since = first && first.h > hour(47) ? ' ' + nice(first.h) + ' ' + Number(first.h.slice(11)) + '시부터 기록했습니다.' : '';
+  const graphs = '<style>' + LOOK + '</style>' + bars('시간별 (최근 48시간)', perHour, c => c.t % 6 === 0, since) + bars('날짜별 (최근 30일)', perDay, (c, i) => (29 - i) % 7 === 0);
   const land = c => { try { return c ? new Intl.DisplayNames(['ko'], { type: 'region' }).of(c) : '모름'; } catch { return c; } };
-  return page('<h1>사용 횟수</h1><p>' + from + ' – ' + day() + ' (최근 30일, 한국 시간). 사람 수가 아니라 횟수입니다.</p><h2>기능별</h2>' + table(['기능', ...APPS], grid(ev, 'event', k => EVENTS[k] || k)) + '<h2>나라별 열기</h2>' + table(['나라', ...APPS], grid(co, 'country', land)) + '<h2>날짜별 열기</h2>' + table(['날짜', ...APPS], grid(da, 'day', d => d)));
+  return page('<h1>사용 횟수</h1><p>' + from + ' – ' + day() + ' (최근 30일, 한국 시간). 사람 수가 아니라 횟수입니다.</p>' + graphs + '<h2>기능별</h2>' + table(['기능', ...APPS], grid(ev, 'event', k => EVENTS[k] || k)) + '<h2>나라별 열기</h2>' + table(['나라', ...APPS], grid(co, 'country', land)) + '<h2>날짜별 열기</h2>' + table(['날짜', ...APPS], grid(da, 'day', d => d)) + READ);
 }
 
 const back = o => Response.redirect(BACK + '#' + new URLSearchParams(o), 302);
